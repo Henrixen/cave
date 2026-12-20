@@ -1,14 +1,72 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useRef} from "react";
 import type {Session} from "@supabase/supabase-js";
-import {Wine,LogIn,Lock,LoaderCircle} from "lucide-react";
+import {Wine,Lock,Delete} from "lucide-react";
 import {supabaseBrowser} from "../lib/supabase-browser";
 import Cave from "./cave";
+
+function Brand(){return <div className="auth-logo"><div className="brandmark"><Wine size={26}/></div><strong>cave<span>.</span></strong></div>}
+function AuthFrame({children}:{children:React.ReactNode}){return <main className="auth-screen"><div className="auth-card"><Brand/>{children}<div className="auth-footer"><Lock size={16}/> Privat tilgang · Supabase</div></div></main>}
+const BACKGROUND_LOCK_MS=5*60*1000;
+
 export default function AuthGate(){
- const [session,setSession]=useState<Session|null>(null),[loading,setLoading]=useState(true),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
- useEffect(()=>{const s=supabaseBrowser();let active=true;s.auth.getSession().then(({data,error})=>{if(!active)return;setSession(data.session);setLoading(false);if(error)setError("Kunne ikke gjenopprette økten. Logg inn på nytt.")}).catch(()=>{if(active){setLoading(false);setError("Kunne ikke koble til Supabase.")}});const {data:{subscription}}=s.auth.onAuthStateChange((_event,next)=>{if(active){setSession(next);setLoading(false)}});return()=>{active=false;subscription.unsubscribe()}},[]);
- async function login(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError("");try{const {error,data}=await supabaseBrowser().auth.signInWithPassword({email:email.trim(),password});if(error)throw error;setSession(data.session);setPassword("")}catch{setError("Innlogging mislyktes. Kontroller e-post, passord og tilkobling.")}finally{setBusy(false)}}
- async function logout(){const {error}=await supabaseBrowser().auth.signOut();if(error)throw error;setSession(null)}
- if(session)return <Cave key={session.user.id} userId={session.user.id} email={session.user.email||""} onLogout={logout}/>;
- return <main className="auth-screen"><div className="auth-card"><div className="auth-logo"><div className="brandmark"><Wine size={26}/></div><strong>cave<span>.</span></strong></div><h1>Min vinkjeller</h1><p>Din samling, tilgjengelig på alle enheter.</p>{loading?<div className="auth-loading"><LoaderCircle size={20}/> Kobler til …</div>:<form onSubmit={login}><label>E-post<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="E-postadresse"/></label><label>Passord<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Passord"/></label>{error&&<p className="db-error">{error}</p>}<button className="button primary full" type="submit" disabled={busy}><LogIn size={18}/> {busy?"Logger inn…":"Logg inn"}</button></form>}<div className="auth-footer"><Lock size={16}/> Privat tilgang · Supabase</div></div></main>
+ const [session,setSession]=useState<Session|null>(null),[digits,setDigits]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[blockedUntil,setBlockedUntil]=useState(0),[now,setNow]=useState(Date.now());
+ const submitting=useRef(false),hiddenAt=useRef<number|null>(null),inputRef=useRef<HTMLInputElement>(null);
+ const blocked=Math.max(0,Math.ceil((blockedUntil-now)/1000));
+ useEffect(()=>{
+  const {data:{subscription}}=supabaseBrowser().auth.onAuthStateChange((event,next)=>{if(event==="SIGNED_OUT")setSession(null);if(event==="TOKEN_REFRESHED"&&next)setSession(current=>current?next:null)});
+  return()=>subscription.unsubscribe();
+ },[]);
+ useEffect(()=>{if(!blockedUntil)return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[blockedUntil]);
+ useEffect(()=>{if(!session&&!busy&&!blocked)inputRef.current?.focus()},[session,busy,blocked]);
+ async function lock(){
+  if(submitting.current)return;
+  submitting.current=true;setSession(null);setDigits("");setError("");setBusy(true);
+  try{await supabaseBrowser().auth.signOut({scope:"local"})}catch{/* UI stays locked if the network is unavailable. */}
+  finally{setBusy(false);submitting.current=false}
+ }
+ useEffect(()=>{
+  if(!session)return;
+  function visibility(){
+   if(document.hidden){hiddenAt.current=Date.now();return}
+   if(hiddenAt.current!==null&&Date.now()-hiddenAt.current>=BACKGROUND_LOCK_MS)void lock();
+   hiddenAt.current=null;
+  }
+  document.addEventListener("visibilitychange",visibility);
+  return()=>{document.removeEventListener("visibilitychange",visibility);hiddenAt.current=null};
+ },[session?.user.id]);
+ async function enter(value:string){
+  if(submitting.current||blocked>0)return;
+  const pin=value.replace(/\D/g,"").slice(0,4);setDigits(pin);setError("");
+  if(pin.length!==4)return;
+  submitting.current=true;setBusy(true);
+  try{
+   const res=await fetch("/api/pin-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin}),cache:"no-store",credentials:"same-origin"});
+   const result=await res.json();
+   if(!res.ok){
+    if(res.status===429){const wait=Math.max(1,Number(res.headers.get("Retry-After"))||3600);setNow(Date.now());setBlockedUntil(Date.now()+wait*1000)}
+    setError(result.error||"Innlogging mislyktes. Prøv igjen.");return;
+   }
+   if(!result.access_token||!result.refresh_token)throw Error("Missing session");
+   const {data,error}=await supabaseBrowser().auth.setSession({access_token:result.access_token,refresh_token:result.refresh_token});
+   if(error||!data.session)throw error||Error("Missing session");
+   setBlockedUntil(0);setSession(data.session);
+  }catch{setError("Kunne ikke logge inn. Sjekk tilkoblingen og prøv igjen.")}
+  finally{setDigits("");setBusy(false);submitting.current=false}
+ }
+ if(session)return <Cave userId={session.user.id} email={session.user.email||""} onLogout={lock} onLock={()=>void lock()}/>;
+ return <AuthFrame>
+  <h1>Min vinkjeller</h1><p>Skriv inn din firesifrede kode.</p>
+  <div className="pin-entry">
+   <input ref={inputRef} autoFocus aria-label="Firesifret PIN" className="pin-input" type="password" inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]*" value={digits} disabled={busy||blocked>0} onChange={e=>void enter(e.target.value)}/>
+   <div className="pin-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<digits.length?"filled":""}/>)}</div>
+  </div>
+  <div className="pin-keypad" aria-label="Numerisk tastatur">
+   {[1,2,3,4,5,6,7,8,9].map(n=><button type="button" key={n} aria-label={String(n)} disabled={busy||blocked>0} onClick={()=>void enter(digits+n)}>{n}</button>)}
+   <span aria-hidden="true"/><button type="button" aria-label="0" disabled={busy||blocked>0} onClick={()=>void enter(digits+"0")}>0</button><button className="pin-backspace" type="button" aria-label="Slett siste siffer" disabled={busy||blocked>0||!digits} onClick={()=>void enter(digits.slice(0,-1))}><Delete size={24}/></button>
+  </div>
+  {blocked>0&&<div className="pin-status" role="status">Prøv igjen om {Math.ceil(blocked/60)} min.</div>}
+  {busy&&<div className="pin-status" role="status">Kontrollerer …</div>}
+  {error&&<p className="db-error" role="alert">{error}</p>}
+ </AuthFrame>;
 }

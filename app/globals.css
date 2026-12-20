@@ -74,3 +74,22 @@ main{padding:29px 36px 45px;max-width:1600px;margin:auto}.hero{position:relative
 .auth-card form{display:flex;flex-direction:column;gap:14px}.auth-card label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:600}
 .auth-card input{border:1px solid #d7cfc4;border-radius:8px;background:white;padding:13px;color:#282522;font-size:16px}
 .auth-footer,.auth-loading{display:flex;align-items:center;gap:8px;color:#766b61;font-size:13px;justify-content:center;margin-top:24px}
+
+/* Device PIN: the transparent native input overlays the visual code boxes,
+   and the keypad also works on iPhone without opening the system keyboard. */
+.pin-entry{position:relative;margin:22px auto 24px;max-width:260px;height:62px}
+.auth-card .pin-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;cursor:text;caret-color:transparent;letter-spacing:18px}
+.pin-dots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:100%}
+.pin-dots span{display:grid;place-items:center;border:1px solid #d7cfc4;border-radius:12px;background:#fff;transition:border-color .15s,background .15s}
+.pin-dots span:after{content:"";width:13px;height:13px;border:1px solid #ddcfc4;border-radius:50%;background:transparent}
+.pin-dots span.filled{border-color:#67333c;background:#f3e8e9}.pin-dots span.filled:after{background:#67333c;border-color:#67333c}
+.pin-entry:focus-within .pin-dots span{border-color:#b99589}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:300px;margin:auto}
+.pin-keypad button{height:55px;border:1px solid #e2d9d0;border-radius:12px;background:white;color:#312625;display:grid;place-items:center;font-size:25px;font-weight:500;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pin-keypad button:active{background:#e9dada;border-color:#c4a0a6}
+.pin-keypad .pin-backspace{color:#67333c;background:transparent;border-color:transparent}
+.pin-status{text-align:center;color:#786359;font-size:13px;margin:12px 0}
+.auth-card .db-error{margin-top:13px}
+.pin-link{display:flex;align-items:center;justify-content:center;gap:7px;margin:17px auto 0;color:#67333c;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.pin-help{font-size:12px!important;margin:14px 0 0!important;text-align:center}
+@media(max-width:430px){.auth-card{padding:30px 24px}.auth-screen{padding:18px}.pin-keypad button{height:52px}}
