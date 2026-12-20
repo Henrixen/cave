@@ -1,0 +1,66 @@
+"use client";
+import {supabaseBrowser} from "./supabase-browser";
+import {wines,type State,type Wine} from "../app/data";
+
+const uploaded=new Map<string,string>();
+const signed=new Map<string,{url:string;expires:number}>();
+export const isStoragePhoto=(p?:string)=>!!p&&p.startsWith("cavephoto:");
+function safeSource(w:Wine):Wine{
+ const x=w.external;
+ return x?{...w,external:{provider:x.provider,id:x.id,vintage:x.vintage,at:x.at}}:w;
+}
+async function persistPhoto(w:Wine,userId:string):Promise<Wine>{
+ w=safeSource(w);
+ if(!w.photo)return w;
+ if(isStoragePhoto(w.photo)){
+  if(!w.photo.startsWith("cavephoto:"+userId+"/"))throw Error("Et bilde tilhører en annen konto. Importer et bilde fra en bærbar sikkerhetskopi.");
+  return w;
+ }
+ if(!/^data:image\/(jpeg|png|webp);base64,/i.test(w.photo))return {...w,photo:undefined};
+ const key=userId+":"+w.id+":"+w.photo;
+ const prev=uploaded.get(key);if(prev)return {...w,photo:"cavephoto:"+prev};
+ const blob=await (await fetch(w.photo)).blob();
+ if(blob.size>10*1024*1024)throw Error("Etikettbildet er for stort.");
+ const ext=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
+ const path=userId+"/"+crypto.randomUUID()+"."+ext;
+ const {error}=await supabaseBrowser().storage.from("cave_photos").upload(path,blob,{contentType:blob.type,upsert:false});
+ if(error)throw Error("Kunne ikke lagre etikettbilde: "+error.message);
+ uploaded.set(key,path);
+ return {...w,photo:"cavephoto:"+path};
+}
+export async function photoUrl(photo:string){
+ if(!isStoragePhoto(photo))return /^data:image\/(jpeg|png|webp);base64,/i.test(photo)?photo:"";
+ const path=photo.slice(10),cached=signed.get(path);
+ if(cached&&cached.expires>Date.now())return cached.url;
+ const {data,error}=await supabaseBrowser().storage.from("cave_photos").createSignedUrl(path,3600);
+ if(error||!data)return "";
+ signed.set(path,{url:data.signedUrl,expires:Date.now()+3000000});return data.signedUrl;
+}
+export async function readCellar(userId:string):Promise<{state:State|null;revision:number}>{
+ const {data,error}=await supabaseBrowser().from("cave_app_state").select("state,revision").eq("user_id",userId).maybeSingle();
+ if(error)throw Error(error.message);
+ return {state:(data?.state as State)??null,revision:data?.revision??0};
+}
+export async function writeCellar(state:State,revision:number,userId:string){
+ // Images are stored privately, rather than embedding base64 in Postgres.
+ const custom=await Promise.all(state.custom.map(w=>persistPhoto(w,userId)));
+ const next={...state,custom};
+ const profiles=new Map<string,Wine>([...wines,...custom].map(w=>[w.id,w]));
+ const referenced=new Set([...custom.map(w=>w.id),...state.inventory.map(e=>e.id),...state.wishlist]);
+ const selected=[...referenced].map(id=>{const w=profiles.get(id);if(!w)throw Error("Ukjent vin i registeret: "+id);return safeSource(w)});
+ const {data,error}=await supabaseBrowser().rpc("cave_save_app_state",{p_state:next,p_profiles:selected,p_revision:revision});
+ if(error)throw Error(error.message);
+ if(typeof data!=="number")throw Error("Ugyldig svar fra databasen");
+ return {revision:data,state:next};
+}
+export async function exportCellar(state:State):Promise<State>{
+ const custom=await Promise.all(state.custom.map(async w=>{
+  if(!w.photo||!isStoragePhoto(w.photo))return w;
+  const url=await photoUrl(w.photo);if(!url)throw Error("Kunne ikke hente et etikettbilde.");
+  const r=await fetch(url);if(!r.ok)throw Error("Kunne ikke eksportere et etikettbilde.");
+  const blob=await r.blob();
+  const data=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob)});
+  return {...w,photo:data};
+ }));
+ return {...state,custom};
+}
