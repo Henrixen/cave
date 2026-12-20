@@ -1,1 +1,59 @@
-
+import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
+import {matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
+export const dynamic="force-dynamic";
+const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
+const key=(p:Provider)=>p==="wineapi"?process.env.WINEAPI_API_KEY:process.env.WINEVERY_API_KEY;
+function quota(r:Response,d:any,p:Provider):Quota{
+ const value=p==="winevery"?d?.meta?.creditsRemaining??r.headers.get("X-Credits-Remaining"):r.headers.get("X-RateLimit-Remaining");
+ const n=value!=null&&value!==""?Number(value):NaN;
+ return {provider:p,remaining:Number.isFinite(n)&&n>=0?n:undefined,reset:typeof d?.meta?.quotaResetsAt==="string"?d.meta.quotaResetsAt:undefined};
+}
+async function request(p:Provider,path:string,userId:string,operation:"search"|"detail"){
+ const started=performance.now();
+ const secret=key(p);
+ if(!secret)return {error:"API-nøkkel er ikke konfigurert.",status:503};
+ try{
+  const base=p==="wineapi"?"https://api.wineapi.io":"https://www.winevery.com/api/v1";
+  const headers:Record<string,string>={Accept:"application/json",...(p==="wineapi"?{"X-API-Key":secret}:{Authorization:"Bearer "+secret})};
+  const r=await fetch(base+path,{headers,signal:AbortSignal.timeout(10000),redirect:"error",cache:"no-store"});
+  const d:any=await r.json().catch(()=>null);
+  const q=quota(r,d,p);
+  await logUsage(userId,p,operation,r.status,performance.now()-started,q,p==="winevery"?(r.ok?1:0):undefined);
+  if(!r.ok)return {error:r.status===429?"Kvoten eller hastighetsgrensen er nådd.":r.status===401||r.status===403?"API-nøkkelen må kontrolleres.":r.status===404?"Vinen finnes ikke i databasen.":"Databasen er midlertidig utilgjengelig.",status:r.status,quota:q};
+  if(!d)return {error:"Ugyldig svar fra databasen.",status:502,quota:q};
+  return {data:d,quota:q,pending:r.headers.get("X-Update-Status")==="pending"};
+ }catch{await logUsage(userId,p,operation,null,performance.now()-started);return {error:"Kunne ikke nå databasen. Prøv igjen senere.",status:503}}
+}
+export async function GET(req:Request){
+ const user=await getUser(req);if(!user)return reply({error:"Logg inn for å bruke eksterne vindatabaser."},401);
+ const allowed=allowedToUseAPI(user.email);
+ const u=new URL(req.url),op=u.searchParams.get("op")||"status";
+ if(op==="status")return reply({wineapi:allowed&&!!key("wineapi"),winevery:allowed&&!!key("winevery"),allowed,usage:allowed?await usage(user.id):null});
+ if(!allowed)return reply({error:"Denne kontoen har ikke tilgang til API-ene. Angi CAVE_ALLOWED_EMAILS i Vercel."},403);
+ const selected=u.searchParams.get("provider")||"auto";
+ if(!["wineapi","winevery","auto"].includes(selected))return reply({error:"Ugyldig database."},400);
+ if(op==="detail"){
+  const id=u.searchParams.get("id")||"";
+  if(selected==="auto"||!id||id.length>160||!/^[a-zA-Z0-9_-]+$/.test(id))return reply({error:"Ugyldig vin-ID."},400);
+  const p=selected as Provider, r=await request(p,"/wines/"+encodeURIComponent(id),user.id,"detail");
+  if(r.error)return reply({error:r.error,quota:r.quota},r.status===429?429:502);
+  const match=normalizeWine(p==="wineapi"?r.data:r.data?.data,p);
+  if(!match)return reply({error:"Ingen tilgjengelig vinprofil.",quota:r.quota},502);
+  return reply({match,quota:r.quota,pending:r.pending});
+ }
+ if(op!=="search")return reply({error:"Ugyldig handling."},400);
+ const q=(u.searchParams.get("q")||"").trim();
+ if(q.length<2||q.length>120)return reply({error:"Skriv mellom 2 og 120 tegn."},400);
+ const providers:Provider[]=selected==="auto"?["wineapi","winevery"]:[selected as Provider];
+ let attempts:{provider:Provider;error?:string;quota?:Quota}[]=[];
+ for(const p of providers){
+  if(!key(p)){attempts.push({provider:p,error:"Ikke konfigurert"});continue}
+  const r=await request(p,p==="wineapi"?"/wines/search?q="+encodeURIComponent(q)+"&limit=12&offset=0":"/wines?q="+encodeURIComponent(q)+"&limit=12",user.id,"search");
+  attempts.push({provider:p,error:r.error,quota:r.quota});
+  if(r.error)continue;
+  const matches=matchesFrom(r.data,p);
+  if(matches.length||selected!=="auto")return reply({matches,provider:p,attempts});
+ }
+ if(attempts.some(a=>!a.error))return reply({matches:[],attempts});
+ return reply({error:"Ingen database tilgjengelig. Kontroller API-nøkler eller kvote.",attempts},502);
+}
