@@ -10,7 +10,7 @@ function engine():Promise<any>{
   document.head.appendChild(script);
  });
 }
-export async function readLabel(image:string,progress:(message:string)=>void){
+export async function readLabel(image:string,progress:(message:string)=>void,documentMode=false){
  let worker:any;
  try{
   progress("Laster etikettleser …");
@@ -22,6 +22,7 @@ export async function readLabel(image:string,progress:(message:string)=>void){
   });
   const result=await worker.recognize(image);
   const text=String(result.data.text||"");
+  if(documentMode)return {text,query:""};
   const lines=text.split("\n").map(x=>x.replace(/[^\p{L}\p{N}'’ -]/gu," ").replace(/\s+/g," ").trim())
    .filter(x=>x.length>2&&!/grand vin|appellation|controlee|contrôlée|mis en|bouteille|produit|product of|alcool|alcohol|750|75 cl|contains|sulfite|recoltant|récoltant|proprietaire/i.test(x));
   const names=lines.filter(x=>/\p{L}{3}/u.test(x)).slice(0,4);
