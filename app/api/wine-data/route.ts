@@ -44,15 +44,18 @@ export async function GET(req:Request){
  if(op!=="search")return reply({error:"Ugyldig handling."},400);
  const q=(u.searchParams.get("q")||"").trim();
  if(q.length<2||q.length>120)return reply({error:"Skriv mellom 2 og 120 tegn."},400);
- const providers:Provider[]=selected==="auto"?["wineapi","winevery"]:[selected as Provider];
+ const page=Math.min(100,Math.max(1,Number(u.searchParams.get("page"))||1));
+ const limit=24;
+ const regionQuery=/^(bourgogne|burgundy|bordeaux|piemonte|piedmont|toscana|tuscany|champagne|rhône|rhone|rioja|mosel|loire)$/i.test(q);
+ const providers:Provider[]=selected==="auto"?(regionQuery?["winevery","wineapi"]:["wineapi","winevery"]):[selected as Provider];
  let attempts:{provider:Provider;error?:string;quota?:Quota}[]=[];
  for(const p of providers){
   if(!key(p)){attempts.push({provider:p,error:"Ikke konfigurert"});continue}
-  const r=await request(p,p==="wineapi"?"/wines/search?q="+encodeURIComponent(q)+"&limit=12&offset=0":"/wines?q="+encodeURIComponent(q)+"&limit=12",user.id,"search");
+  const r=await request(p,p==="wineapi"?"/wines/search?q="+encodeURIComponent(q.toLowerCase()==="bourgogne"?"Burgundy":q)+"&limit="+limit+"&offset="+((page-1)*limit)+"":"/wines?q="+encodeURIComponent(q)+"&limit="+limit+"&page="+page,user.id,"search");
   attempts.push({provider:p,error:r.error,quota:r.quota});
   if(r.error)continue;
   const matches=matchesFrom(r.data,p);
-  if(matches.length||selected!=="auto")return reply({matches,provider:p,attempts});
+  if(matches.length||selected!=="auto")return reply({matches,provider:p,attempts,page,hasNext:p==="winevery"?!!r.data?.data?.pagination?.hasNext:matches.length>=limit});
  }
  if(attempts.some(a=>!a.error))return reply({matches:[],attempts});
  return reply({error:"Ingen database tilgjengelig. Kontroller API-nøkler eller kvote.",attempts},502);
