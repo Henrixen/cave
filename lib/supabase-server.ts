@@ -17,7 +17,7 @@ export function adminClient(){
 }
 export async function logUsage(userId:string,provider:Provider|"openfoodfacts",operation:"search"|"detail"|"barcode",status:number|null,elapsed:number,quota?:Quota,used?:number){
  const admin=adminClient();if(!admin)return;
- try{await admin.from("cave_api_usage_log").insert({user_id:userId,provider,operation,status_code:status,credits_used:used??null,quota_remaining:quota?.remaining??null,quota_resets_at:quota?.reset??null,elapsed_ms:Math.round(elapsed)})}catch{/* API result remains usable if logging temporarily fails. */}
+ try{await admin.from("cave_api_usage_log").insert({user_id:userId,provider:provider==="vinmonopolet"?"other":provider,operation,status_code:status,credits_used:used??null,quota_remaining:quota?.remaining??null,quota_resets_at:quota?.reset??null,elapsed_ms:Math.round(elapsed)})}catch{/* API result remains usable if logging temporarily fails. */}
 }
 export async function usage(userId:string){
  const admin=adminClient();if(!admin)return null;
