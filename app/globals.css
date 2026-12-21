@@ -93,3 +93,9 @@ main{padding:29px 36px 45px;max-width:1600px;margin:auto}.hero{position:relative
 .pin-link{display:flex;align-items:center;justify-content:center;gap:7px;margin:17px auto 0;color:#67333c;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .pin-help{font-size:12px!important;margin:14px 0 0!important;text-align:center}
 @media(max-width:430px){.auth-card{padding:30px 24px}.auth-screen{padding:18px}.pin-keypad button{height:52px}}
+
+/* Label capture uses the exact visible frame, with room for the shutter. */
+.scanner-preview:has(video){height:390px}
+.scan-frame{inset:22px 16% 72px}
+.photo-preview img{max-height:320px;object-fit:contain}
+@media(max-width:430px){.scanner-preview:has(video){height:350px}.scan-frame{inset:18px 12% 70px}}

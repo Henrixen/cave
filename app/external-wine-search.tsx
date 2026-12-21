@@ -32,7 +32,7 @@ export function ExternalRating({wine}:{wine:Wine}){
  async function refresh(){if(!wine.external||busy)return;setBusy(true);setError("");try{const d=await fetchDetail(wine.external);setLive(d.match.external)}catch(e:any){setError(e.message)}finally{setBusy(false)}}
  return <section><h2>Ekstern rating</h2>{!live&&!source.rating&&!source.critics?.length?<p className="disclaimer">Ekstern rating hentes direkte ved behov.</p>:<Rating source={source} vintage={wine.vintage}/>}<button className="button outline full" onClick={refresh} disabled={busy}><RefreshCw size={16}/>{busy?"Henter…":"Hent oppdatert rating · 1 kall"}</button>{error&&<p className="db-error">{error}</p>}<p className="disclaimer">Separat fra din egen vurdering og regionale årgangspoeng. Eksterne data kan være ufullstendige.</p></section>
 }
-export function ExternalSearch({query,onQuery,onImport}:{query:string;onQuery:(q:string)=>void;onImport:(match:WineMatch)=>void}){
+export function ExternalSearch({query,onQuery,onImport,autoSearch=0}:{autoSearch?:number;query:string;onQuery:(q:string)=>void;onImport:(match:WineMatch)=>void}){
  const {status,error:statusError}=useProviderStatus();
  const [provider,setProvider]=useState<Provider|"auto">("auto"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[matches,setMatches]=useState<WineMatch[]|null>(null),[picked,setPicked]=useState<WineMatch|null>(null),[details,setDetails]=useState<WineMatch|null>(null),[detailError,setDetailError]=useState(""),[pending,setPending]=useState(false),[log,setLog]=useState<{provider:Provider;error?:string;quota?:Quota}[]>([]),[searched,setSearched]=useState("");
  const running=useRef(false);
@@ -46,8 +46,12 @@ export function ExternalSearch({query,onQuery,onImport}:{query:string;onQuery:(q
   if(running.current)return;running.current=true;setBusy(true);setPicked(m);setDetails(null);setDetailError("");setPending(false);
   try{const d=await fetchDetail(m.external);setDetails({...m,...d.match,name:d.match.name||m.name,producer:d.match.producer||m.producer,external:{...m.external,...d.match.external,rating:d.match.external.rating??m.external.rating,ratingCount:d.match.external.ratingCount??m.external.ratingCount}});setPending(!!d.pending);if(d.quota)setLog(l=>[...l.filter(x=>x.provider!==d.quota!.provider),{provider:d.quota!.provider,quota:d.quota}])}catch(e:any){setDetailError(e.message||"Kunne ikke hente detaljer.")}finally{running.current=false;setBusy(false)}
  }
+ const searchPanel=useRef<HTMLDivElement>(null);
+ const autoDone=useRef(0);
+ useEffect(()=>{if(autoSearch>0)searchPanel.current?.scrollIntoView({behavior:"smooth",block:"start"})},[autoSearch]);
+ useEffect(()=>{if(autoSearch>0&&autoDone.current!==autoSearch&&available&&!running.current){autoDone.current=autoSearch;void search()}},[autoSearch,available]);
  const selected=details||picked;
- return <div className="external-search">
+ return <div className="external-search" ref={searchPanel}>
  <div className="db-heading"><Globe size={20}/><h3>Søk i verdens vindatabaser</h3></div>
  <div className="db-provider-tabs">{([["auto","Auto"],["wineapi","WineAPI"],["winevery","WineVery"]] as const).map(([p,label])=><button key={p} type="button" disabled={busy} className={provider===p?"active":""} onClick={()=>{setProvider(p);setPicked(null);setDetails(null);setMatches(null);setError("");setLog([])}}>{label}</button>)}</div>
  {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">API-nøkkelen er ikke konfigurert. Velg en tilkoblet database eller registrer manuelt.</p>:!status?<p className="disclaimer">Sjekker tilkobling…</p>:null}
