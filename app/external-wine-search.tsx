@@ -32,15 +32,17 @@ export function ExternalRating({wine}:{wine:Wine}){
  async function refresh(){if(!wine.external||busy)return;setBusy(true);setError("");try{const d=await fetchDetail(wine.external);setLive(d.match.external)}catch(e:any){setError(e.message)}finally{setBusy(false)}}
  return <section><h2>Ekstern rating</h2>{!live&&!source.rating&&!source.critics?.length?<p className="disclaimer">Ekstern rating hentes direkte ved behov.</p>:<Rating source={source} vintage={wine.vintage}/>}<button className="button outline full" onClick={refresh} disabled={busy}><RefreshCw size={16}/>{busy?"Henter…":"Hent oppdatert rating · 1 kall"}</button>{error&&<p className="db-error">{error}</p>}<p className="disclaimer">Separat fra din egen vurdering og regionale årgangspoeng. Eksterne data kan være ufullstendige.</p></section>
 }
-export function ExternalSearch({query,onQuery,onImport,autoSearch=0}:{autoSearch?:number;query:string;onQuery:(q:string)=>void;onImport:(match:WineMatch)=>void}){
+export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=false}:{hideInput?:boolean;autoSearch?:number;query:string;onQuery:(q:string)=>void;onImport:(match:WineMatch)=>void}){
  const {status,error:statusError}=useProviderStatus();
  const [provider,setProvider]=useState<Provider|"auto">("auto"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[matches,setMatches]=useState<WineMatch[]|null>(null),[picked,setPicked]=useState<WineMatch|null>(null),[details,setDetails]=useState<WineMatch|null>(null),[detailError,setDetailError]=useState(""),[pending,setPending]=useState(false),[log,setLog]=useState<{provider:Provider;error?:string;quota?:Quota}[]>([]),[searched,setSearched]=useState("");
+ const [resultPage,setResultPage]=useState(1),[hasNext,setHasNext]=useState(false),[resultProvider,setResultProvider]=useState<Provider|"auto">("auto");
  const running=useRef(false);
  const available=!!status&&(provider==="auto"?status.wineapi||status.winevery:status[provider]);
- async function search(){
+ async function search(more=false){
   if(running.current||!available||query.trim().length<2)return;
-  running.current=true;setBusy(true);setError("");setMatches(null);setPicked(null);setDetails(null);setDetailError("");setPending(false);setLog([]);setSearched(query.trim());
-  try{const r=await authFetch("/api/wine-data?op=search&provider="+provider+"&q="+encodeURIComponent(query.trim()),{cache:"no-store"});const d:any=await r.json();setLog(d.attempts||[]);if(!r.ok)throw Error(d.error);setMatches(d.matches||[])}catch(e:any){setError(e.message||"Søket mislyktes.")}finally{running.current=false;setBusy(false)}
+  running.current=true;setBusy(true);setError("");if(!more)setMatches(null);setPicked(null);setDetails(null);setDetailError("");setPending(false);setLog([]);setSearched(query.trim());
+  const next=more?resultPage+1:1;
+  try{const r=await authFetch("/api/wine-data?op=search&page="+next+"&provider="+(more?resultProvider:provider)+"&q="+encodeURIComponent(query.trim()),{cache:"no-store"});const d:any=await r.json();setLog(d.attempts||[]);if(!r.ok)throw Error(d.error);setMatches(old=>more?[...(old||[]),...(d.matches||[])].filter((m,i,a)=>a.findIndex(x=>x.external.provider===m.external.provider&&x.external.id===m.external.id)===i):d.matches||[]);setResultPage(next);setHasNext(!!d.hasNext);setResultProvider(d.provider||provider)}catch(e:any){setError(e.message||"Søket mislyktes.")}finally{running.current=false;setBusy(false)}
  }
  async function choose(m:WineMatch){
   if(running.current)return;running.current=true;setBusy(true);setPicked(m);setDetails(null);setDetailError("");setPending(false);
@@ -55,12 +57,14 @@ export function ExternalSearch({query,onQuery,onImport,autoSearch=0}:{autoSearch
  <div className="db-heading"><Globe size={20}/><h3>Søk i verdens vindatabaser</h3></div>
  <div className="db-provider-tabs">{([["auto","Auto"],["wineapi","WineAPI"],["winevery","WineVery"]] as const).map(([p,label])=><button key={p} type="button" disabled={busy} className={provider===p?"active":""} onClick={()=>{setProvider(p);setPicked(null);setDetails(null);setMatches(null);setError("");setLog([])}}>{label}</button>)}</div>
  {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">API-nøkkelen er ikke konfigurert. Velg en tilkoblet database eller registrer manuelt.</p>:!status?<p className="disclaimer">Sjekker tilkobling…</p>:null}
- <div className="db-search-row"><input aria-label="Eksternt vinsøk" value={query} placeholder="Produsent, vin og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();search()}}}/><button className="button primary" disabled={busy||!available||query.trim().length<2} onClick={search}><Search size={17}/> {busy&&!picked?"Søker…":"Søk"}</button></div>
- <p className="disclaimer">{provider==="auto"?"WineAPI først, WineVery ved tomt treff eller feil.":"Søk i "+providerName(provider)+"."} Ett kall per database, og ett ekstra kall for valgt profil.</p>
+ {hideInput&&<button className="button outline full" disabled={busy||!available||query.trim().length<2} onClick={()=>void search()}>Søk i valgt database</button>}
+ {!hideInput&&<div className="db-search-row"><input aria-label="Eksternt vinsøk" value={query} placeholder="Produsent, vin og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();search()}}}/><button className="button primary" disabled={busy||!available||query.trim().length<2} onClick={()=>void search()}><Search size={17}/> {busy&&!picked?"Søker…":"Søk"}</button></div>}
+ <p className="disclaimer">{provider==="auto"?"Automatisk databasevalg. Områdesøk prioriterer WineVery.":"Søk i "+providerName(provider)+"."} Ett kall per database, og ett ekstra kall for valgt profil.</p>
  {log.map((a,i)=><p className="db-log" key={i}>{providerName(a.provider)}: {a.error|| (a.quota?.remaining!==undefined?a.quota.remaining+" gjenstår (rapportert av API)":"Oppslag utført")}</p>)}
  {error&&<p className="db-error">{error}</p>}
  {matches&&matches.length===0&&<p>Ingen treff for «{searched}». Prøv et kortere navn eller en annen database.</p>}
- {!!matches?.length&&!picked&&<div className="db-matches"><div className="eyebrow">{matches.length} TREFF · {searched}</div>{matches.map(m=><button key={m.external.id} disabled={busy} onClick={()=>choose(m)}><div><b>{m.name} {m.vintage||""}</b><small>{[m.producer,m.region,m.country].filter(Boolean).join(" · ")}</small><small>{m.external.ratingCount!==undefined?m.external.ratingCount+" vurderinger · ":""}{m.vintage?"":"Årgang ikke oppgitt"}</small></div>{m.external.rating!==undefined&&<strong>{m.external.rating.toLocaleString("nb-NO")}</strong>}<ChevronRight size={17}/></button>)}</div>}
+ {!!matches?.length&&!picked&&<div className="db-matches"><div className="eyebrow">{matches.length} LASTEDE TREFF · {searched}</div>{matches.map(m=><button key={m.external.id} disabled={busy} onClick={()=>choose(m)}><div><b>{m.name} {m.vintage||""}</b><small>{[m.producer,m.region,m.country].filter(Boolean).join(" · ")}</small><small>{m.external.ratingCount!==undefined?m.external.ratingCount+" vurderinger · ":""}{m.vintage?"":"Årgang ikke oppgitt"}</small></div>{m.external.rating!==undefined&&<strong>{m.external.rating.toLocaleString("nb-NO")}</strong>}<ChevronRight size={17}/></button>)}</div>}
+ {hasNext&&!picked&&<button className="button outline full" disabled={busy||query.trim()!==searched} onClick={()=>void search(true)}>Vis flere · ett nytt oppslag</button>}
  {selected&&<div className="db-selected">
  <button className="text-link" onClick={()=>{setPicked(null);setDetails(null);setDetailError("")}} disabled={busy}>‹ Tilbake til treff</button>
  <h3>{selected.name} {selected.vintage||""}</h3><p>{[selected.producer,selected.region,selected.country].filter(Boolean).join(" · ")}</p>

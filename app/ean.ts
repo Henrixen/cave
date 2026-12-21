@@ -28,9 +28,10 @@ export function decodeLine(input:number[]):string|null{
  }
  return null
 }
-export function readEAN(video:HTMLVideoElement,canvas:HTMLCanvasElement):string|null{
- if(video.videoWidth<100||video.videoHeight<50)return null;
- let scale=Math.min(1,900/video.videoWidth);canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(video,0,0,canvas.width,canvas.height);const w=canvas.width,h=canvas.height;
+export function readEAN(video:HTMLVideoElement|HTMLImageElement,canvas:HTMLCanvasElement):string|null{
+ const vw="videoWidth" in video?video.videoWidth:video.naturalWidth,vh="videoHeight" in video?video.videoHeight:video.naturalHeight;
+ if(vw<100||vh<50)return null;
+ let scale=Math.min(1,1600/vw);canvas.width=Math.round(vw*scale);canvas.height=Math.round(vh*scale);const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(video,0,0,canvas.width,canvas.height);const w=canvas.width,h=canvas.height;
  for(const f of [.5,.43,.57,.35,.65,.28,.72]){
  const {data}=ctx.getImageData(0,Math.round(h*f),w,1);let grey:number[]=[];let lo=255,hi=0;for(let i=0;i<data.length;i+=4){const g=(data[i]*.299+data[i+1]*.587+data[i+2]*.114);grey.push(g);lo=Math.min(lo,g);hi=Math.max(hi,g)}
  if(hi-lo<55)continue;
