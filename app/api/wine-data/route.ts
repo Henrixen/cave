@@ -1,3 +1,4 @@
+import {fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vinmonopolet";
 import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
 import {matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
 export const dynamic="force-dynamic";
@@ -28,13 +29,21 @@ export async function GET(req:Request){
  const user=await getUser(req);if(!user)return reply({error:"Logg inn for å bruke eksterne vindatabaser."},401);
  const allowed=allowedToUseAPI(user.email);
  const u=new URL(req.url),op=u.searchParams.get("op")||"status";
- if(op==="status")return reply({wineapi:allowed&&!!key("wineapi"),winevery:allowed&&!!key("winevery"),allowed,usage:allowed?await usage(user.id):null});
+ if(op==="status")return reply({wineapi:allowed&&!!key("wineapi"),winevery:allowed&&!!key("winevery"),vinmonopolet:allowed&&vinmonopoletOwner(user.email)&&!!process.env.VINMONOPOLET_API_KEY,allowed,usage:allowed?await usage(user.id):null});
  if(!allowed)return reply({error:"Denne kontoen har ikke tilgang til API-ene. Angi CAVE_ALLOWED_EMAILS i Vercel."},403);
  const selected=u.searchParams.get("provider")||"auto";
- if(!["wineapi","winevery","auto"].includes(selected))return reply({error:"Ugyldig database."},400);
+ if(!["wineapi","winevery","vinmonopolet","auto"].includes(selected))return reply({error:"Ugyldig database."},400);
  if(op==="detail"){
   const id=u.searchParams.get("id")||"";
   if(selected==="auto"||!id||id.length>160||!/^[a-zA-Z0-9_-]+$/.test(id))return reply({error:"Ugyldig vin-ID."},400);
+  if(selected==="vinmonopolet"){
+   if(!vinmonopoletOwner(user.email))return reply({error:"Ingen tilgang til Vinmonopolet."},403);
+   try{
+    const result=await fetchVMP(new URLSearchParams({productId:id,maxResults:"1"}),user.id);
+    const match=normalizeVMP(result.rows[0]);if(!match)return reply({error:"Produktet finnes ikke."},404);
+    await cacheVMP(result.rows,user.id);return reply({match});
+   }catch(e:any){return reply({error:e.message},502)}
+  }
   const p=selected as Provider, r=await request(p,"/wines/"+encodeURIComponent(id),user.id,"detail");
   if(r.error)return reply({error:r.error,quota:r.quota},r.status===429?429:502);
   const match=normalizeWine(p==="wineapi"?r.data:r.data?.data,p);
@@ -47,9 +56,25 @@ export async function GET(req:Request){
  const page=Math.min(100,Math.max(1,Number(u.searchParams.get("page"))||1));
  const limit=24;
  const regionQuery=/^(bourgogne|burgundy|bordeaux|piemonte|piedmont|toscana|tuscany|champagne|rhône|rhone|rioja|mosel|loire)$/i.test(q);
- const providers:Provider[]=selected==="auto"?(regionQuery?["winevery","wineapi"]:["wineapi","winevery"]):[selected as Provider];
+ const useVMP=vinmonopoletOwner(user.email)&&!!process.env.VINMONOPOLET_API_KEY;
+ const providers:Provider[]=selected==="auto"?[...(useVMP?["vinmonopolet" as const]:[]),...(regionQuery?["winevery","wineapi"] as const:["wineapi","winevery"] as const)]:[selected as Provider];
  let attempts:{provider:Provider;error?:string;quota?:Quota}[]=[];
  for(const p of providers){
+  if(p==="vinmonopolet"){
+   if(!useVMP){attempts.push({provider:p,error:"Ikke konfigurert for denne kontoen"});continue}
+   try{
+    const numeric=/^\d{1,12}$/.test(q);
+    const params=new URLSearchParams({maxResults:String(limit),start:String((page-1)*limit)});
+    params.set(numeric?"productId":"productShortNameContains",q);
+    const result=await fetchVMP(params,user.id);
+    await cacheVMP(result.rows,user.id);
+    const matches=result.rows.map(normalizeVMP).filter((m):m is NonNullable<typeof m>=>!!m);
+    attempts.push({provider:p});
+    if(matches.length||selected!=="auto")return reply({matches,provider:p,attempts,page,hasNext:result.total!==undefined?page*limit<result.total:result.rows.length===limit});
+   }catch(e:any){attempts.push({provider:p,error:e.message})}
+   continue;
+  }
+
   if(!key(p)){attempts.push({provider:p,error:"Ikke konfigurert"});continue}
   const r=await request(p,p==="wineapi"?"/wines/search?q="+encodeURIComponent(q.toLowerCase()==="bourgogne"?"Burgundy":q)+"&limit="+limit+"&offset="+((page-1)*limit)+"":"/wines?q="+encodeURIComponent(q)+"&limit="+limit+"&page="+page,user.id,"search");
   attempts.push({provider:p,error:r.error,quota:r.quota});
