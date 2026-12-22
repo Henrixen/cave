@@ -1,4 +1,5 @@
 "use client";
+import AIReadingStatus from "./ai-reading-status";
 import {useEffect,useRef,useState} from "react";
 import {Camera,ImagePlus,ScanLine,Search,X,Plus,Minus,UtensilsCrossed,Bookmark,ChevronRight,Wine as WineIcon} from "lucide-react";
 import {decodeBarcode} from "../lib/barcode-reader";
@@ -34,13 +35,13 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
   finally{if(id===job.current)setBusy(false)}
  }
  async function identify(image:string){
-  const id=++job.current;setPhoto(image);setBarcodeMatch(null);setBarcode("");setBarcodeMatch(null);setSearched(false);setLabelText("");setBusy(true);
+  const id=++job.current;setPhoto(image);setBarcodeMatch(null);setBarcode("");setBarcodeMatch(null);setSearched(false);setQuery("");setLabelText("");setBusy(true);
   let timeout:ReturnType<typeof setTimeout>|undefined;
   try{
    const result=await Promise.race([recognizeLabel(image,m=>{if(id===job.current)setMessage(m)}),new Promise<never>((_,reject)=>{timeout=setTimeout(()=>reject(Error("Lesingen tok for lang tid. Prøv et nytt bilde.")),90000)})]);
    if(id!==job.current)return;setQuery(result.query);setLabelText(result.text);
-   if(result.confidence<45){setMessage("Usikker lesing. Rett vinnavnet før du trykker Søk.");return}
-   setMessage("Etikett lest. Kontroller navn og årgang.");if(mode==="in"){setSearched(true);setSearchId(n=>n+1)}
+   if(result.confidence<65){setMessage((result.method==="vision"?"AI":"Vanlig tekstlesing")+": Usikker lesing. Rett vinnavnet før du trykker Søk.");return}
+   setMessage((result.method==="vision"?"Lest med AI":"Lest med vanlig tekstlesing")+(result.vintage?" · årgang "+result.vintage:"")+". Kontroller navn og årgang.");if(mode==="in"){setSearched(true);setSearchId(n=>n+1)}
   }catch(e:any){if(id===job.current)setMessage(e.message||"Kunne ikke lese bildet.")}
   finally{clearTimeout(timeout);if(id===job.current)setBusy(false)}
  }
@@ -84,6 +85,7 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
  return <div className="overlay center" onClick={close}><section className="dialog scan-dialog scan-clean" onClick={e=>e.stopPropagation()}>
  <header className="modal-header"><h2>Finn vin</h2><button className="iconbutton" aria-label="Lukk" onClick={close}><X/></button></header>
  <div className="scan-mode">{(["in","out"] as const).map(m=><button key={m} className={!wish&&mode===m?"active":""} onClick={()=>{job.current++;stop();setCamera(null);setBusy(false);setSearched(false);setMessage("");setWish(false);onMode(m)}}>{m==="in"?<Plus/>:<Minus/>}{m==="in"?"Inn":"Ut"}</button>)}<button className={wish?"active":""} onClick={()=>{stop();setCamera(null);setSearched(false);setMessage("");onMode("in");setWish(true)}}><Bookmark/> Ønsker</button></div>
+ <AIReadingStatus/>
  <div className="capture-actions">
  <button disabled={busy} onClick={()=>void start("label")}><Camera/><span>Kamera</span></button>
  <label aria-disabled={busy}><ImagePlus/><span>Bilder</span><input disabled={busy} type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void filePhoto(f,"label")}}/></label>

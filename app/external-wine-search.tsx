@@ -50,22 +50,24 @@ export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=fa
  }
  const relevance=(m:WineMatch)=>{
   const norm=(x:string)=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const words=norm(query).split(/\W+/).filter(w=>w.length>2&&!/^(19|20)\d{2}$/.test(w));
-  const name=norm(m.name+" "+m.producer);
+  const words=norm(searched).split(/\W+/).filter(w=>w.length>2&&!/^(19|20)\d{2}$/.test(w));
+  if(/^\d+$/.test(searched))return m.external.id===searched||String(m.vintage)===searched?1:0;
+  const name=norm([m.name,m.producer,m.region,m.appellation,m.country].filter(Boolean).join(" "));
   return words.reduce((score,w)=>score+(name.includes(w)?1:0),0)/Math.max(1,words.length);
  };
  const searchPanel=useRef<HTMLDivElement>(null);
  const autoDone=useRef(0);
  useEffect(()=>{if(autoSearch>0)searchPanel.current?.scrollIntoView({behavior:"smooth",block:"start"})},[autoSearch]);
  useEffect(()=>{if(autoSearch>0&&autoDone.current!==autoSearch&&available&&!running.current){autoDone.current=autoSearch;void search()}},[autoSearch,available]);
+ const plausible=(matches||[]).filter(m=>relevance(m)>=.5);
  const selected=details||picked;
  return <div className="external-search" ref={searchPanel}>
  {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">Vinsøket er ikke tilkoblet. Kontroller API-oppsettet i Innstillinger.</p>:!status?<p className="disclaimer">Sjekker tilkobling…</p>:null}
  {!hideInput&&<div className="db-search-row"><input aria-label="Eksternt vinsøk" value={query} placeholder="Produsent, vin og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();search()}}}/><button className="button primary" disabled={busy||!available||query.trim().length<2} onClick={()=>void search()}><Search size={17}/> {busy&&!picked?"Søker…":"Søk"}</button></div>}
  {busy&&!picked&&<p className="search-progress" role="status">Søker etter vin …</p>}
  {error&&<p className="db-error">{error}</p>}
- {matches&&matches.length===0&&<p>Ingen treff for «{searched}». Prøv et kortere navn.</p>}
- {!!matches?.length&&!picked&&<div className="result-list"><div className="results-heading">{matches.length} treff</div>{[...matches].sort((a,b)=>relevance(b)-relevance(a)).map(m=><button className="wine-hit" key={m.external.provider+m.external.id} disabled={busy} onClick={()=>choose(m)}>
+ {matches&&plausible.length===0&&<p>Ingen relevante navnetreff for «{searched}». Kontroller produsent og vinnavn.</p>}
+ {!!plausible.length&&!picked&&<div className="result-list"><div className="results-heading">{plausible.length} relevante navnetreff</div>{[...plausible].sort((a,b)=>relevance(b)-relevance(a)).map(m=><button className="wine-hit" key={m.external.provider+m.external.id} disabled={busy} onClick={()=>choose(m)}>
  <span className="hit-photo">{m.bottleImage?<img src={m.bottleImage} alt={m.name} loading="lazy" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none"}}/>:<WineIcon size={30}/>}</span>
  <span className="hit-info"><b>{m.name}</b><span>{m.producer}</span><small><strong>{m.vintage||"Årgang ukjent"}</strong> · {providerName(m.external.provider)}</small>{relevance(m)<.5&&<small>Kontroller navnet – mulig treff</small>}</span>
  <span className="hit-rating"><b>{m.external.rating!==undefined?"★ "+m.external.rating.toLocaleString("nb-NO",{maximumFractionDigits:2}):"—"}</b><small>{m.external.rating!==undefined?(m.external.ratingCount!==undefined?m.external.ratingCount+" vurderinger":"Rating"):"Ingen rating"}</small></span>
