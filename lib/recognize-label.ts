@@ -1,14 +1,17 @@
 "use client";
 import {readLabel} from "./label-reader";
 import {authFetch} from "./supabase-browser";
-export async function recognizeLabel(image:string,progress:(m:string)=>void){
+export type LabelReading={query:string;text:string;confidence:number;method:"vision"|"ocr";vintage?:number|null;producer?:string;wine?:string};
+export async function recognizeLabel(image:string,progress:(m:string)=>void):Promise<LabelReading>{
  if(localStorage.getItem("cave-label-ai")==="on"){
   progress("Leser etiketten med AI …");
-  try{
-   const r=await authFetch("/api/identify-label",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})});
-   const d=await r.json();if(r.ok)return d as {query:string;text:string;confidence:number};
-   progress((d.error||"AI utilgjengelig.")+" Prøver tekstlesing …");
-  }catch{progress("AI utilgjengelig. Prøver tekstlesing …")}
+  let r:Response;
+  try{r=await authFetch("/api/identify-label",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image})})}
+  catch{throw Error("Kunne ikke nå AI-lesingen. Kontroller forbindelsen eller bruk Test AI. Vanlig tekstlesing ble ikke startet.")}
+  const d=await r.json().catch(()=>null);
+  if(!r.ok)throw Error((d?.error||"AI-endepunktet svarte ikke som forventet. Kontroller at siste oppdatering er lastet opp.")+(d?.code?" ["+d.code+"]":""));
+  if(d?.method!=="vision"||typeof d.query!=="string")throw Error("Uventet svar fra AI-lesingen. Ingen automatisk søking startet.");
+  return d as LabelReading;
  }
- return readLabel(image,progress);
+ return {...await readLabel(image,progress),method:"ocr"};
 }
