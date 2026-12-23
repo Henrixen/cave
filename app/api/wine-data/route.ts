@@ -2,6 +2,7 @@ import {fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vin
 import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
 import {matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
 export const dynamic="force-dynamic";
+export const maxDuration=45;
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
 const key=(p:Provider)=>p==="wineapi"?process.env.WINEAPI_API_KEY:process.env.WINEVERY_API_KEY;
 function quota(r:Response,d:any,p:Provider):Quota{
@@ -22,7 +23,7 @@ async function request(p:Provider,path:string,userId:string,operation:"search"|"
   await logUsage(userId,p,operation,r.status,performance.now()-started,q,p==="winevery"?(r.ok?1:0):undefined);
   if(!r.ok)return {error:r.status===429?"Kvoten eller hastighetsgrensen er nådd.":r.status===401||r.status===403?"API-nøkkelen må kontrolleres.":r.status===404?"Vinen finnes ikke i databasen.":"Databasen er midlertidig utilgjengelig.",status:r.status,quota:q};
   if(!d)return {error:"Ugyldig svar fra databasen.",status:502,quota:q};
-  return {data:d,quota:q,pending:r.headers.get("X-Update-Status")==="pending"};
+  return {data:d,quota:q,retryAfter:Math.min(3600,Math.max(0,Number(r.headers.get("Retry-After"))||0)),pending:r.headers.get("X-Update-Status")==="pending"};
  }catch{await logUsage(userId,p,operation,null,performance.now()-started);return {error:"Kunne ikke nå databasen. Prøv igjen senere.",status:503}}
 }
 export async function GET(req:Request){
@@ -48,7 +49,7 @@ export async function GET(req:Request){
   if(r.error)return reply({error:r.error,quota:r.quota},r.status===429?429:502);
   const match=normalizeWine(p==="wineapi"?r.data:r.data?.data,p);
   if(!match)return reply({error:"Ingen tilgjengelig vinprofil.",quota:r.quota},502);
-  return reply({match,quota:r.quota,pending:r.pending});
+  return reply({match,quota:r.quota,pending:r.pending,retryAfter:r.retryAfter});
  }
  if(op!=="search")return reply({error:"Ugyldig handling."},400);
  const q=(u.searchParams.get("q")||"").trim();
@@ -58,30 +59,25 @@ export async function GET(req:Request){
  const regionQuery=/^(bourgogne|burgundy|bordeaux|piemonte|piedmont|toscana|tuscany|champagne|rhône|rhone|rioja|mosel|loire)$/i.test(q);
  const useVMP=vinmonopoletOwner(user.email)&&!!process.env.VINMONOPOLET_API_KEY;
  const providers:Provider[]=selected==="auto"?[...(useVMP?["vinmonopolet" as const]:[]),...(regionQuery?["winevery","wineapi"] as const:["wineapi","winevery"] as const)]:[selected as Provider];
- let attempts:{provider:Provider;error?:string;quota?:Quota}[]=[];
- for(const p of providers){
+ // Keep candidates from each source separate: a matching name is not proof of identity.
+ const results=await Promise.all(providers.map(async p=>{
   if(p==="vinmonopolet"){
-   if(!useVMP){attempts.push({provider:p,error:"Ikke konfigurert for denne kontoen"});continue}
+   if(!useVMP)return {provider:p,error:"Ikke konfigurert for denne kontoen",matches:[],hasNext:false};
    try{
     const numeric=/^\d{1,12}$/.test(q);
     const params=new URLSearchParams({maxResults:String(limit),start:String((page-1)*limit)});
     params.set(numeric?"productId":"productShortNameContains",q);
-    const result=await fetchVMP(params,user.id);
-    await cacheVMP(result.rows,user.id);
-    const matches=result.rows.map(normalizeVMP).filter((m):m is NonNullable<typeof m>=>!!m);
-    attempts.push({provider:p});
-    if(matches.length||selected!=="auto")return reply({matches,provider:p,attempts,page,hasNext:result.total!==undefined?page*limit<result.total:result.rows.length===limit});
-   }catch(e:any){attempts.push({provider:p,error:e.message})}
-   continue;
+    const result=await fetchVMP(params,user.id);await cacheVMP(result.rows,user.id);
+    return {provider:p,matches:result.rows.map(normalizeVMP).filter((m):m is NonNullable<typeof m>=>!!m),hasNext:result.total!==undefined?page*limit<result.total:result.rows.length===limit};
+   }catch(e:any){return {provider:p,error:e.message,matches:[],hasNext:false}}
   }
-
-  if(!key(p)){attempts.push({provider:p,error:"Ikke konfigurert"});continue}
-  const r=await request(p,p==="wineapi"?"/wines/search?q="+encodeURIComponent(q.toLowerCase()==="bourgogne"?"Burgundy":q)+"&limit="+limit+"&offset="+((page-1)*limit)+"":"/wines?q="+encodeURIComponent(q)+"&limit="+limit+"&page="+page,user.id,"search");
-  attempts.push({provider:p,error:r.error,quota:r.quota});
-  if(r.error)continue;
-  const matches=matchesFrom(r.data,p);
-  if(matches.length||selected!=="auto")return reply({matches,provider:p,attempts,page,hasNext:p==="winevery"?!!r.data?.data?.pagination?.hasNext:matches.length>=limit});
- }
- if(attempts.some(a=>!a.error))return reply({matches:[],attempts});
+  if(!key(p))return {provider:p,error:"Ikke konfigurert",matches:[],hasNext:false};
+  const result=await request(p,p==="wineapi"?"/wines/search?q="+encodeURIComponent(q.toLowerCase()==="bourgogne"?"Burgundy":q)+"&limit="+limit+"&offset="+((page-1)*limit):"/wines?q="+encodeURIComponent(q)+"&limit="+limit+"&page="+page,user.id,"search");
+  if(result.error)return {provider:p,error:result.error,quota:result.quota,matches:[],hasNext:false};
+  const matches=matchesFrom(result.data,p);
+  return {provider:p,quota:result.quota,matches,hasNext:p==="winevery"?!!result.data?.data?.pagination?.hasNext:typeof result.data?.total==="number"?page*limit<result.data.total:matches.length>=limit};
+ }));
+ const attempts=results.map(({provider,error,quota}:any)=>({provider,error,quota}));
+ if(results.some(x=>!x.error))return reply({matches:results.flatMap(x=>x.matches),provider:selected,attempts,page,hasNext:results.some(x=>x.hasNext)});
  return reply({error:"Ingen database tilgjengelig. Kontroller API-nøkler eller kvote.",attempts},502);
 }
