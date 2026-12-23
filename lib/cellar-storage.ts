@@ -44,7 +44,8 @@ export async function readCellar(userId:string):Promise<{state:State|null;revisi
 export async function writeCellar(state:State,revision:number,userId:string){
  // Images are stored privately, rather than embedding base64 in Postgres.
  const custom=await Promise.all(state.custom.map(w=>persistPhoto(w,userId)));
- const next={...state,custom};
+ const scans=await Promise.all((state.scans||[]).slice(0,150).map(async scan=>{if(!scan.photo)return scan;const stored=await persistPhoto({id:scan.id,photo:scan.photo} as Wine,userId);return {...scan,photo:stored.photo}}));
+ const next={...state,custom,scans};
  const profiles=new Map<string,Wine>([...wines,...custom].map(w=>[w.id,w]));
  const referenced=new Set([...custom.map(w=>w.id),...state.inventory.map(e=>e.id),...state.wishlist]);
  const selected=[...referenced].map(id=>{const w=profiles.get(id);if(!w)throw Error("Ukjent vin i registeret: "+id);return safeSource(w)});
@@ -54,13 +55,14 @@ export async function writeCellar(state:State,revision:number,userId:string){
  return {revision:data,state:next};
 }
 export async function exportCellar(state:State):Promise<State>{
- const custom=await Promise.all(state.custom.map(async w=>{
-  if(!w.photo||!isStoragePhoto(w.photo))return w;
-  const url=await photoUrl(w.photo);if(!url)throw Error("Kunne ikke hente et etikettbilde.");
-  const r=await fetch(url);if(!r.ok)throw Error("Kunne ikke eksportere et etikettbilde.");
-  const blob=await r.blob();
-  const data=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob)});
-  return {...w,photo:data};
- }));
- return {...state,custom};
+ async function portablePhoto(photo?:string){
+  if(!photo||!isStoragePhoto(photo))return photo;
+  const url=await photoUrl(photo);if(!url)throw Error("Kunne ikke hente et bilde til sikkerhetskopien.");
+  const response=await fetch(url);if(!response.ok)throw Error("Kunne ikke eksportere et bilde.");
+  const blob=await response.blob();
+  return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=reject;reader.readAsDataURL(blob)});
+ }
+ const custom=await Promise.all(state.custom.map(async w=>({...w,photo:await portablePhoto(w.photo)})));
+ const scans=await Promise.all((state.scans||[]).map(async scan=>({...scan,photo:await portablePhoto(scan.photo)})));
+ return {...state,custom,scans};
 }
