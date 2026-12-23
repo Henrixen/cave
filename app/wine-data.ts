@@ -1,6 +1,6 @@
 import type {Wine} from "./data";
 export type Provider = "wineapi"|"winevery"|"vinmonopolet";
-export type ExternalSource={provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;at:string};
+export type ExternalSource={provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;url?:string;body?:string;acidity?:string;style?:string;classification?:string;at:string};
 export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;external:ExternalSource};
 export type Quota = {provider:Provider;remaining?:number;reset?:string};
 export const providerName=(p:Provider)=>p==="vinmonopolet"?"Vinmonopolet":p==="wineapi"?"WineAPI":"WineVery";
@@ -30,6 +30,28 @@ export function normalizeWine(raw:any,p:Provider):WineMatch|null{
  const tp=raw.tasteProfile??raw.taste??{};
  const profile=p==="winevery"?[axis(tp.body??tp.boldness??tp.bold,true),axis(tp.acidity??tp.acid,true),axis(tp.sweetness??tp.sweet,true),axis(tp.tannin??tp.tannins,true)]:[0,0,0,0];
  const type=typeOf(label(raw.type??raw.wineType));
- return {name,producer,bottleImage:imageURL(raw),vintage:vintage??0,type:type||"",country:translateCountry(str(raw.country)||str(raw.region?.country)),region:regionName(str(raw.region)),appellation:str(raw.appellation),grapes:names(raw.grapes),notes:names(raw.tastingNotes??raw.aromas??raw.notes),description:str(raw.description),profile,food:names(raw.foodPairings??raw.pairings),external:{provider:p,id,vintage,rating:rating!==undefined&&rating>0?rating:undefined,ratingCount:ratingCount!==undefined&&ratingCount>=0?ratingCount:undefined,critics,abv:abv!==undefined&&abv>0&&abv<=100?abv:undefined,at:new Date().toISOString()}};
+ const url=imageURL({imageUrl:raw.url});
+ return {name,producer,bottleImage:imageURL(raw),vintage:vintage??0,type:type||"",country:translateCountry(str(raw.country)||str(raw.region?.country)),region:regionName(str(raw.region)),appellation:str(raw.appellation),grapes:names(raw.grapes||raw.primaryGrape),notes:names(raw.tastingNotes??raw.aromas??raw.notes),description:str(raw.description),profile,food:names(raw.foodPairings??raw.pairings),external:{provider:p,id,vintage,url,body:str(raw.body)||undefined,acidity:str(raw.acidity)||undefined,style:str(raw.style??raw.elaborate)||undefined,classification:str(raw.classification)||undefined,rating:rating!==undefined&&rating>0?rating:undefined,ratingCount:ratingCount!==undefined&&ratingCount>=0?ratingCount:undefined,critics,abv:abv!==undefined&&abv>0&&abv<=100?abv:undefined,at:new Date().toISOString()}};
 }
 export function matchesFrom(data:any,p:Provider):WineMatch[]{const rows=p==="wineapi"?data?.results:data?.data?.wines;return (Array.isArray(rows)?rows:[]).map(x=>normalizeWine(x,p)).filter((x):x is WineMatch=>!!x)}
+
+// Only merge a detail response into the same source record; never blend ratings across wines.
+export function mergeWineProfile(base:WineMatch,detail:WineMatch):WineMatch{
+ if(base.external.provider!==detail.external.provider||base.external.id!==detail.external.id)throw Error("Vinprofilen har en annen kilde eller ID.");
+ const merged={...base} as WineMatch;
+ for(const [key,value] of Object.entries(detail)){
+  if(key==="external"||value===undefined||value===null||value===""||Array.isArray(value)&&!value.length)continue;
+  if(key==="profile"&&Array.isArray(value)){
+   merged.profile=value.map((v,i)=>typeof v==="number"&&v>0?v:base.profile?.[i]||0);continue;
+  }
+  if(key==="vintage"&&value===0)continue;
+  (merged as any)[key]=value;
+ }
+ merged.external={...base.external,...Object.fromEntries(Object.entries(detail.external).filter(([,v])=>v!==undefined&&v!==null&&v!==""))} as ExternalSource;
+ return merged;
+}
+export function validVintage(value:unknown):number|undefined{
+ const n=typeof value==="number"?value:typeof value==="string"&&/^\d{4}$/.test(value)?Number(value):NaN;
+ return Number.isInteger(n)&&n>=1900&&n<=new Date().getFullYear()?n:undefined;
+}
+export function ratingApplies(source:ExternalSource,vintage?:number){return source.vintage===undefined||source.vintage===vintage}
