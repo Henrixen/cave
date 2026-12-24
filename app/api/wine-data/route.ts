@@ -1,4 +1,4 @@
-import {fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vinmonopolet";
+import {cachedVMPSearch,fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vinmonopolet";
 import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
 import {matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
 export const dynamic="force-dynamic";
@@ -64,6 +64,8 @@ export async function GET(req:Request){
   if(p==="vinmonopolet"){
    if(!useVMP)return {provider:p,error:"Ikke konfigurert for denne kontoen",matches:[],hasNext:false};
    try{
+    const cached=await cachedVMPSearch(q,user.id,page,limit);
+    if(cached)return {provider:p,...cached};
     const numeric=/^\d{1,12}$/.test(q);
     const params=new URLSearchParams({maxResults:String(limit),start:String((page-1)*limit)});
     params.set(numeric?"productId":"productShortNameContains",q);
