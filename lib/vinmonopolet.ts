@@ -28,20 +28,28 @@ export function normalizeVMP(raw:any):WineMatch|null{
   profile:[axis(c.fullness),axis(c.freshness),axis(c.sweetness),axis(c.tannins)],
   food:Array.isArray(c.recommendedFood)?c.recommendedFood.map((x:any)=>text(x.foodDesc)).filter(Boolean):[],
   price:undefined,barcode:barcode?text(barcode):undefined,
-  bottleImage:"https://bilder.vinmonopolet.no/cache/300x300-0/"+id.replace(/^0+/,"")+"-1.jpg",
+  bottleImage:"https://bilder.vinmonopolet.no/cache/515x515-0/"+id.replace(/^0+/,"")+"-1.jpg",
   external:{provider:"vinmonopolet",id,vintage:vintage||undefined,abv:numeric(b.alcoholContent),at:new Date().toISOString()}};
 }
 export async function fetchVMP(params:URLSearchParams,userId:string){
  const key=process.env.VINMONOPOLET_API_KEY;
  if(!key)throw Error("Vinmonopolet-nøkkelen er ikke konfigurert.");
+ const query=new URLSearchParams(params);
+ // The first page needs no offset parameter. Keep the request minimal.
+ if(query.get("start")==="0")query.delete("start");
  const start=performance.now();
- const r=await fetch("https://apis.vinmonopolet.no/products/v0/details-normal?"+params.toString(),{
+ const r=await fetch("https://apis.vinmonopolet.no/products/v0/details-normal?"+query.toString(),{
   headers:{"Ocp-Apim-Subscription-Key":key,Accept:"application/json"},
   signal:AbortSignal.timeout(20000),redirect:"error",cache:"no-store"
  });
  const admin=adminClient();
  if(admin)await admin.from("cave_api_usage_log").insert({user_id:userId,provider:"other",operation:"search",status_code:r.status,elapsed_ms:Math.round(performance.now()-start)});
- if(!r.ok)throw Error(r.status===401||r.status===403?"Vinmonopolet avviste nøkkelen. Kontroller Open-abonnement og Vercel-variabel.":r.status===429?"Vinmonopolets grense er nådd. Vent før du prøver igjen.":"Vinmonopolet er ikke tilgjengelig ("+r.status+").");
+ if(!r.ok){
+  const body=await r.text().catch(()=>"");
+  // Report only recognized parameter names. Never relay upstream text or key fragments.
+  const fields=["productId","productShortNameContains","maxResults","start","changedSince","manufacturerId"].filter(name=>body.includes(name));
+  throw Error(r.status===401||r.status===403?"Vinmonopolet avviste nøkkelen. Kontroller abonnement og nøkkel.":r.status===429?"Vinmonopolets grense er nådd.":r.status===400||r.status===422?"Vinmonopolet avviste forespørselen ("+r.status+(fields.length?": "+fields.join(", "):"")+").":"Vinmonopolet svarte med feil "+r.status+".");
+ }
  const rows=await r.json();if(!Array.isArray(rows))throw Error("Uventet svarformat fra Vinmonopolet.");
  const totalHeader=r.headers.get("x-total-count");const total=totalHeader!==null?Number(totalHeader):undefined;
  return {rows,total:total!==undefined&&Number.isFinite(total)?total:undefined};
@@ -52,4 +60,18 @@ export async function cacheVMP(rows:any[],userId:string){
  if(!records.length)return;
  const {error}=await admin.from("cave_vmp_products").upsert(records,{onConflict:"user_id,product_id"});
  if(error)throw Error("Kjør cave_vinmonopolet.sql i Supabase før du bruker indeksen.");
+}
+
+export async function cachedVMPSearch(query:string,userId:string,page:number,limit:number){
+ try{
+ const admin=adminClient();if(!admin)return null;
+ const words=query.normalize("NFKC").split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>=2&&!/^(19|20)\d{2}$/.test(x)).slice(0,6);
+ if(!words.length||/^\d+$/.test(query))return null;
+ let request=admin.from("cave_vmp_products").select("raw_product",{count:"exact"}).eq("user_id",userId);
+ for(const word of words)request=request.ilike("raw_product->basic->>productShortName","%"+word+"%");
+ const result=await request.order("product_id").range((page-1)*limit,page*limit-1);
+ if(result.error||!result.data?.length)return null;
+ const matches=result.data.map((row:any)=>normalizeVMP(row.raw_product)).filter((m:WineMatch|null):m is WineMatch=>!!m);
+ return matches.length?{matches,hasNext:typeof result.count==="number"&&page*limit<result.count}:null;
+ }catch{return null}
 }
