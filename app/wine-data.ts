@@ -55,3 +55,15 @@ export function validVintage(value:unknown):number|undefined{
  return Number.isInteger(n)&&n>=1900&&n<=new Date().getFullYear()?n:undefined;
 }
 export function ratingApplies(source:ExternalSource,vintage?:number){return source.vintage===undefined||source.vintage===vintage}
+
+export type LabelIdentity={producer?:string;wine?:string};
+const identityText=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+export function labelMatchesWine(match:WineMatch,identity?:LabelIdentity):boolean{
+ if(!identity?.producer||!identity.wine||identityText(match.producer)!==identityText(identity.producer))return false;
+ const producer=identityText(identity.producer);
+ const clean=(s:string)=>identityText(s).replace(producer,"").split(" ").filter(x=>x&&!['rouge','red','blanc','white','rose','wine'].includes(x)&&!(/^(19|20)\d{2}$/.test(x))).join(" ");
+ return !!clean(identity.wine)&&clean(match.name)===clean(identity.wine);
+}
+export function compareWineHits(a:WineMatch,b:WineMatch,relevance:(m:WineMatch)=>number,identity?:LabelIdentity):number{
+ return relevance(b)-relevance(a)||Number(labelMatchesWine(b,identity))-Number(labelMatchesWine(a,identity))||Number(b.external.rating!==undefined)-Number(a.external.rating!==undefined)||a.name.length-b.name.length;
+}
