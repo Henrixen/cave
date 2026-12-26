@@ -1,7 +1,7 @@
 import type {Wine} from "./data";
 export type Provider = "wineapi"|"winevery"|"vinmonopolet";
 export type ExternalSource={provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;url?:string;body?:string;acidity?:string;style?:string;classification?:string;at:string};
-export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;volumeMl?:number;imageSource?:{provider:Provider;id:string};external:ExternalSource};
+export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;imageChecked?:boolean;volumeMl?:number;imageSource?:{provider:Provider;id:string};sources?:ExternalSource[];vintageBasis?:"requested"|"source"|"unknown";external:ExternalSource};
 export type Quota = {provider:Provider;remaining?:number;reset?:string};
 export const providerName=(p:Provider)=>p==="vinmonopolet"?"Vinmonopolet":p==="wineapi"?"WineAPI":"WineVery";
 
@@ -22,7 +22,8 @@ export function normalizeWine(raw:any,p:Provider):WineMatch|null{
  if(!raw||typeof raw!=="object")return null;
  const id=String(raw.id??"").trim(),name=str(raw.name),producer=str(raw.winery)||str(raw.producer);
  if(!id||!name)return null;
- const year=num(raw.vintage??raw.year),vintage=year&&Number.isInteger(year)&&year>=1900&&year<=new Date().getFullYear()?year:undefined;
+ const explicitYears=[...new Set(name.match(/\b(?:19|20)\d{2}\b/g)||[])];
+ const vintage=validVintage(raw.vintage??raw.year)||(explicitYears.length===1?validVintage(explicitYears[0]):undefined);
  const rating=num(raw.averageRating??raw.rating?.value??raw.rating?.average??raw.rating?.score??raw.rating);
  const ratingCount=num(raw.ratingsCount??raw.ratingCount??raw.rating?.count??raw.reviewCount);
  const abv=num(raw.alcoholContent??raw.abvPercent??raw.abv);

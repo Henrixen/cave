@@ -8,13 +8,13 @@ export default function WineHitPhoto({match,reference,onVisible,requestKey}:{mat
  const image=match.bottleImage,src=[image,reference].find((value):value is string=>!!value&&!failed.includes(value));
  useEffect(()=>setFailed([]),[image,reference]);
  useEffect(()=>{
-  if(image||!node.current||match.external.provider!=="wineapi")return;
+  if(match.imageChecked||!node.current)return;
   let active=true,started=false;
   const load=()=>{if(started)return;started=true;setLoading(true);void callback.current(match).catch(()=>{}).finally(()=>{if(active)setLoading(false)})};
   if(typeof IntersectionObserver==="undefined"){load();return()=>{active=false}}
   const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load()}},{rootMargin:"80px 0px"});observer.observe(node.current);
   return()=>{active=false;observer.disconnect()};
- },[match.external.provider,match.external.id,image,requestKey]);
+ },[match.external.provider,match.external.id,image,match.imageChecked,requestKey]);
  return <span ref={node} className={"hit-photo "+(loading?"is-loading":"")} aria-busy={loading}>
  {src?<img src={src} alt={src===image?match.name:"Ditt etikettbilde – referanse"} loading="lazy" referrerPolicy="no-referrer" onError={()=>{setFailed(values=>[...values,src]);if(src===image)void brokenWineImage(match.external,src).catch(()=>{})}}/>:<WineIcon size={26}/>}
  {src&&src===reference&&src!==image&&<em>Ditt bilde</em>}

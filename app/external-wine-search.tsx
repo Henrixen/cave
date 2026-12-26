@@ -1,11 +1,13 @@
 "use client";
+import {fetchWineImage} from "../lib/wine-images";
+import {sameWine,combinedWineHits,combineWine,searchVintage,searchableWine,displayWineTitle} from "../lib/wine-search";
 import WineHitPhoto from "./wine-hit-photo";
-import {wineDetail,cachedWineImage} from "../lib/wine-details";
+import {wineDetail} from "../lib/wine-details";
 import VintageChoice from "./vintage-choice";
 import {authFetch} from "../lib/supabase-browser";
 import {useEffect,useState,useRef} from "react";
-import {Search,Check,X,RefreshCw,Wine as WineIcon} from "lucide-react";
-import {groupWineHits,wineTitle,wineOrigin,type WineHitGroup,compareWineHits,labelMatchesWine,type LabelIdentity,mergeWineProfile,validVintage,ratingApplies,providerName,type WineMatch,type Provider,type ExternalSource} from "./wine-data";
+import {Search,Check,X,RefreshCw} from "lucide-react";
+import {wineOrigin,labelMatchesWine,type LabelIdentity,mergeWineProfile,validVintage,ratingApplies,providerName,type WineMatch,type WineHitGroup,type ExternalSource} from "./wine-data";
 import type {Wine} from "./data";
 
 type Status={wineapi:boolean;winevery:boolean;vinmonopolet?:boolean;usage?:{wineapi:{used:number;limit:number};winevery:{used:number;limit:number}}|null;allowed?:boolean};
@@ -38,109 +40,88 @@ export function ExternalRating({wine}:{wine:Wine}){
 }
 export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=false,vintageHint=0,labelPhoto="",labelIdentity,onStageChange}:{onStageChange?:(selected:boolean)=>void;hideInput?:boolean;vintageHint?:number;labelPhoto?:string;labelIdentity?:LabelIdentity;autoSearch?:number;query:string;onQuery:(q:string)=>void;onImport:(match:WineMatch)=>void}){
  const {status,error:statusError}=useProviderStatus();
- const [provider]=useState<Provider|"auto">("auto"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[matches,setMatches]=useState<WineMatch[]|null>(null),[picked,setPicked]=useState<WineMatch|null>(null),[details,setDetails]=useState<WineMatch|null>(null),[detailError,setDetailError]=useState(""),[pending,setPending]=useState(false),[searched,setSearched]=useState("");
- const [resultPage,setResultPage]=useState(1),[hasNext,setHasNext]=useState(false),[resultProvider,setResultProvider]=useState<Provider|"auto">("auto");
- const autoImages=useRef({generation:0,requested:new Set<string>(),count:0});
- useEffect(()=>()=>{autoImages.current.generation++},[]);
- const [activeGroup,setActiveGroup]=useState<WineHitGroup|null>(null);
- const listScroll=useRef(0),backButton=useRef<HTMLButtonElement>(null),lastHit=useRef<string|null>(null);
- const stageCallback=useRef(onStageChange);stageCallback.current=onStageChange;
- useEffect(()=>{stageCallback.current?.(!!picked)},[!!picked]);
- const [chosenVintage,setChosenVintage]=useState(0),[retryAt,setRetryAt]=useState(0);
- useEffect(()=>{if(!retryAt)return;const timer=setTimeout(()=>setRetryAt(0),Math.max(0,retryAt-Date.now()));return()=>clearTimeout(timer)},[retryAt]);
- const running=useRef(false);
- const available=!!status&&(provider==="auto"?status.wineapi||status.winevery||status.vinmonopolet:status[provider]);
- async function search(more=false,override?:Provider){
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[matches,setMatches]=useState<WineMatch[]|null>(null),[picked,setPicked]=useState<WineHitGroup|null>(null),[detailError,setDetailError]=useState(""),[searched,setSearched]=useState(""),[chosenVintage,setChosenVintage]=useState(0),[page,setPage]=useState(1),[hasNext,setHasNext]=useState(false),[imageBusy,setImageBusy]=useState(false),[imageNotice,setImageNotice]=useState("");
+ const running=useRef(false),generation=useRef(0),autoDone=useRef(0),imageRequests=useRef(new Set<string>()),imageCount=useRef(0),panel=useRef<HTMLDivElement>(null),backButton=useRef<HTMLButtonElement>(null),listScroll=useRef(0),lastKey=useRef(""),callback=useRef(onStageChange);callback.current=onStageChange;
+ useEffect(()=>{callback.current?.(!!picked)},[!!picked]);
+ useEffect(()=>()=>{generation.current++},[]);
+ const available=!!status&&(status.wineapi||status.winevery||status.vinmonopolet);
+ async function search(more=false){
   if(running.current||!available||query.trim().length<2)return;
-  running.current=true;setBusy(true);setError("");if(!more)setMatches(null);setPicked(null);setDetails(null);setDetailError("");setPending(false);setSearched(query.trim());
-  if(!more)autoImages.current={generation:autoImages.current.generation+1,requested:new Set(),count:0};
-  const next=more?resultPage+1:1;
-  try{const r=await authFetch("/api/wine-data?op=search&page="+next+"&provider="+(override||(more?resultProvider:provider))+"&q="+encodeURIComponent(query.trim()),{cache:"no-store"});const d:any=await r.json();if(!r.ok)throw Error(d.error);setMatches(old=>more?[...(old||[]),...(d.matches||[])].filter((m,i,a)=>a.findIndex(x=>x.external.provider===m.external.provider&&x.external.id===m.external.id)===i):d.matches||[]);setResultPage(next);setHasNext(!!d.hasNext);setResultProvider(d.provider||provider)}catch(e:any){setError(e.message||"Søket mislyktes.")}finally{running.current=false;setBusy(false)}
+  const current=more?generation.current:++generation.current,next=more?page+1:1;
+  running.current=true;setBusy(true);setError("");setImageNotice("");setPicked(null);setSearched(query.trim());
+  if(!more){setImageBusy(false);setMatches(null);imageRequests.current=new Set();imageCount.current=0}
+  try{const response=await authFetch("/api/wine-data?op=search&page="+next+"&provider=auto&q="+encodeURIComponent(query.trim()));const data=await response.json();if(!response.ok)throw Error(data.error);if(current!==generation.current)return;setMatches(old=>more?[...(old||[]),...(data.matches||[])]:data.matches||[]);setPage(next);setHasNext(!!data.hasNext)}catch(e:any){if(current===generation.current)setError(e.message||"Søket mislyktes.")}finally{if(current===generation.current){running.current=false;setBusy(false)}}
  }
- function showGroup(group:WineHitGroup){
-  listScroll.current=searchPanel.current?.closest(".dialog")?.scrollTop||0;lastHit.current=group.key;setActiveGroup(group);void choose(group.match);
-  requestAnimationFrame(()=>{const dialog=searchPanel.current?.closest(".dialog");if(dialog)dialog.scrollTop=0;backButton.current?.focus({preventScroll:true})});
+ useEffect(()=>{if(autoSearch>0&&autoDone.current!==autoSearch&&available&&!running.current){autoDone.current=autoSearch;void search()}},[autoSearch,available,busy]);
+ const requestedYear=searchVintage(searched)||validVintage(vintageHint);
+ const groups=combinedWineHits((matches||[]).filter(m=>searchableWine(m,searched)),requestedYear);
+ function applyImage(update:WineMatch){
+  const imageSource=update.imageSource||update.external;
+  const apply=(m:WineMatch)=>{
+   const source=m.imageSource||m.external;
+   if(imageSource.provider==="vinmonopolet"&&source.provider===imageSource.provider&&source.id===imageSource.id)return {...m,bottleImage:update.bottleImage,imageSource:update.bottleImage?m.imageSource:undefined,imageChecked:!!update.bottleImage||m.external.provider==="vinmonopolet"};
+   if(m.external.provider===update.external.provider&&m.external.id===update.external.id)return {...mergeWineProfile(m,update),bottleImage:update.bottleImage,imageChecked:true};
+   return m;
+  };
+  setMatches(old=>old?.map(apply)||null);
+  setPicked(old=>old?{...old,variants:old.variants.map(apply)}:null);
  }
- function backToResults(){setPicked(null);setDetails(null);setDetailError("");setRetryAt(0);requestAnimationFrame(()=>{const dialog=searchPanel.current?.closest(".dialog");if(dialog)dialog.scrollTop=listScroll.current;Array.from(searchPanel.current?.querySelectorAll<HTMLButtonElement>(".wine-hit")||[]).find(button=>button.dataset.wineKey===lastHit.current)?.focus({preventScroll:true})})}
- async function choose(m:WineMatch,refresh=false){
-  if(running.current)return;
-  running.current=true;setBusy(true);setPicked(m);setDetailError("");setPending(false);
-  if(!refresh){setDetails(null);setChosenVintage(validVintage(vintageHint)||validVintage(m.vintage)||0);setRetryAt(0)}
-  try{
-   const d=await fetchDetail(m.external,{force:refresh}),merged=mergeWineProfile(m,d.match);setDetails(merged);setMatches(old=>old?old.map(x=>x.external.provider===merged.external.provider&&x.external.id===merged.external.id?merged:x):null);setPending(!!d.pending);
-   if(!refresh&&!validVintage(vintageHint))setChosenVintage(validVintage(merged.vintage)||0);
-   setRetryAt(d.retryAfter?Date.now()+d.retryAfter*1000:0);
-  }catch(e:any){setDetailError(e.message||"Kunne ikke hente detaljer.")}
-  finally{running.current=false;setBusy(false)}
- }
- const relevance=(m:WineMatch)=>{
-  const norm=(x:string)=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-  const words=norm(searched).split(/\W+/).filter(w=>w.length>2&&!/^(19|20)\d{2}$/.test(w));
-  if(/^\d+$/.test(searched))return m.external.id===searched||String(m.vintage)===searched?1:0;
-  const name=norm([m.name,m.producer,m.region,m.appellation,m.country].filter(Boolean).join(" "));
-  return words.reduce((score,w)=>score+(name.includes(w)?1:0),0)/Math.max(1,words.length);
- };
- const searchPanel=useRef<HTMLDivElement>(null);
- const autoDone=useRef(0);
-
- useEffect(()=>{if(autoSearch>0&&autoDone.current!==autoSearch&&available&&!running.current){autoDone.current=autoSearch;void search()}},[autoSearch,available]);
- const plausible=(matches||[]).filter(m=>relevance(m)===1);
- const groups=groupWineHits([...plausible].sort((a,b)=>compareWineHits(a,b,relevance,labelIdentity)));
- function applyImageMatch(update:WineMatch,generation:number){
-  if(generation!==autoImages.current.generation)return;
-  setMatches(old=>old?old.map(m=>m.external.provider===update.external.provider&&m.external.id===update.external.id?mergeWineProfile(m,update):m):null);
- }
+ function imageCandidate(group:WineHitGroup,year=group.match.vintage){const candidates=group.variants.filter(m=>!year||!m.vintage||m.vintage===year);return candidates.find(m=>m.bottleImage&&!m.imageChecked)||candidates.find(m=>m.external.provider==="wineapi"&&!m.imageChecked)}
  async function automaticImage(match:WineMatch){
-  if(match.bottleImage||match.external.provider!=="wineapi")return;
-  const generation=autoImages.current.generation,key=match.external.provider+":"+match.external.id;
-  if(autoImages.current.requested.has(key))return;
-  autoImages.current.requested.add(key);
-  try{
-   const cached=await cachedWineImage(match.external);if(generation!==autoImages.current.generation)return;
-   if(cached.known){if(cached.url)applyImageMatch({...match,bottleImage:cached.url},generation);return}
-   if(cached.blocked||autoImages.current.count>=6)return;
-   autoImages.current.count++;
-   const detail=await fetchDetail(match.external);applyImageMatch(detail.match,generation);
-  }catch{}
+  const group=groups.find(g=>g.variants.some(m=>m.external.provider===match.external.provider&&m.external.id===match.external.id));
+  const candidate=group&&imageCandidate(group,match.vintage);if(!candidate||imageCount.current>=6)return;
+  const imageSource=candidate.imageSource||candidate.external;const key=imageSource.provider+":"+imageSource.id;if(imageRequests.current.has(key))return;
+  imageRequests.current.add(key);imageCount.current++;
+  const current=generation.current;try{const update=await fetchWineImage(candidate);if(current===generation.current)applyImage(update)}catch{}
  }
- const selected=details||picked;
- return <div className="external-search" ref={searchPanel}>
- {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">Vinsøket er ikke tilkoblet. Kontroller API-oppsettet i Innstillinger.</p>:!status?<p className="disclaimer">Sjekker tilkobling…</p>:null}
- {!hideInput&&!picked&&<div className="db-search-row"><input aria-label="Eksternt vinsøk" value={query} placeholder="Produsent, vin og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();search()}}}/><button className="button primary" disabled={busy||!available||query.trim().length<2} onClick={()=>void search()}><Search size={17}/> {busy&&!picked?"Søker…":"Søk"}</button></div>}
- {busy&&!picked&&<p className="search-progress" role="status">Søker etter vin …</p>}
+ async function loadImages(){
+  if(imageBusy||busy)return;setImageBusy(true);setImageNotice("");const current=generation.current;
+  const candidates=groups.filter(g=>!g.match.bottleImage||!g.match.imageChecked).flatMap(g=>g.variants.filter(m=>(!g.match.vintage||!m.vintage||m.vintage===g.match.vintage)&&(!m.bottleImage||!m.imageChecked)&&(!!m.bottleImage||m.external.provider==="wineapi"))).slice(0,12);
+  let found=0,failed=0,index=0;
+  async function worker(){while(index<candidates.length){const candidate=candidates[index++];try{const update=await fetchWineImage(candidate,true);if(current!==generation.current)return;applyImage(update);if(update.bottleImage)found++}catch{failed++}}}
+  try{await Promise.all([worker(),worker()]);if(current===generation.current)setImageNotice(found?"Bilder oppdatert.":failed?"Kunne ikke hente alle bildene. Prøv igjen senere.":"Ingen flere bilder tilgjengelig.")}finally{if(current===generation.current)setImageBusy(false)}
+ }
+ async function choose(group:WineHitGroup,year=requestedYear||group.match.vintage||0){
+  if(running.current)return;running.current=true;setPicked(group);setChosenVintage(year);setBusy(true);setDetailError("");const current=generation.current;
+  // Enrich one suitable record per provider, using the same cache and concurrency limit.
+  const records=[...group.variants],providers=[...new Set(records.map(m=>m.external.provider))];
+  const targets=providers.map(provider=>records.filter(m=>m.external.provider===provider&&(!year||!m.vintage||m.vintage===year)).sort((a,b)=>Number(b.vintage===year)-Number(a.vintage===year))[0]).filter((m):m is WineMatch=>!!m);
+  try{
+   const results=await Promise.allSettled(targets.map(async m=>{const detail=(await wineDetail(m.external)).match;if(!sameWine(m,detail))throw Error("Vinprofilen samsvarer ikke med treffet.");return detail}));
+   if(current!==generation.current)return;
+   const updates=results.flatMap(result=>result.status==="fulfilled"?[result.value]:[]);
+   const enrich=(m:WineMatch)=>{const update=updates.find(u=>u.external.provider===m.external.provider&&u.external.id===m.external.id);if(!update)return m;const merged=mergeWineProfile(m,update);return m.imageChecked?{...merged,bottleImage:m.bottleImage,imageSource:m.imageSource,imageChecked:true}:merged};
+   setPicked(old=>old&&old.key===group.key?{...old,variants:old.variants.map(enrich)}:old);
+   setMatches(old=>old?.map(enrich)||null);
+   if(results.length&&!updates.length)setDetailError("Viser tilgjengelige opplysninger.");
+  }finally{if(current===generation.current){running.current=false;setBusy(false)}}
+ }
+ function open(group:WineHitGroup){listScroll.current=panel.current?.closest(".dialog")?.scrollTop||window.scrollY;lastKey.current=group.key;void choose(group);requestAnimationFrame(()=>{const dialog=panel.current?.closest(".dialog");if(dialog)dialog.scrollTop=0;else panel.current?.scrollIntoView({block:"start"});backButton.current?.focus({preventScroll:true})})}
+ function back(){setPicked(null);setDetailError("");requestAnimationFrame(()=>{const dialog=panel.current?.closest(".dialog");if(dialog)dialog.scrollTop=listScroll.current;else window.scrollTo({top:listScroll.current});Array.from(panel.current?.querySelectorAll<HTMLButtonElement>(".wine-hit")||[]).find(button=>button.dataset.wineKey===lastKey.current)?.focus({preventScroll:true})})}
+ const selected=picked?combineWine(picked.variants,chosenVintage):null;
+ return <div className="external-search" ref={panel}>
+ {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">Vinsøket er ikke tilkoblet. Kontroller Innstillinger.</p>:null}
+ {!hideInput&&!picked&&<form className="unified-search" onSubmit={e=>{e.preventDefault();void search()}}><Search size={19}/><input aria-label="Vinsøk" value={query} placeholder="Vin, produsent og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)}/><button className="button primary" disabled={busy||query.trim().length<2}>Søk</button></form>}
+ {busy&&!picked&&<p className="search-progress" role="status">Søker …</p>}
  {error&&<p className="db-error">{error}</p>}
- {matches&&plausible.length===0&&<p>Ingen relevante navnetreff for «{searched}». Kontroller produsent og vinnavn.</p>}
- {!!groups.length&&!picked&&<div className="result-list" aria-label="Søkeresultater">{groups.map(group=>{const m=group.match;return <button className="wine-hit" key={group.key} data-wine-key={group.key} disabled={busy} onClick={()=>showGroup(group)}>
- <WineHitPhoto match={m} reference={labelMatchesWine(m,labelIdentity)?labelPhoto:undefined} onVisible={automaticImage} requestKey={searched}/>
- <span className="hit-info"><b>{wineTitle(m)}{m.vintage&&!new RegExp("\\b"+m.vintage+"\\b").test(m.name)?" "+m.vintage:""}</b>
- <span>{[m.type,wineOrigin(m)].filter(Boolean).join(" · ")}</span>
- <small>{providerName(m.external.provider)}{m.volumeMl?" · "+(m.volumeMl/10).toLocaleString("nb-NO")+" cl":""}{group.variants.length>1?" · "+group.variants.length+" profiler":""}</small></span>
- {m.external.rating!==undefined&&<span className="hit-rating"><b>★ {m.external.rating.toLocaleString("nb-NO",{maximumFractionDigits:2})}</b><small>{m.external.vintage?m.external.vintage:"Årgang ikke oppgitt"}</small></span>}
- </button>})}</div>}
- {resultProvider==="vinmonopolet"&&!picked&&matches&&<button className="button outline full" disabled={busy||!status?.wineapi&&!status?.winevery} onClick={()=>void search(false,status?.wineapi?"wineapi":"winevery")}>Finn flere viner og vurderinger</button>}
- {hasNext&&!picked&&<button className="button outline full" disabled={busy||query.trim()!==searched} onClick={()=>void search(true)}>Vis flere resultater</button>}
+ {matches&&!groups.length&&!busy&&<p>Ingen treff. Prøv vinnavn eller produsent.</p>}
+ {!!groups.length&&!picked&&<><div className="image-tools"><button className="text-link" disabled={busy||imageBusy} onClick={()=>void loadImages()}>{imageBusy?"Henter bilder …":"Hent bilder"}</button>{imageNotice&&<small role="status">{imageNotice}</small>}</div><div className="result-list" aria-label="Søkeresultater">{groups.map(group=>{const m=group.match;return <button className="wine-hit" key={group.key} data-wine-key={group.key} disabled={busy} onClick={()=>open(group)}>
+ <WineHitPhoto match={m} reference={group.variants.some(v=>labelMatchesWine(v,labelIdentity))?labelPhoto:undefined} onVisible={automaticImage} requestKey={searched}/>
+ <span className="hit-info"><b>{displayWineTitle(m)}</b><span>{[m.type,wineOrigin(m),m.volumeMl?(m.volumeMl/10).toLocaleString("nb-NO")+" cl":""].filter(Boolean).join(" · ")}</span>{m.vintageBasis==="requested"&&<small>{m.vintage} valgt</small>}</span>
+ {m.external.rating!==undefined&&<span className="hit-rating"><b>★ {m.external.rating.toLocaleString("nb-NO",{maximumFractionDigits:2})}</b>{!m.external.vintage&&<small>Generell rating</small>}</span>}
+ </button>})}</div></>}
+ {hasNext&&!picked&&<button className="button outline full" disabled={busy||query.trim()!==searched} onClick={()=>void search(true)}>Vis flere</button>}
  {selected&&<div className="db-selected wine-product">
- <button ref={backButton} className="text-link product-back" onClick={backToResults} disabled={busy}>‹ Tilbake</button>
- <div className="product-summary">
- <div className="product-bottle">{selected.bottleImage||labelMatchesWine(selected,labelIdentity)&&labelPhoto?<img src={selected.bottleImage||labelPhoto} alt={selected.bottleImage?selected.name:"Ditt etikettbilde"} referrerPolicy="no-referrer"/>:<WineIcon size={48}/>}</div>
- <div className="product-identity">{selected.type&&<span className="product-type">{selected.type}vin</span>}<h3>{wineTitle(selected)}</h3>{wineOrigin(selected)&&<p>{wineOrigin(selected)}</p>}
- {selected.external.rating!==undefined&&ratingApplies(selected.external,chosenVintage)&&<div className="product-score"><b>★ {selected.external.rating.toLocaleString("nb-NO",{maximumFractionDigits:2})}</b><small>{selected.external.ratingCount!==undefined?selected.external.ratingCount+" vurderinger · ":""}{selected.external.vintage||"Årgang ikke oppgitt"} · {providerName(selected.external.provider)}</small></div>}
- </div></div>
- {activeGroup&&activeGroup.variants.length>1&&<label className="product-variants"><span>Tilgjengelige profiler</span><select aria-label="Tilgjengelige profiler" value={selected.external.provider+":"+selected.external.id} disabled={busy} onChange={e=>{const match=activeGroup.variants.find(m=>m.external.provider+":"+m.external.id===e.target.value);if(match)void choose(match)}}>{activeGroup.variants.map(m=><option key={m.external.provider+":"+m.external.id} value={m.external.provider+":"+m.external.id}>{[providerName(m.external.provider),m.vintage||"Årgang ikke oppgitt",m.volumeMl?(m.volumeMl/10).toLocaleString("nb-NO")+" cl":"", "#"+m.external.id].filter(Boolean).join(" · ")}</option>)}</select></label>}
- {busy?<p role="status">Henter vinprofil …</p>:<>
- <div className="product-year"><VintageChoice value={chosenVintage} onChange={setChosenVintage} label="Årgang"/>{selected.vintage&&chosenVintage!==selected.vintage?<small className="year-mismatch">Kildeprofil: {selected.vintage}</small>:null}</div>
- <dl className="wine-profile-facts">
- {[["Druer",selected.grapes?.join(", ")],["Volum",selected.volumeMl?(selected.volumeMl/10).toLocaleString("nb-NO")+" cl":null],["Alkohol",selected.external.abv!==undefined?selected.external.abv.toLocaleString("nb-NO")+" %":null],["Klassifikasjon",selected.external.classification],["Stil",selected.external.style]].filter(([,v])=>v).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
- </dl>
- {selected.description&&<p className="product-description">{selected.description}</p>}
- {!!selected.notes?.length&&<p><b>Aroma:</b> {selected.notes.join(", ")}</p>}
- {!!selected.food?.length&&<p><b>Passer til:</b> {selected.food.join(", ")}</p>}
- {detailError&&<p className="db-error">{detailError}</p>}
- <div className="product-source"><span>{providerName(selected.external.provider)}</span><a href={selected.external.url||(selected.external.provider==="vinmonopolet"?"https://www.vinmonopolet.no/p/"+encodeURIComponent(selected.external.id):"https://www.vivino.com/search/wines?q="+encodeURIComponent(wineTitle(selected)))} target="_blank" rel="noreferrer">{selected.external.url||selected.external.provider==="vinmonopolet"?"Åpne produkt ↗":"Søk hos Vivino ↗"}</a>{(detailError||pending)&&<button className="text-link" disabled={!!retryAt} onClick={()=>void choose(selected,true)}>Prøv igjen</button>}</div>
- <button className="button primary full product-use" onClick={()=>onImport({...selected,vintage:chosenVintage})}><Check size={18}/> {chosenVintage?"Bruk vin · "+chosenVintage:"Bruk uten årgang"}</button>
+ <button ref={backButton} className="text-link product-back" onClick={back} disabled={busy}>‹ Tilbake</button>
+ <div className="product-summary"><div className="product-bottle"><WineHitPhoto match={selected} reference={picked?.variants.some(v=>labelMatchesWine(v,labelIdentity))?labelPhoto:undefined} onVisible={automaticImage} requestKey={searched}/></div><div className="product-identity">{selected.type&&<span className="product-type">{selected.type}vin</span>}<h3>{displayWineTitle(selected)}</h3>{wineOrigin(selected)&&<p>{wineOrigin(selected)}</p>}{selected.external.rating!==undefined&&<div className="product-score"><b>★ {selected.external.rating.toLocaleString("nb-NO",{maximumFractionDigits:2})}</b><small>{selected.external.ratingCount!==undefined?selected.external.ratingCount+" vurderinger":""}{!selected.external.vintage?" · Generell rating":""}</small></div>}</div></div>
+ {busy?<p role="status">Henter opplysninger …</p>:<>
+ <div className="product-year"><VintageChoice value={chosenVintage} onChange={year=>{setChosenVintage(year);if(picked)void choose(picked,year)}} label="Årgang"/>{selected.vintageBasis==="requested"&&<small>{chosenVintage} valgt av deg</small>}</div>
+ <dl className="wine-profile-facts">{[["Druer",selected.grapes?.join(", ")],["Volum",selected.volumeMl?(selected.volumeMl/10).toLocaleString("nb-NO")+" cl":null],["Alkohol",selected.external.abv!==undefined?selected.external.abv.toLocaleString("nb-NO")+" %":null],["Stil",selected.external.style]].filter(([,value])=>value).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+ {selected.description&&<p className="product-description">{selected.description}</p>}{!!selected.notes?.length&&<p><b>Aroma:</b> {selected.notes.join(", ")}</p>}{!!selected.food?.length&&<p><b>Passer til:</b> {selected.food.join(", ")}</p>}
+ {detailError&&<small>{detailError}</small>}
+ <button className="button primary full product-use" onClick={()=>onImport(selected)}><Check size={18}/>{chosenVintage?"Bruk vin · "+chosenVintage:"Bruk uten årgang"}</button>
  </>}
  </div>}
-
  </div>
 }
 export function ExternalSearchDialog({initialQuery,onClose,onImport,vintageHint=0}:{vintageHint?:number;initialQuery:string;onClose:()=>void;onImport:(m:WineMatch)=>void}){

@@ -1,5 +1,5 @@
 import {extraGrapes} from "./knowledge-data";
-export type Wine = {id:string;name:string;producer:string;vintage:number;type:string;country:string;region:string;appellation:string;grapes:string[];notes:string[];profile:number[];drinkFrom:number;drinkTo:number;description:string;barcode?:string;photo?:string;bottleImage?:string;price?:number;food?:string[];external?:import("./wine-data").ExternalSource};
+export type Wine = {id:string;name:string;producer:string;vintage:number;type:string;country:string;region:string;appellation:string;grapes:string[];notes:string[];profile:number[];drinkFrom:number;drinkTo:number;description:string;barcode?:string;photo?:string;bottleImage?:string;price?:number;food?:string[];sources?:import("./wine-data").ExternalSource[];external?:import("./wine-data").ExternalSource};
 export type Entry = {id:string;qty:number;location:string;rating:number;note:string;added:string};
 export type Activity = {id:string;wineId:string;name:string;vintage:number;delta:number;date:string;reason:string;rating?:number;note?:string};
 export type State = {inventory:Entry[];custom:Wine[];history:Activity[];demo:boolean;wishlist:string[];scans?:import("../lib/scan-history").ScanRecord[]};

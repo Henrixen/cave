@@ -1,11 +1,11 @@
 "use client";
-import {ScanLine,Plus,Minus,Bookmark,Wine as WineIcon,ChevronRight,Globe,CalendarDays} from "lucide-react";
+import {Search,ScanLine,Plus,Minus,Bookmark,Wine as WineIcon,ChevronRight,Globe,CalendarDays} from "lucide-react";
 import type {Wine,Entry} from "./data";
 export default function CaveHome({total,ready,wishes,entries,loaded,onScan,onPage,onOpen,renderBottle}:{total:number;ready:number;wishes:number;entries:{w:Wine;e:Entry}[];loaded:boolean;onScan:(mode:"in"|"out")=>void;onPage:(page:string)=>void;onOpen:(wine:Wine)=>void;renderBottle:(wine:Wine)=>React.ReactNode}){
  const recent=[...entries].sort((a,b)=>(b.e.added||"").localeCompare(a.e.added||"")).slice(0,4);
  return <div className="cave-home">
  <section className="home-intro"><div><span className="eyebrow">DIN PRIVATE SAMLING</span><h1>En god flaske.<br/><em>Et godt øyeblikk.</em></h1><p>{total?total+" flasker i kjelleren din.":"Samle, oppdag og nyt."}</p></div><WineIcon className="home-intro-mark" strokeWidth={1}/></section>
- <button className="home-scan-card" disabled={!loaded} onClick={()=>onScan("in")}><span className="home-scan-symbol"><ScanLine size={28}/></span><span><b>Finn en vin</b><small>Etikett, strekkode eller vinliste</small></span><ChevronRight size={22}/></button>
+ <button className="home-scan-card" disabled={!loaded} onClick={()=>onPage("Søk")}><span className="home-scan-symbol"><Search size={28}/></span><span><b>Søk etter vin</b><small>Cave eller Web</small></span><ChevronRight size={22}/></button>
  <section className="home-action-grid" aria-label="Samlingen din">
  <button className="home-action home-action-add" disabled={!loaded} onClick={()=>onScan("in")}><Plus size={28}/><span><b>Legg til vin</b><small>Inn i samlingen</small></span><ChevronRight size={19}/></button>
  <button className="home-action" disabled={!loaded} onClick={()=>onPage("Kjelleren")}><WineIcon size={28}/><span><b>Kjelleren</b><small>{total} flasker</small></span><ChevronRight size={19}/></button>

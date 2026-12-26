@@ -1,3 +1,4 @@
+import {searchName} from "../../../lib/wine-search";
 import {cachedVMPSearch,fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vinmonopolet";
 import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
 import {matchingBottleImages,matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
@@ -52,8 +53,9 @@ export async function GET(req:Request){
   return reply({match,quota:r.quota,pending:r.pending,retryAfter:r.retryAfter});
  }
  if(op!=="search")return reply({error:"Ugyldig handling."},400);
- const q=(u.searchParams.get("q")||"").trim();
- if(q.length<2||q.length>120)return reply({error:"Skriv mellom 2 og 120 tegn."},400);
+ const rawQuery=(u.searchParams.get("q")||"").trim();
+ const q=searchName(rawQuery);
+ if(q.length<2||rawQuery.length>120)return reply({error:"Skriv mellom 2 og 120 tegn."},400);
  const page=Math.min(100,Math.max(1,Number(u.searchParams.get("page"))||1));
  const limit=24;
  const regionQuery=/^(bourgogne|burgundy|bordeaux|piemonte|piedmont|toscana|tuscany|champagne|rhône|rhone|rioja|mosel|loire)$/i.test(q);
