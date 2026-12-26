@@ -1,4 +1,4 @@
-import type {WineMatch} from "../app/wine-data";
+import {validVintage,type WineMatch} from "../app/wine-data";
 import {adminClient} from "./supabase-server";
 const text=(v:unknown)=>typeof v==="string"?v.trim():typeof v==="number"?String(v):"";
 const numeric=(v:unknown)=>{const n=Number(String(v??"").replace(",","."));return v!==null&&v!==undefined&&String(v).trim()!==""&&Number.isFinite(n)?n:undefined};
@@ -16,14 +16,17 @@ export function normalizeVMP(raw:any):WineMatch|null{
  const b=raw?.basic||{},id=text(b.productId),name=text(b.productShortName)||text(b.productLongName);
  if(!/^\d{1,12}$/.test(id)||!name)return null;
  const origin=raw.origins?.origin||{},c=raw.description?.characteristics||{},i=raw.ingredients||{},kind=text(raw.classification?.productTypeName)||text(raw.classification?.mainProductTypeName);
- const v=numeric(b.vintage),vintage=v&&Number.isInteger(v)&&v>=1900&&v<=new Date().getFullYear()?v:0;
+ const titleYears=[...new Set((name+" "+text(b.productLongName)).match(/\b(?:19|20)\d{2}\b/g)||[])];
+ const vintage=validVintage(b.vintage)||(titleYears.length===1?validVintage(titleYears[0]):undefined)||0;
+ const volumeMatch=(name+" "+text(b.productLongName)).match(/\b(\d+(?:[.,]\d+)?)\s*(ml|cl|liter|litre)\b/i);
+ const volume=volumeMatch?Number(volumeMatch[1].replace(",","."))*({ml:1,cl:10,liter:1000,litre:1000}[volumeMatch[2].toLowerCase()]||1):undefined;
  const grapes=Array.isArray(i.grapes)?i.grapes.map((g:any)=>text(g.grapeDesc)).filter(Boolean):[];
  const typ=/musserende|sparkling/i.test(kind)?"Musserende":/ros[ée]/i.test(kind)?"Rosé":/hvit|white/i.test(kind)?"Hvit":/rød|red/i.test(kind)?"Rød":/sterk|dessert/i.test(kind)?"Dessert":"";
  const axis=(x:unknown)=>{const n=numeric(x);return n!==undefined&&n>=1&&n<=12?Math.max(1,Math.min(5,Math.round(n/12*5))):0};
  const codes=raw.logistics?.barcodes||[],barcode=codes.find((x:any)=>x.orderPack==="STK"&&x.isMainGtin)?.gtin||codes.find((x:any)=>!x.orderPack||x.orderPack==="STK")?.gtin;
  // No producer is inferred from the product title or the wholesaler.
  const producer=text(raw.manufacturer?.name)||text(raw.manufacturer?.manufacturerName)||text(b.manufacturerName);
- return {name,producer,vintage,type:typ,country:text(origin.country),region:text(origin.region),appellation:text(origin.subRegion),grapes,
+ return {name,producer,vintage,volumeMl:volume&&volume>0?Math.round(volume):undefined,type:typ,country:text(origin.country),region:text(origin.region),appellation:text(origin.subRegion),grapes,
   notes:[],description:[text(c.odour)&&"Duft: "+text(c.odour),text(c.taste)&&"Smak: "+text(c.taste),text(raw.properties?.productionMethodStorage)].filter(Boolean).join("\n"),
   profile:[axis(c.fullness),axis(c.freshness),axis(c.sweetness),axis(c.tannins)],
   food:Array.isArray(c.recommendedFood)?c.recommendedFood.map((x:any)=>text(x.foodDesc)).filter(Boolean):[],

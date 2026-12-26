@@ -1,7 +1,7 @@
 import type {Wine} from "./data";
 export type Provider = "wineapi"|"winevery"|"vinmonopolet";
 export type ExternalSource={provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;url?:string;body?:string;acidity?:string;style?:string;classification?:string;at:string};
-export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;external:ExternalSource};
+export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;volumeMl?:number;imageSource?:{provider:Provider;id:string};external:ExternalSource};
 export type Quota = {provider:Provider;remaining?:number;reset?:string};
 export const providerName=(p:Provider)=>p==="vinmonopolet"?"Vinmonopolet":p==="wineapi"?"WineAPI":"WineVery";
 
@@ -66,4 +66,45 @@ export function labelMatchesWine(match:WineMatch,identity?:LabelIdentity):boolea
 }
 export function compareWineHits(a:WineMatch,b:WineMatch,relevance:(m:WineMatch)=>number,identity?:LabelIdentity):number{
  return relevance(b)-relevance(a)||Number(labelMatchesWine(b,identity))-Number(labelMatchesWine(a,identity))||Number(b.external.rating!==undefined)-Number(a.external.rating!==undefined)||a.name.length-b.name.length;
+}
+
+// A group is a presentation of source records, never a merged rating/profile.
+export type WineHitGroup={key:string;match:WineMatch;variants:WineMatch[]};
+export function wineIdentity(match:WineMatch):string{
+ const producer=identityText(match.producer);
+ let title=match.name.replace(/\b\d+(?:[.,]\d+)?\s*(?:ml|cl|litre|liter)\b/gi," ");
+ if(match.vintage)title=title.replace(new RegExp("\\b"+match.vintage+"\\b","g")," ");
+ const nameText=identityText(title);
+ let name=nameText;
+ if(producer&&name!==producer&&!name.startsWith(producer+" "))name=producer+" "+name;
+ // Keep colour, vineyard, cru and reserve qualifiers: a token overlap is insufficient.
+ return name;
+}
+export function matchingBottleImages(matches:WineMatch[]):WineMatch[]{
+ const bottles=matches.filter(m=>m.external.provider==="vinmonopolet"&&m.bottleImage);
+ return matches.map(m=>{
+  if(m.bottleImage)return m;
+  const candidates=bottles.filter(b=>wineIdentity(b)===wineIdentity(m)&&(!b.vintage||!m.vintage||b.vintage===m.vintage)&&(!b.volumeMl||!m.volumeMl||b.volumeMl===m.volumeMl)&&(!b.type||!m.type||b.type===m.type)&&(!b.country||!m.country||b.country===m.country));
+  const unique=[...new Map(candidates.map(b=>[b.external.id,b])).values()];
+  return unique.length===1?{...m,bottleImage:unique[0].bottleImage,imageSource:{provider:"vinmonopolet",id:unique[0].external.id}}:m;
+ });
+}
+export function groupWineHits(matches:WineMatch[]):WineHitGroup[]{
+ const groups=new Map<string,WineMatch[]>();
+ for(const m of matchingBottleImages(matches)){
+  // Explicit opposing colours/types remain different wines even with identical names.
+  const key=wineIdentity(m)+"|"+(m.type||"")+"|"+(m.country||"");
+  const list=groups.get(key)||[];
+  if(!list.some(x=>x.external.provider===m.external.provider&&x.external.id===m.external.id))list.push(m);
+  groups.set(key,list);
+ }
+ return [...groups].map(([key,variants])=>({key,match:variants[0],variants}));
+}
+export function wineTitle(match:WineMatch):string{
+ const name=match.name.trim().replace(/[,]+/g," ").replace(/\s+/g," ");
+ return match.producer&&!identityText(name).includes(identityText(match.producer))?match.producer+" "+name:name;
+}
+export function wineOrigin(match:WineMatch):string{
+ const values=[match.country,match.region,match.appellation].filter((v):v is string=>!!v);
+ return values.filter((v,i)=>values.findIndex(x=>identityText(x)===identityText(v))===i).join(", ");
 }

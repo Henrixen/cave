@@ -1,6 +1,6 @@
 import {cachedVMPSearch,fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vinmonopolet";
 import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
-import {matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
+import {matchingBottleImages,matchesFrom,normalizeWine,type Provider,type Quota} from "../../wine-data";
 export const dynamic="force-dynamic";
 export const maxDuration=45;
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"private, no-store"}});
@@ -80,6 +80,6 @@ export async function GET(req:Request){
   return {provider:p,quota:result.quota,matches,hasNext:p==="winevery"?!!result.data?.data?.pagination?.hasNext:typeof result.data?.total==="number"?page*limit<result.data.total:matches.length>=limit};
  }));
  const attempts=results.map(({provider,error,quota}:any)=>({provider,error,quota}));
- if(results.some(x=>!x.error))return reply({matches:results.flatMap(x=>x.matches),provider:selected,attempts,page,hasNext:results.some(x=>x.hasNext)});
+ if(results.some(x=>!x.error))return reply({matches:matchingBottleImages(results.flatMap(x=>x.matches)),provider:selected,attempts,page,hasNext:results.some(x=>x.hasNext)});
  return reply({error:"Ingen database tilgjengelig. Kontroller API-nøkler eller kvote.",attempts},502);
 }

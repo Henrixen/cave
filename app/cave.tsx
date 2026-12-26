@@ -1,4 +1,5 @@
 "use client";
+import {safeWineImageURL} from "../lib/wine-details";
 import CaveHome from "./cave-home";
 import MotionLayer from "./motion-layer";
 import VinmonopoletSettings from "./vinmonopolet-settings";
@@ -27,12 +28,14 @@ const typeClass=(t:string)=>t==="Rød"?"red":t==="Hvit"?"white":t==="Musserende"
 const status=(w:Wine)=>!w.drinkFrom||!w.drinkTo?"Ikke vurdert":YEAR()<w.drinkFrom?"Lagre":YEAR()>w.drinkTo?"Over estimert vindu":"Drikkeklar";
 const blankWine=(barcode="",photo=""):Wine=>({id:uid(),name:"",producer:"",vintage:0,type:"Rød",country:"Frankrike",region:"",appellation:"",grapes:[],notes:[],profile:[0,0,0,0],drinkFrom:0,drinkTo:0,description:"",barcode,photo,price:0,food:[]});
 function Bottle({wine,small=false}:{wine:Wine;small?:boolean}){
- const [src,setSrc]=useState("");
- useEffect(()=>{let active=true;setSrc("");if(wine.photo)photoUrl(wine.photo).then(url=>{if(active)setSrc(url)}).catch(()=>{});return()=>{active=false}},[wine.photo]);
+ const [photo,setPhoto]=useState(""),[failed,setFailed]=useState<string[]>([]);
+ useEffect(()=>{let active=true;setPhoto("");setFailed([]);if(wine.photo)photoUrl(wine.photo).then(url=>{if(active)setPhoto(url)}).catch(()=>{});return()=>{active=false}},[wine.id,wine.photo,wine.bottleImage]);
+ const src=[photo,safeWineImageURL(wine.bottleImage)].find((value):value is string=>!!value&&!failed.includes(value));
  return <div className={'bottle-stage '+(small?'small':'')+' '+typeClass(wine.type)}>
- {src?<img className="wine-photo" src={src} alt={wine.name}/>:<div className={'bottle-render '+(wine.type==="Hvit"?"whitebottle":wine.type==="Musserende"?"sparkbottle":wine.region==="Bourgogne"||wine.region==="Piemonte"?"burgbottle":"redbottle")} aria-label="Illustrasjon av flaskestil"/>}
+ {src?<img className="wine-photo" src={src} alt={wine.name} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(values=>[...values,src])}/>:<div className={'bottle-render '+(wine.type==="Hvit"?"whitebottle":wine.type==="Musserende"?"sparkbottle":wine.region==="Bourgogne"||wine.region==="Piemonte"?"burgbottle":"redbottle")} aria-label="Illustrasjon av flaskestil"/>}
  </div>
 }
+
 function Stars({rating,onChange}:{rating:number;onChange:(v:number)=>void}){return <div className="stars">{[1,2,3,4,5].map(i=><button aria-label={i+" stjerner"} key={i} onClick={()=>onChange(i)} className={rating>=i?"filled":""}><Star size={24} fill={rating>=i?"currentColor":"none"}/></button>)}{rating>0&&<button className="subtle" onClick={()=>onChange(0)}>Nullstill</button>}</div>}
 function Taste({profile}:{profile:number[]}){return <div className="taste">{["Fylde","Syre","Sødme","Tannin"].map((s,i)=><div key={s}><div className="taste-title"><span>{s}</span><b>{profile[i]?["","Lav","Lett","Middels","Høy","Svært høy"][profile[i]]:"Ukjent"}</b></div><div className="taste-track">{[1,2,3,4,5].map(n=><i className={n<=profile[i]?"filled":""} key={n}/>)}</div></div>)}</div>}
 function MapLink({name,coords}:{name:string;coords:number[]}){let [lat,lon]=coords; return <div className="mapbox"><iframe title={"Kart over "+name} loading="lazy" src={'https://www.openstreetmap.org/export/embed.html?bbox='+encodeURIComponent([lon-0.32,lat-0.2,lon+0.32,lat+0.2].join(','))+'&layer=mapnik&marker='+lat+'%2C'+lon}/><a href={'https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=10/'+lat+'/'+lon} target="_blank" rel="noreferrer"><MapPin size={15}/> Åpne kart</a></div>}

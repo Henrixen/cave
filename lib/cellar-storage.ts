@@ -1,4 +1,5 @@
 "use client";
+import {safeWineImageURL} from "./wine-details";
 import {supabaseBrowser} from "./supabase-browser";
 import {wines,type State,type Wine} from "../app/data";
 
@@ -6,6 +7,7 @@ const uploaded=new Map<string,string>();
 const signed=new Map<string,{url:string;expires:number}>();
 export const isStoragePhoto=(p?:string)=>!!p&&p.startsWith("cavephoto:");
 function safeSource(w:Wine):Wine{
+ w={...w,bottleImage:safeWineImageURL(w.bottleImage)};
  const x=w.external;
  return x?{...w,external:{provider:x.provider,id:x.id,vintage:x.vintage,at:x.at}}:w;
 }
