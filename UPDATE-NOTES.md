@@ -1,147 +1,195 @@
-# Cave – rask registrering og utvidet vinatlas
-
-## Kamera, sveip og flaskebilder – siste endringer
-- Videoen er absolutt plassert og klippet til kamerafeltet. Aktivt kamera får et
-  høyere felt med en smal, stående veiledningsramme. Startfeltet er også litt høyere;
-  det skjules fortsatt helt når du skriver i manuelt søk.
-- Det er én kameraknapp, utløseren nederst. Den åpner kameraet først og tar bilde
-  når det er aktivt. Bilder er separat import fra bildebiblioteket.
-- Opptaket tar med hele det synlige kamerafeltet fremfor bare innsiden av den
-  smalere veiledningsrammen. Dette gir mer luft rundt etiketten. Videoen må være
-  klar før et bilde kan tas.
-- Inline-avspilling settes før kamerastream kobles på, og native videokontroller,
-  PiP og fjernavspilling er slått av. Ved appbytte/pagehide stoppes alle spor og
-  strømmen kobles fra. Kameraet starter ikke automatisk igjen etter appbytte;
-  bruk kameraknappen. Dette må fortsatt testes fysisk på iPhone etter publisering.
-  Implementasjonen følger WebKits inline-veiledning:
-  https://webkit.org/blog/6784/new-video-policies-for-ios/
-- Sveip mot høyre går tilbake fra et valgt søkeresultat, skannehistorikk, lokalt
-  vinvalg og modaler. Fra hovedseksjonene går det tilbake til sist besøkte seksjon
-  med søk, filtre og rulleposisjon bevart. Venstrekanten åpner menyen når det ikke
-  finnes en tidligere seksjon. Menyknappen er alltid tilgjengelig.
-- Sveip mot venstre veksler fortsatt til neste hovedseksjon eller neste vinprofil.
-  Vertikal rulling, innskriving, kart, druehjul og horisontale filterrader skjermes.
-- Katalogbilder får transparent bakgrunn ved å fjerne nesten hvite piksler som er
-  koblet til ytterkanten. Hvite etikettområder innenfor flaskekonturen beholdes.
-  Dette endrer bare visningen; kildebilde og bildeadresse i databasen endres ikke.
-  Egne opplastede bilder behandles ikke som produktutklipp.
-- For Vinmonopolet leverer det eksisterende, innloggede bildeendepunktet også
-  bildebytes fra sin faste vert. Andre bildeverter må tillate CORS for behandling
-  i nettleseren; hvis henting eller behandling feiler, beholdes originalbildet.
-  Da kan hvit bakgrunn fortsatt forekomme. Ingen ny proxy for vilkårlige URL-er.
+# Cave – vinunivers, Vinmonopolet-årganger og søkearkiver
 
 ## Installer
-Bruk denne pakken direkte. Den inkluderer Fast Add and Wine Atlas samt filene fra
-Saved Wines and Smooth Search
-og Unified Search and Profiles, med de tidligere søke-, bilde- og flytoppgraderingene.
-Pakk ut og last opp innholdet til roten i eksisterende GitHub-repo. Behold app/,
-lib/ og tests/, og erstatt filene med samme navn. Commit og la Vercel bygge.
-Ingen nye pakker, miljøvariabler eller SQL kreves. Eksisterende Cave/Supabase-
-oppsett og API-nøkler brukes videre.
+Bruk denne pakken direkte. Den inkluderer filene fra de tidligere Automatic
+WineVery Images, Camera Swipe, Fast Add og Saved Wines-oppdateringene.
+Last opp innholdet til roten i eksisterende GitHub-repo og erstatt filer med samme
+navn. Behold katalogene app/, lib/, public/ og tests/. Commit og la Vercel bygge.
+Ingen nye pakker, API-nøkler, miljøvariabler eller SQL kreves.
 
-## Bilder og lagrede vindetaljer
-- Den delte Bottle-komponenten har nå en absolutt plassert bildeflate med contain-
-  skalering. Nettleserens intrinsic grid-størrelse kan ikke skyve flaskens nederste
-  del utenfor rammen. Gjelder hjemside, kort, tabell, vinprofil og registrer ut.
-- Eksisterende lagrede bildeadresser brukes; vinene trenger ikke registreres på
-  nytt. Manglende kildefoto kan fortsatt ikke erstattes med et bilde som ikke finnes.
-- Om vinen, smaksprofil, druer, kart og mat vises som åpne seksjoner uten pluss/
-  minus for å folde ut. Klikk på druer åpner fortsatt drueprofil når den finnes.
-- Klikk direkte på pris, drikkevindu, årgang, produsent, land, område eller
-  appellasjon for å redigere. Lagre/Avbryt og validering ligger ved feltet.
-  Slike endringer registrerer ikke nye flasker eller historikkbevegelser.
-- Kart har egne valg for land, område og appellasjon. Kjente områder har kart;
-  ukjent vinmark kan bruke et tydelig merket områdekart. Kartlenken søker på hele
-  hierarkiet. Kartpunkter er oversikter, ikke nye påstander om eksakt vinmark.
-- Smaksprofilen er en firedelt sektorfigur. Fylde, syre, sødme og tannin har hver
-  sin farge og fast vinkel; høyere verdi gir større radius. Stiplede ringer viser
-  nivåene. Ukjente verdier tegnes ikke som målte verdier. Figuren brukes også for
-  egne smaksinntrykk og lagrede uttak.
-- Klikk på flaskefoto i kort eller vinprofil for å åpne hele bildet i en større
-  visning. Lukk med krysset, Escape eller klikk utenfor.
+## Nytt i denne pakken
+- Vinunivers: USA, Portugal, Hellas, Libanon, New Zealand, Argentina, Chile og
+  England med distrikter, kartpunkter, druer, stil og lenker til videre lesing.
+  Atlaset har nå 39 regionoppføringer. Navn som Cava og Prosecco er stiler /
+  opprinnelser, ikke druenavn.
+- «Stilkart» viser 18 klikkbare flasker på aksene fruktig–jordlig/urtepreget og
+  lett–kraftig. Det er en forenklet læringsmodell, ikke målte analyseverdier.
+  Velg flaske, les karakteren og åpne relevant drueprofil.
+- Region- og appellasjonssidene viser korte drueprofiler med aroma og videre
+  klikk. Appellasjonsspesifikke druer brukes der de finnes; regional reserve
+  merkes tydelig. Druevisningen har tilbake til opphavssiden.
+- Årgangsguiden erstatter den tidligere 100-poengstabellen med Vinmonopolets
+  to oppgitte PDF-er: 30 områder/stiler og 71 årganger, 1955–2025. Alle 1 448
+  trykte felt er hentet etter PDF-posisjon; tomme felt beholdes som ukjent.
+  Intervaller vises uendret. Ett ufullstendig «6-»-felt rangeres ikke.
+- Grønt fra 8, gult fra 6 til under 8, rødt under 6, grått for ukjent. For
+  intervaller brukes midtpunktet bare til farge/sortering. Originalskala 1–10.
+  Rutenett, rangering, diagram og matrise beholdes. Vis 10, 20 eller alle år.
+- Piemonte er én regional vurdering i Vinmonopolets kilde, ikke separate
+  oppdiktede Barolo-/Barbaresco-poeng. Côte d’Or-poeng påføres ikke Chablis.
+- X-Wines: hele katalogen på 100 646 poster brukes i det progressive søket.
+  Kaggle Wine Tasting: 119 737 poster av 129 971 originalrader etter eksakt
+  dublettfjerning. /100-kritikerpoeng holdes adskilt fra 5-stjerners rating og
+  fra andre årganger. Ingen fulltekstanmeldelser eller gamle priser importeres.
+- Begge søkearkiver ligger komprimert på serveren og krever ingen API-kreditter.
+  Filene er historiske (2022 / 2021); de er ikke nye live-databaser og gir ikke
+  komplette flaskebilder. Første søk kan bruke tid på innlasting; videre søk
+  bruker prosesscache. Andre kilder viser treff fortløpende mens arkivene laster.
+- Alle fem datakilder vises i samme liste i Innstillinger. Vinmonopolets test og
+  indeksadministrasjon ligger under sin rad. Eksisterende nøkler beholdes.
+- Behold `data/wine-archives/` og `next.config.ts`; de sørger for at arkivfilene
+  følger med serverfunksjonen ved Vercel-bygg. Ingen ny SQL eller npm-pakke.
+- Ny kontroll: `node tests/atlas-and-archives-smoke.cjs`. Bygg og de seks
+  eksisterende regresjonssuitene er også kontrollert. Full visuell testing i
+  mobilnettleser og på fysisk iPhone gjenstår; Chromium-binæren mangler her.
 
-## Registrer ut og tidligere viner
-- Ved uttak kan du velge egen fylde, syre, sødme og tannin samt smakstagger,
-  stjerner og fritekst. Din profil holdes adskilt fra vinens generelle kildeprofil.
-- Smaksinntrykk lagres på kjellerposten og som et eget øyeblikksbilde på uttaket.
-  Senere endringer av dine nåværende notater endrer ikke gamle uttaksnotater.
-- Når antall blir null, beholdes vinprofil, bilde, tidligere bevegelser og personlige
-  smaksinntrykk. De kan fortsatt åpnes via Historikk og Søk/Cave.
-- Den tidligere Mine viner/Vinbibliotek-visningen heter nå Tidligere viner og viser
-  viner som er tatt ut og ikke lenger har flasker på lager. Delvis uttak finnes i
-  Historikk mens resten fortsatt vises i Kjelleren.
-- Tidligere viner søker lokalt. Inn-knappen på en gammel profil kan brukes til
-  å registrere nye flasker av samme vin igjen.
-- Nye smaksfelt ligger i eksisterende private cave_app_state-JSON og følger vanlig
-  lagring/sikkerhetskopi. Ingen ny migrering er nødvendig.
+## Oppdater flaskebilde – siste endringer
+- Åpne en lagret vinprofil og trykk «Oppdater bilde» under flaskebildet.
+- Bildeforslag hentes fra de allerede tilkoblede katalogene. Dette bruker deres
+  vanlige søk og kvoter. Ingen ny betalt søke-API er lagt til.
+- «Søk på nettet» åpner Google Bilder i en egen fane, med produsent, vinnavn
+  og årgang ferdig utfylt. Nettresultater vises ikke automatisk inne i appen.
+- Lim inn en offentlig HTTPS-bilde- eller produktlenke. Produktbilder i JSON-LD
+  og sidens delingsbilder foreslås, med kilde og forhåndsvisning. Du velger selv.
+- «Bruk dette bildet» laster ned valgt JPEG/PNG/WebP (inntil 3 MB) og bruker
+  eksisterende private fotolagring i Supabase. Det avhenger dermed ikke bare av
+  en ekstern bildelenke. Eget bilde kan også lastes opp.
+- Valgt bilde beholdes ved automatisk dataoppdatering. Årgang, antall flasker og
+  historikk endres ikke. Funksjonen gjelder alle lagrede viner.
+- Enkelte nettsider blokkerer nedlasting eller mangler bildemetadata; last da opp
+  bildefilen. Kontroller vin, årgang og tillatelse til å bruke bildet fra kilden.
+- Serveren krever innlogging og blokkerer private nettadresser og omdirigeringer
+  til slike adresser. Ingen nye API-nøkler eller SQL kreves.
+- Ny offline-test: node tests/image-picker-smoke.cjs. Kontrollerer bildevalg,
+  metadata, URL/DNS-validering, nedlasting og at automatikk beholder valget.
 
-## Søk og mobil
-- Kameraet er et mindre felt i startvisningen og skjules så snart du skriver.
-  Kamera / bilde-knappen tar deg tilbake. Søke-komponenten er montert før Enter,
-  slik at det ikke først blir en tom mellomvisning før Søker.
-- Inn, Ut og Ønsker velges først etter at en lokal vin eller en nettprofil er
-  funnet og åpnet. Ut krever en tilsvarende registrert vin og årgang på lager.
-- Første lagring viser bare bilde, produsent, vinnavn, årgang og antall. Full
-  redigering åpnes senere via blyanten. Manglende produsent lagres eksplisitt som
-  Ukjent produsent inntil den er fylt inn; ingen produsent gjettes fra navnet.
-- Vinduets ytre størrelse holdes stabil. Søker-status har en fast plass. Tidligere
-  treff blir stående dempet til et nytt svar er klart, fremfor å fjernes først.
-- Bare treff/profilfeltet eller historikken ruller når innholdet er langt. Det
-  inaktive kamerafeltet og utløseren er redusert for vanlige mobilhøyder.
-- Den optiske rammen finnes bare mens kameraet faktisk er aktivt. Den ligger ikke
-  over teksten i den grønne velkomstflaten. Manuelt søk stopper aktiv kamerastream.
-- Treff har raske type-, årgangs- og appellasjonstagger samt produsentvalg. Ved
-  mange appellasjoner finnes også en velger. Filtrene gjelder innlastede treff og
-  starter ikke ekstra API-søk. Vis flere henter fortsatt flere treff ved behov.
-- Årgangsvalget tas med når en filtrert vin åpnes og brukes videre i registrering.
-- Kjelleren/Tidligere viner og Søk/Cave får også årgangs- og appellasjonfiltrering.
-- Cave/Web, kombinering av sikre kildetreff, Hent bilder, kildeavgrensede ratinger,
-  etikett-, strekkode-, vinliste- og kvitteringsskann beholdes fra forrige pakke.
+## Aktiv Vinmonopolet-kobling
+- Dette er en generell integrasjon for alle viner med et sikkert produkttreff,
+  ikke bare de konkrete Roagna-/Promis-forbedringene fra forrige pakke.
+- I nye kombinerte profiler prioriteres tilgjengelige Vinmonopolet-fakta for
+  kompatibel årgang: produsent, opprinnelse, druer, beskrivelse, duft, smak, farge,
+  matforslag, alkohol, produksjon og stilverdier. Ratingens kilde beholdes separat.
+- Når en lagret vinprofil åpnes, hentes Vinmonopolet-informasjon automatisk dersom
+  den ikke nettopp er hentet. Et kjent produktnummer slås opp direkte. Uten kjent
+  nummer søkes det etter samme vin; et flertydig treff blir ikke valgt automatisk.
+- Et treff fra vanlig Vinmonopolet-søk inneholder allerede details-normal-data og
+  trenger ikke et identisk detaljkall. Profilresultater caches per konto og vin;
+  en egen Oppdater vininfo-knapp kan oppdatere dem på nytt ved behov.
+- Manglende opplysninger i gamle profiler fylles. Tidligere automatisk utfylte
+  Vinmonopolet-felt kan oppdateres når de fortsatt har den uendrede kildeverdien.
+  Eksisterende utfylte felt uten kildehistorikk beholdes. Nye egne endringer markeres
+  og beskyttes. Kjent navn, årgang, kjøpspris, drikkevindu, beholdning og egne
+  vurderinger/notater endres ikke ved et kildeoppslag.
+- Duft, smak, farge, alkohol og vinifikasjon får egne plasser i profilen når API-et
+  leverer dem. En liten Vinmonopolet-rad viser oppdateringsdato, status og lenke til
+  produktet. Det er ingen kildevelger eller ekstra bekreftelsesdialog.
+- Dersom produktet nå gjelder en annen årgang, overføres ikke druer, smaksdata,
+  beskrivelse, alkohol eller produksjonsinformasjon som om de gjaldt din årgang.
+  Bare manglende generell identitets-/opprinnelsesinformasjon kan fylles, og
+  årgangsforskjellen vises tydelig. Årgangen din beholdes alltid.
+- Integrasjonen bruker eksisterende VINMONOPOLET_API_KEY, kontotilgang, API-rute og
+  privat JSON-lagring. Ingen ny SQL eller ekstra nøkkel. Datakilden kan fremdeles
+  mangle enkelte felt eller ikke ha den aktuelle vinen/årgangen.
 
-## Vinopplysninger og atlas
-- Vinprofilen har egne undertitler for vin/cuvée, produsent/vingård, region,
-  appellasjon, årgang og druer. Klassifikasjon vises separat.
-- Normalisering flytter en frittstående kode som DOCG ut av appellasjonsfeltet.
-  Kjente appellasjoner i regionfeltet kobles til sin registrerte overregion.
-  Eksempel: Chianti Classico + DOCG blir Toscana / Chianti Classico / DOCG.
-  Dette gjelder også eksisterende lagrede profiler ved visning. Ukjente geografiske
-  navn gjettes ikke. Vanlige regioner og appellasjoner bruker kartene fra forrige
-  pakke, med merket områdekart når mer presis plassering mangler.
-- Alle åtte regioner har lokale inspirasjonsbilder: Bordeaux, Bourgogne, Piemonte,
-  Toscana, Champagne, Rhône, Rioja og Mosel. Behold public/regions/ i opplastingen.
-  Fotoopphav og lisenser står i bildevisningen og PHOTO-CREDITS.md.
-- Atlaset har utvidet regiontekst og lenker til fagorganisasjoner. Statistikk
-  skiller mellom antall oppføringer i Cave-guiden og dine egne vinprofiler, flasker
-  og årganger. Dette er ikke anslåtte produksjons- eller arealtall for regionen.
+## Færre steg ved registrering
+- Normal flyt er nå bilde eller søk → velg treff → kontroller årgang og antall →
+  Legg i kjelleren. Plassering og årgang ligger i samme visning som lagringsknappen.
+- Treffet åpner en kompakt oppsummering, ikke først en full produktprofil og så
+  enda et registreringsskjema. Etter lagring lukkes skanneren uten et ekstra
+  bekreftelsesvindu eller automatisk åpning av vinprofilen.
+- Antall kan endres med +/−. Inn i kjelleren er forhåndsvalgt; Ønskeliste er et
+  alternativ. Uttak beholder smaksnotat-/vurderingsvisningen fra tidligere pakker.
+- En allerede registrert vin og årgang får økt antall, uten ny vinprofil. En annen
+  årgang får egen profil. Årgang hentes fra tilgjengelig lesing/kilde og kan alltid
+  korrigeres i oppsummeringen; manglende årgang forblir ukjent/NV.
+- Etikettbildet blir et lite miniatyrbilde når søket har startet. Søkeresultatene
+  får plassen. Usikker, men lesbar OCR starter også søk; velg og kontroller treffet.
+- Meldingen om at en skanning er lagret vises ikke lenger midt over skjemaet.
+- Manuell nyregistrering er fortsatt tilgjengelig hvis ingen database finner vinen.
 
-## Mørkt tema
-Tabellbeholder, tabellhode, rader, celler, hover, filtre, kontroller, kartvalg og
-redigeringsfelt bruker mørke flater og lesbare farger. Korttitler og Inn/Ut/Juster har også tydelig kontrast. Selve kildefotografiet kan
-fortsatt ha hvit bakgrunn; fotografiet er ikke fargelagt for å simulere mørkt tema.
+## Raskere søk og flaskebilder
+- De konfigurerte databasene søkes parallelt. Treff vises fortløpende, uten å
+  vente på den tregeste datakilden. Delvis tilgjengelige treff kan åpnes med en gang.
+- Kildene er fortsatt samlet i én treffliste. Ingen ny databasevelger er lagt til.
+- En profil som allerede har produsent, land, region og druer utløser ikke nye
+  detaljeroppslag ved åpning. Ved manglende opplysninger brukes inntil to passende
+  kildeposter og eksisterende cache/kø. Reell lesing/oppslag kan fortsatt ta tid.
+- WineVerys faktiske numeriske vin-ID brukes for den offentlige flaskebildeadressen.
+  Det koster ikke et nytt betalt API-oppslag bare å vise disse bildene. Søke- og
+  eventuelle detaljkall bruker fortsatt de vanlige provider-kredittene.
+- Chasse-Spleen-bildet ble kontrollert i forrige pakke. Promis har nå også en
+  kontrollert, uttrykkelig kobling til den tilsvarende WineVery-profilen.
+- Gaja/Ca’ Marcanda-navnevariantene for samme cuvée behandles som aliaser.
+  Promis, Magari og andre cuvéer holdes atskilt. Promis-søk fra en lang etikettlesing
+  forenkles, men andre produsenters «Promised Land» godtas ikke som Gaja Promis.
+- Eksakte bildetreff og manglende fakta kan også oppdateres på lagrede profiler.
+  Dette endrer ikke kjent årgang, navn, personlige notater, beholdning eller historikk.
+- Hvis et treff kommer etter at registreringsvinduet lukkes, kan det fortsatt fylle
+  manglende fakta hos samme innloggede bruker. Et utlogget/avsluttet appvindu lærer
+  ikke videre i bakgrunnen. Ulike kjente årganger blandes ikke.
+- Et fotografi tatt som etikett-referanse kan senere få et katalogbilde som primær
+  visning. Et eget, eksplisitt opplastet profilfoto overskrives ikke.
+- Ikke alle databaser eller produkter har bilder. Manglende bilder vises som
+  plassholdere; det lages ikke tilfeldige bildeadresser fra vinnavn.
 
-## Kontroll
-Produksjonsbygg og TypeScript bestått.
-Kjør offline-regresjoner med:
+## Roagna og vinopplysninger
+- Selezione di Luca Roagna Barbera d’Asti er en bestemt serie og blandes ikke med
+  Roagnas øvrige viner. Manglende produsent, land, region, appellasjon og drue for
+  dette eksakte treffet fylles fra importørens publiserte produktopplysninger.
+- Den generelle teksten er nyformulert. Den er merket som generell og er ikke en
+  årgangsvurdering. Kildelenke vises i vinprofilen. Ingen rating, drikkevindu eller
+  smaksakse er funnet på. Allerede utfylte brukerfelt erstattes ikke.
+- Referanse: https://unico.no/produkter/unico-barbera-dasti-selezione-l-75-cl
+- Promis-referanse:
+  https://www.winevery.com/wines/gaja-ca-marcanda-promis-toscana-1736416
+- Nye referansefakta kan også fylle mangler i eksisterende lagrede profiler.
+- Vinprofil og kort har en kortere tittel, produsent separat, årgang og opprinnelse.
+  Fullstendige, merkede fakta og direkte redigering beholdes lenger ned.
+
+## Statistikk: kjelleren i verden
+- Ny Statistikk-seksjon i menyen og snarvei fra Hjem.
+- Verdenskart med 177 landflater. Fargestyrken viser antall flasker eller viner
+  per land. Dette er samlingens fordeling, ikke en fysisk tetthet per km².
+- Velg Verden eller Europa, og trykk på et land for å se regionfordelingen.
+- Stolpediagrammer viser land og regioner. Flasker summerer antall; Viner teller
+  vinprofiler/årganger med minst én flaske. Grafene bruker samme grunnlag som kartet.
+- Bare beholdning over null telles. Ønskeliste, historikk og tomme profiler er ute.
+  Uoppgitt land/region telles i diagrammene og totalen, med tydelig tekst om hva
+  som ikke kan tegnes på kartet.
+- Landnavn som Italia/Italy og Frankrike/France samles. «Se vinene fra …» åpner
+  riktig landfilter i Kjelleren også når det opprinnelige navnet er på engelsk.
+- Kartet bruker lokale Natural Earth-data i public domain. Opphav og bearbeiding
+  er dokumentert i app/maps/README.md. Ingen kartnøkkel eller ekstern kart-API
+  brukes til samlingsoversikten. Eksisterende OSM-kart i vinprofiler beholdes.
+
+## Tidligere funksjoner
+- Full flaskevisning, bildeutvidelse, bakgrunnsfjerning for støttede katalogbilder,
+  mørkt tema, fire smakssektorer, egne uttaksnotater og Tidligere viner beholdes.
+- Kameraet holder seg i sitt felt, stoppes ved appbytte og startes igjen manuelt.
+  Én utløser åpner kameraet og tar bilde. Manuell skriving skjuler kamerafeltet.
+- Høyresveip går tilbake i visninger; venstresveip mellom hovedseksjoner beholdes.
+- Type-, årgangs- og appellasjonsfiltre, Cave/Web, kildeavgrensede ratinger,
+  strekkode, vinliste og kvitteringslesing beholdes.
+- Behold public/regions/ med åtte inspirasjonsbilder og PHOTO-CREDITS.md.
+
+## Kontroll og begrensninger
+Produksjonsbygg og TypeScript er kontrollert. Offline-regresjoner:
   node tests/search-flow-smoke.cjs
   node tests/cellar-ux-smoke.cjs
   node tests/camera-navigation-smoke.cjs
-Testene dekker blant annet:
-- Kombinering av sikre treff uten å blande cuvéer, årganger eller ratinggrunnlag.
-- Filtrering uten nye API-kall og gamle treff som blir stående under nytt søk.
-- Årgang videre til profil/registrering, historikk og retur uten nytt søk.
-- Full bildeflate i den delte Bottle-komponenten, åpen profil uten accordions,
-  karthierarki og kartfallback, og fravær av inaktiv optisk ramme.
-- Direkte prisendring uten beholdningsendring og ugyldige verdier som avvises.
-- Kamera skjult ved skriving og valg av Inn/Ut først etter vinvalg.
-- DOCG-normalisering uten endring av årgang, minimal lagring, fire separate
-  smakssektorer og alle åtte lokale bilder med lisenslenker.
-- Valg av personlig smak, uttak til null, bevart profil og smaksdata i faktisk
-  RPC-payload for eksisterende privat lagring.
+  node tests/intake-and-statistics-smoke.cjs
+  node tests/vinmonopolet-profile-smoke.cjs
 
 Kontrollene bruker simulerte provider-/database-svar, DOM, mediestrømmer og
-serverrendering. Nye tester dekker stopp ved appbytte, ingen automatisk restart,
-én kameraknapp, bilde fra hele preview-feltet, sveip tilbake uten ekstra søk,
-bildebyte-cache og hvit kantfjerning som beholder en innelukket hvit etikett.
-Et fungerende lokalt nettleserprogram var ikke tilgjengelig; pikselvisning,
-kameratillatelser og tastatur på iPhone må kontrolleres i den publiserte appen.
+serverrendering. De dekker blant annet progressive treff, konservative aliaser,
+årgangsbevaring, én lagringshandling, gjentatt innregistrering, egen ønskeliste,
+avvisning av ugyldige uttak, historikk, bilder, landaliaser og at kart-/diagram-
+totalene samsvarer med faktisk beholdning, inkludert ukjent opprinnelse.
 Ingen produksjonsnøkler eller betalte live-provider-kall ble brukt i testene.
+Full visuell kontroll av den publiserte appen, kamera og tastatur på fysisk iPhone
+må fortsatt gjøres. Eksterne kilder kan fortsatt ha ufullstendige opplysninger.
+
+De nye Vinmonopolet-testene dekker feltprioritet, parsing av duft/smak/produksjon/
+alkohol, direkte produktnummer, søk uten kjent nummer, tvetydige treff, caching,
+manuell oppdatering, egenredigerte felt og vern mot data fra feil årgang. Dette er
+offline-fixtures; API-et er ikke testet med brukerens produksjonsnøkkel her.

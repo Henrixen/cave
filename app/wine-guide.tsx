@@ -1,11 +1,12 @@
 "use client";
+import BottleStyleMap from "./bottle-style-map";
 import {useMemo,useState} from "react";
 import { BookOpen, Clock, Grape, Search, SlidersHorizontal, Wine as WineIcon, Sparkles, ChevronRight, CircleHelp, Flower2, ChartBar, LayoutGrid, X, Check } from "lucide-react";
 import {grapes,type Wine} from "./data";
 import {aging,aromaFamilies,aromaMatch,bodyGroups,canonicalGrape,styles,sweetness,sameAroma,type Style,type AromaFamily} from "./knowledge-data";
 
-export const guideTabs=["Aromahjul","Lagring","Fylde","Sødme","Vinstiler"] as const;
-export const guideIcons={Aromahjul:Flower2,Lagring:Clock,Fylde:ChartBar,Sødme:SlidersHorizontal,Vinstiler:WineIcon};
+export const guideTabs=["Aromahjul","Lagring","Fylde","Sødme","Vinstiler","Stilkart"] as const;
+export const guideIcons={Aromahjul:Flower2,Lagring:Clock,Fylde:ChartBar,Sødme:SlidersHorizontal,Vinstiler:WineIcon,Stilkart:ChartBar};
 const styleTypes=["Rød","Hvit","Rosé","Musserende","Dessert"];
 const filterTypes=["Alle",...styleTypes];
 const typeLabels:Record<string,string>={Rød:"Rødvin",Hvit:"Hvitvin",Rosé:"Rosé",Musserende:"Musserende",Dessert:"Dessert / sterkvin",Alle:"Alle"};
@@ -65,6 +66,7 @@ export default function WineGuide({tab,setTab,wines,onWine,onGrape,cellarIds}:Pr
  const sweet=sweetness[sweetIndex];
  function openBody(name:string){if(name==="Valpolicella"){openStyle("red-light");return}if(name==="Rhône / GSM"){openStyle("red-fruit");return}if(name==="Bordeaux-blanding"){openStyle("red-structure");return}onGrape(name==="Grenache / Garnacha"?"Grenache":canonicalGrape(name))}
  return <div className="wine-guide">
+ {tab==="Stilkart"&&<BottleStyleMap onGrape={onGrape}/>}
  {tab==="Aromahjul"&&<>
  <SectionHeader title="Aromahjulet" description="Velg en farget sektor eller en duftnote for å finne druer, vinstiler og viner med lignende karakter."/>
  <GuideFilter value={aromaType} onChange={setAromaType}/>

@@ -1,4 +1,5 @@
 "use client";
+import {wineveryImageURL} from "./provider-images";
 import {sameWine} from "./wine-search";
 import {authFetch} from "./supabase-browser";
 import {wineDetail,cachedWineImage} from "./wine-details";
@@ -6,6 +7,10 @@ import type {WineMatch} from "../app/wine-data";
 const checks=new Map<string,Promise<boolean>>();
 export async function fetchWineImage(match:WineMatch,force=false):Promise<WineMatch>{
  const source=match.imageSource||match.external;
+ if(source.provider==="winevery"){
+  const image=match.bottleImage||wineveryImageURL(source.id);
+  if(image)return {...match,bottleImage:image,imageChecked:true};
+ }
  if(source.provider==="vinmonopolet"){
   const id=source.id;
   if(force)checks.delete(id);

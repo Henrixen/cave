@@ -11,7 +11,7 @@ export function normalizeWineLocation<T extends Partial<Wine>>(wine:T):T{
  return {...wine,region,appellation,classification} as T;
 }
 export function wineDisplayName(wine:Partial<Wine>){
- let name=(wine.name||"").trim();const producer=(wine.producer||"").trim();
+ let name=(wine.name||"").trim();if(/\bpromis\b/i.test(name)&&/gaja|marcanda/i.test(name+" "+(wine.producer||""))&&!/magari|promised|promisqous/i.test(name))return "Promis";const producer=(wine.producer||"").trim();
  if(producer&&name.toLowerCase().startsWith(producer.toLowerCase())){const rest=name.slice(producer.length).replace(/^[\s,·-]+/,"");if(rest)name=rest}
  if(wine.vintage)name=name.replace(new RegExp("\\b"+wine.vintage+"\\b","g"),"").replace(/\s+/g," ").trim();
  return name||wine.name||"Vin";

@@ -3,6 +3,28 @@ export type GrapeInfo={name:string;type:string;country:string;notes:string[];des
 const red=(name:string,country:string,notes:string[],desc:string,body:number,acid=4,tannin=3):GrapeInfo=>({name,type:"Rød",country,notes,desc,profile:[body,acid,1,tannin]});
 const white=(name:string,country:string,notes:string[],desc:string,body=3,acid=4,sweetness=1):GrapeInfo=>({name,type:"Hvit",country,notes,desc,profile:[body,acid,sweetness,1]});
 export const extraGrapes:GrapeInfo[]=[
+ red("Xinomavro","Hellas",["Kirsebær","Tomat","Rose","Urter"],"Nordgresk drue med høy syre og tydelige tanniner, særlig kjent fra Naoussa og Amyndeon.",3,5,5),
+ red("Agiorgitiko","Hellas",["Kirsebær","Plomme","Krydder"],"Druen bak rød Nemea. Fra saftige og myke til strukturerte, fatlagrede viner.",4,3,3),
+ red("Cinsault","Frankrike",["Jordbær","Kirsebær","Blomster"],"Middelhavsdrue med saftig rød frukt og ofte moderate tanniner. Viktig også i libanesiske blandinger.",2,3,2),
+ red("Touriga Franca","Portugal",["Bjørnebær","Rose","Krydder"],"En sentral blandingsdrue i Douro og portvin, med farge, struktur og floral frukt.",4,3,4),
+ red("Tinta Roriz","Portugal",["Plomme","Kirsebær","Krydder"],"Portugisisk navn på Tempranillo; brukes i både tørre rødviner og portvin.",4,3,4),
+ red("Jaen","Portugal",["Bringebær","Kirsebær","Blomster"],"Kjent fra Dão; samme drue som Mencía. Gir ofte aromatisk rød frukt.",3,4,3),
+ red("Graciano","Spania",["Solbær","Fiol","Krydder"],"Aromatisk og syrefrisk Rioja-drue som kan gi struktur og lagringspotensial i blandinger.",4,5,4),
+ white("Moschofilero","Hellas",["Rose","Sitrus","Blomster"],"Aromatisk drue med rosa skall som oftest gir lys, frisk hvitvin, særlig fra Mantinia.",2,5),
+ white("Aidani","Hellas",["Blomster","Sitrus","Steinfrukt"],"Aromatisk gresk drue, blant annet brukt i blandinger på Santorini.",3,3),
+ white("Athiri","Hellas",["Sitron","Blomster","Eple"],"Lys gresk drue som ofte bidrar med mildere, floral frukt i blandinger.",2,3),
+ white("Obaideh","Libanon",["Eple","Nøtter","Urter"],"Lokal libanesisk hvitvinsdrue som brukes til både stille vin og arak. Uttrykket varierer med vinmakingen.",4,2),
+ white("Merwah","Libanon",["Sitrus","Nøtter","Blomster"],"Tradisjonell libanesisk hvitvinsdrue, brukt alene og i blandinger.",3,4),
+ white("Torrontés","Argentina",["Rose","Appelsinblomst","Sitrus"],"Svært aromatisk argentinsk hvitvinsdrue. Vanligvis tørr, selv om duften kan oppleves søt.",3,3),
+ white("Loureiro","Portugal",["Blomster","Lime","Eple"],"Aromatisk, frisk drue fra Vinho Verde, brukt både alene og i blandinger.",2,5),
+ white("Arinto","Portugal",["Sitron","Eple","Mineraler"],"Portugisisk drue med høy syre, fra friske unge viner til mer lagringsdyktige utgaver.",3,5),
+ white("Encruzado","Portugal",["Sitrus","Blomster","Nøtter"],"Hvitvinsdrue fra Dão, ofte med god struktur og egnet til både ståltank og fat.",4,4),
+ white("Xarel·lo","Spania",["Eple","Sitrus","Urter"],"Viktig drue i Cava, der den gir struktur og friskhet. Brukes også til stille vin.",3,4),
+ white("Parellada","Spania",["Eple","Blomster","Sitron"],"En tradisjonell Cava-drue, ofte fra høyere vinmarker, med lett, floral karakter.",2,4),
+ white("Silvaner","Tyskland",["Eple","Urter","Jord"],"Særlig kjent fra Franken, med tørr, ofte jordlig og strukturert stil.",3,3),
+ white("Müller-Thurgau","Tyskland",["Eple","Blomster","Muskat"],"Gir ofte lett, myk og aromatisk hvitvin, vanligvis til tidlig konsum.",2,2),
+ white("Pinot Blanc","Frankrike",["Eple","Pære","Mandel"],"Kjent som Weissburgunder i Tyskland og Pinot Bianco i Italia. Ofte mild og frisk, med diskret frukt.",3,3),
+
  red("Schiava","Italia",["Jordbær","Bringebær","Mandel"],"Lys, delikat vin fra Alto Adige, ofte med lett kropp og myke tanniner.",1,3,1),
  red("Gamay","Frankrike",["Jordbær","Kirsebær","Bringebær","Fiol"],"Fruktig og frisk drue som er særlig kjent fra Beaujolais.",2,4,2),
  red("Bobal","Spania",["Bjørnebær","Plomme","Urter"],"Mørk, syrefrisk drue, særlig fra Utiel-Requena i Valencia.",3,4,4),
@@ -49,7 +71,7 @@ export const extraGrapes:GrapeInfo[]=[
 ];
 
 export const canonicalGrape=(value:string)=>({
- "garnacha":"Grenache","grenache/garnacha":"Grenache","monastrell":"Mourvèdre","monastrell / mourvèdre":"Mourvèdre","mourvedre":"Mourvèdre","shiraz":"Syrah","primitivo":"Zinfandel","pinot grigio":"Pinot Gris","spätburgunder":"Pinot Noir","viura":"Macabeo","sangiovese":"Sangiovese","moscato bianco":"Moscato"
+ "garnacha":"Grenache","alvarinho":"Albariño","meunier":"Pinot Meunier","grenache/garnacha":"Grenache","monastrell":"Mourvèdre","monastrell / mourvèdre":"Mourvèdre","mourvedre":"Mourvèdre","shiraz":"Syrah","primitivo":"Zinfandel","pinot grigio":"Pinot Gris","spätburgunder":"Pinot Noir","viura":"Macabeo","sangiovese":"Sangiovese","moscato bianco":"Moscato"
 } as Record<string,string>)[value.trim().toLowerCase()]||value;
 
 export const aging=[

@@ -1,10 +1,12 @@
+import {enrichWineReference} from "../lib/wine-reference";
+import {wineveryImageURL} from "../lib/provider-images";
 import {normalizeWineLocation} from "../lib/wine-location";
 import type {Wine} from "./data";
-export type Provider = "wineapi"|"winevery"|"vinmonopolet";
-export type ExternalSource={provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;url?:string;body?:string;acidity?:string;style?:string;classification?:string;at:string};
-export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;imageChecked?:boolean;volumeMl?:number;imageSource?:{provider:Provider;id:string};sources?:ExternalSource[];vintageBasis?:"requested"|"source"|"unknown";external:ExternalSource};
+export type Provider = "wineapi"|"winevery"|"vinmonopolet"|"xwines"|"winetasting";
+export type ExternalSource={archiveYear?:number;provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;url?:string;body?:string;acidity?:string;style?:string;classification?:string;at:string};
+export type WineMatch = Partial<Omit<Wine,"id"|"external">> & {name:string;producer:string;bottleImage?:string;imageChecked?:boolean;volumeMl?:number;imageSource?:{provider:Provider;id:string};sources?:ExternalSource[];availableVintages?:number[];vintageBasis?:"requested"|"source"|"unknown";external:ExternalSource};
 export type Quota = {provider:Provider;remaining?:number;reset?:string};
-export const providerName=(p:Provider)=>p==="vinmonopolet"?"Vinmonopolet":p==="wineapi"?"WineAPI":"WineVery";
+export const providerName=(p:Provider)=>p==="vinmonopolet"?"Vinmonopolet":p==="wineapi"?"WineAPI":p==="xwines"?"X-Wines":p==="winetasting"?"Wine Tasting (Kaggle)":"WineVery";
 
 const str=(x:unknown):string=>typeof x==="string"?x.trim().slice(0,4000):x&&typeof x==="object"&&"name" in x?str(x.name):"";
 const num=(x:unknown):number|undefined=>typeof x==="number"&&Number.isFinite(x)?x:typeof x==="string"&&x.trim()&&Number.isFinite(Number(x))?Number(x):undefined;
@@ -13,7 +15,7 @@ const names=(x:unknown):string[]=>Array.isArray(x)?x.map(item=>str(item)||str(it
 const translateCountry=(s:string)=>({"France":"Frankrike","Italy":"Italia","Spain":"Spania","Germany":"Tyskland","Austria":"Østerrike","United States":"USA","United States of America":"USA","South Africa":"Sør-Afrika","New Zealand":"New Zealand","Portugal":"Portugal","Australia":"Australia","Argentina":"Argentina","Chile":"Chile"} as Record<string,string>)[s]||s;
 const regionName=(s:string)=>({"Burgundy":"Bourgogne","Piedmont":"Piemonte","Tuscany":"Toscana","Rhone":"Rhône","Rhone Valley":"Rhône","Rhône Valley":"Rhône","Loire Valley":"Loire"} as Record<string,string>)[s]||s;
 function imageURL(raw:any):string|undefined{
- const candidates=[raw.imageUrl,raw.image_url,raw.bottleImage,raw.image?.url,raw.image,raw.images?.[0]?.url,raw.images?.[0]];
+ const candidates=[raw.imageUrl,raw.image_url,raw.bottleImage,raw.bottle_image,raw.bottleImageUrl,raw.bottle_image_url,raw.thumbnailUrl,raw.image?.url,raw.image,raw.images?.[0]?.url,raw.images?.[0]];
  for(const value of candidates){if(typeof value!=="string")continue;try{const u=new URL(value);if(u.protocol==="https:"&&!u.username&&!u.password)return u.href}catch{}}
  return undefined;
 }
@@ -33,7 +35,7 @@ export function normalizeWine(raw:any,p:Provider):WineMatch|null{
  const profile=p==="winevery"?[axis(tp.body??tp.boldness??tp.bold,true),axis(tp.acidity??tp.acid,true),axis(tp.sweetness??tp.sweet,true),axis(tp.tannin??tp.tannins,true)]:[0,0,0,0];
  const type=typeOf(label(raw.type??raw.wineType));
  const url=imageURL({imageUrl:raw.url});
- return normalizeWineLocation({name,producer,bottleImage:imageURL(raw),vintage:vintage??0,type:type||"",country:translateCountry(str(raw.country)||str(raw.region?.country)),region:regionName(str(raw.region)),appellation:str(raw.appellation),grapes:names(raw.grapes||raw.primaryGrape),notes:names(raw.tastingNotes??raw.aromas??raw.notes),description:str(raw.description),profile,food:names(raw.foodPairings??raw.pairings),external:{provider:p,id,vintage,url,body:str(raw.body)||undefined,acidity:str(raw.acidity)||undefined,style:str(raw.style??raw.elaborate)||undefined,classification:str(raw.classification)||undefined,rating:rating!==undefined&&rating>0?rating:undefined,ratingCount:ratingCount!==undefined&&ratingCount>=0?ratingCount:undefined,critics,abv:abv!==undefined&&abv>0&&abv<=100?abv:undefined,at:new Date().toISOString()}});
+ return enrichWineReference(normalizeWineLocation({name,producer,bottleImage:imageURL(raw)||(p==="winevery"?wineveryImageURL(id):undefined),vintage:vintage??0,type:type||"",country:translateCountry(str(raw.country)||str(raw.region?.country)),region:regionName(str(raw.region)),appellation:str(raw.appellation),grapes:names(raw.grapes||raw.primaryGrape),notes:names(raw.tastingNotes??raw.aromas??raw.notes),description:str(raw.description),profile,food:names(raw.foodPairings??raw.pairings),external:{provider:p,id,vintage,url,body:str(raw.body)||undefined,acidity:str(raw.acidity)||undefined,style:str(raw.style??raw.elaborate)||undefined,classification:str(raw.classification)||undefined,rating:rating!==undefined&&rating>0?rating:undefined,ratingCount:ratingCount!==undefined&&ratingCount>=0?ratingCount:undefined,critics,abv:abv!==undefined&&abv>0&&abv<=100?abv:undefined,at:new Date().toISOString()}}));
 }
 export function matchesFrom(data:any,p:Provider):WineMatch[]{const rows=p==="wineapi"?data?.results:data?.data?.wines;return (Array.isArray(rows)?rows:[]).map(x=>normalizeWine(x,p)).filter((x):x is WineMatch=>!!x)}
 

@@ -1,5 +1,8 @@
 "use client";
 import {swipeDirection,blocksSwipe,type TouchPoint} from "../lib/swipe";
+import WineAddPanel from "./wine-add-panel";
+import WineHitPhoto from "./wine-hit-photo";
+import {preferredWineImage} from "../lib/provider-images";
 import {sameWine} from "../lib/wine-search";
 import ScanCamera,{type CaptureKind} from "./scan-camera";
 import ScanHistory from "./scan-history";
@@ -16,8 +19,8 @@ import {authFetch} from "../lib/supabase-browser";
 import type {WineMatch,LabelIdentity} from "./wine-data";
 import {ExternalSearch} from "./external-wine-search";
 import type {Wine} from "./data";
-type Props={stock?:Record<string,number>;mode:"in"|"out";wines:Wine[];close:()=>void;onMode:(m:"in"|"out")=>void;onPick:(w:Wine,code?:string,mode?:"in"|"out")=>void;onNew:(code?:string,photo?:string,suggestion?:Partial<Wine>,wish?:boolean)=>void;onWish:(wine:Wine)=>void;onMenu:(image?:string,kind?:"menu"|"receipt")=>void;scans:ScanRecord[];onScan:(scan:ScanRecord)=>void};
-export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onWish,scans,onScan,stock={}}:Props){
+type Props={onCommit?:(match:WineMatch,qty:number,destination:"in"|"out"|"wish",photo?:string,barcode?:string)=>void;onImages?:(matches:WineMatch[])=>void;stock?:Record<string,number>;mode:"in"|"out";wines:Wine[];close:()=>void;onMode:(m:"in"|"out")=>void;onPick:(w:Wine,code?:string,mode?:"in"|"out")=>void;onNew:(code?:string,photo?:string,suggestion?:Partial<Wine>,wish?:boolean)=>void;onWish:(wine:Wine)=>void;onMenu:(image?:string,kind?:"menu"|"receipt")=>void;scans:ScanRecord[];onScan:(scan:ScanRecord)=>void};
+export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onWish,scans,onScan,stock={},onImages,onCommit}:Props){
  const [captureKind,setCaptureKind]=useState<CaptureKind>("label"),[historyOpen,setHistoryOpen]=useState(false);
  const dialog=useRef<HTMLElement>(null),previousScroll=useRef(0);
  const [profileOpen,setProfileOpen]=useState(false);
@@ -70,8 +73,7 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
   try{
    const result=await Promise.race([recognizeLabel(image,m=>{if(id===job.current)setMessage(m)}),new Promise<never>((_,reject)=>{timeout=setTimeout(()=>reject(Error("Lesingen tok for lang tid. Prøv et nytt bilde.")),90000)})]);
    if(id!==job.current)return;setQuery(result.query);setLabelText(result.text);setLabelIdentity({producer:result.producer,wine:result.wine});setLabelVintage(validVintage(result.vintage)||0);await remember(result.query,"label",image,validVintage(result.vintage)||0,result.producer);if(id!==job.current)return;
-   if(result.confidence<65){setMessage((result.method==="vision"?"AI":"Vanlig tekstlesing")+": Usikker lesing. Rett vinnavnet før du trykker Søk.");return}
-   setMessage("");{setSearched(true);setSearchId(n=>n+1)}
+   setMessage(result.confidence<65?"Usikker lesing. Kontroller vinnavn og årgang i treffene.":"");setSearched(true);setSearchId(n=>n+1)
   }catch(e:any){if(id===job.current)setMessage(e.message||"Kunne ikke lese bildet.")}
   finally{clearTimeout(timeout);if(id===job.current)setBusy(false)}
  }
@@ -95,11 +97,11 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
   const url=URL.createObjectURL(file),img=new Image();setBusy(true);
   try{await new Promise<void>((ok,no)=>{img.onload=()=>ok();img.onerror=()=>no(Error("Kunne ikke åpne bildet"));img.src=url});const c=document.createElement("canvas"),scale=Math.min(1,2200/img.width,3000/img.height);c.width=img.width*scale;c.height=img.height*scale;c.getContext("2d")!.drawImage(img,0,0,c.width,c.height);await menuImage(c.toDataURL("image/jpeg",.9))}catch(e:any){setMessage(e.message)}finally{URL.revokeObjectURL(url);setBusy(false)}
  }
- return <div className="overlay center" onClick={close}><section ref={dialog} className="dialog scan-dialog scan-clean scan-camera-dialog refined-search" onClick={e=>e.stopPropagation()} onTouchStart={e=>{touch.current=null;if(blocksSwipe(e.target)||e.touches.length!==1)return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1&&(historyOpen||localChoice||fullPhoto)){e.stopPropagation();e.preventDefault();if(fullPhoto)setFullPhoto(false);else if(historyOpen)backFromHistory();else setLocalChoice(null)}}}>
+ return <div className="overlay center" onClick={close}><section ref={dialog} className="dialog scan-dialog scan-clean scan-camera-dialog refined-search" onClick={e=>e.stopPropagation()} onTouchStart={e=>{touch.current=null;if(blocksSwipe(e.target)||e.touches.length!==1)return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1&&(historyOpen||localChoice||fullPhoto||barcodeMatch)){e.stopPropagation();e.preventDefault();if(fullPhoto)setFullPhoto(false);else if(historyOpen)backFromHistory();else if(barcodeMatch)setBarcodeMatch(null);else setLocalChoice(null)}}}>
  <header className="modal-header"><h2>{historyOpen?"Mine skanninger":"Finn vin"}</h2><button className="iconbutton" aria-label="Lukk" onClick={close}><X/></button></header>
  {historyOpen&&<ScanHistory records={scans} onBack={backFromHistory} onResume={resume}/>}
  <div className="scanner-content" hidden={historyOpen} inert={historyOpen}>
- <div className="scanner-controls" hidden={profileOpen||!!localChoice} inert={profileOpen||!!localChoice}>
+ <div className={"scanner-controls "+(photo&&searched?"has-scan-results":"")} hidden={profileOpen||!!localChoice||!!barcodeMatch} inert={profileOpen||!!localChoice||!!barcodeMatch}>
 
 
  <form className="unified-search" onSubmit={e=>{e.preventDefault();search()}}><Search size={19}/><input aria-label="Vinnavn, produsent eller årgang" placeholder={mode==="out"?"Søk i kjelleren":"Vin, produsent eller årgang"} value={query} maxLength={120} onChange={e=>{setQuery(e.target.value);setBarcode("")}}/><button className="button primary" disabled={busy||query.trim().length<2}>Søk</button></form>
@@ -109,19 +111,20 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
  {photo&&<button className="label-preview" onClick={()=>setFullPhoto(true)} aria-label="Vis etikettbildet i full størrelse"><img src={photo} alt="Etikettbildet ditt"/><span>{busy?"Leser …":"Se bildet"}</span></button>}
  {message&&<p className="scan-feedback" role="status" aria-live="polite">{message}</p>}
 
- {photo&&labelText&&<div className="scan-year-compact"><VintageChoice value={labelVintage} onChange={setLabelVintage} label="Årgang"/></div>}
+ {photo&&labelText&&!searched&&<div className="scan-year-compact"><VintageChoice value={labelVintage} onChange={setLabelVintage} label="Årgang"/></div>}
  {captureKind==="barcode"&&<div className="barcode-entry"><form onSubmit={e=>{e.preventDefault();void foundCode(barcode)}}><input aria-label="EAN eller UPC" placeholder="EAN / UPC" inputMode="numeric" value={barcode} onChange={e=>setBarcode(e.target.value.replace(/\D/g,""))}/><button className="button outline" disabled={busy||!/^\d{8,14}$/.test(barcode)}>Finn</button></form></div>}
  </div>
  <div className="scanner-results">
- {localChoice&&<div className="local-wine-choice"><button className="text-link" onClick={()=>setLocalChoice(null)}>‹ Tilbake</button><small>Vin / cuvée</small><h3>{localChoice.name}</h3><p>{localChoice.producer} · {localChoice.vintage||"NV"}</p><div className="wine-destination"><button className="button outline" onClick={()=>localAction("in")}>+ Inn</button><button className="button outline" disabled={!(stock[localChoice.id]>0)} onClick={()=>localAction("out")}>− Ut</button><button className="button outline" onClick={()=>localAction("wish")}>♡ Ønsker</button></div></div>}
- <div hidden={profileOpen||!!localChoice} inert={profileOpen||!!localChoice}>
- {!!local.length&&<div className="local-matches"><small>{mode==="out"?"I KJELLEREN":"DINE REGISTRERTE VINER"}</small>{local.map(w=><button key={w.id} onClick={()=>chooseLocal(w)}><WineIcon size={22}/><span><b>{w.name}</b><small>{w.producer} · {w.vintage||"Årgang ukjent"}</small></span><ChevronRight size={18}/></button>)}</div>}
+ {localChoice&&(onCommit?<WineAddPanel match={{...localChoice,bottleImage:preferredWineImage(localChoice),external:localChoice.external||{provider:"wineapi",id:localChoice.id,at:""}}} year={localChoice.vintage} onYear={year=>setLocalChoice(w=>w?{...w,vintage:year}:null)} onBack={()=>setLocalChoice(null)} canOut={!!stock[localChoice.id]&&wines.some(w=>w.id===localChoice.id&&w.vintage===localChoice.vintage)} onSave={(qty,destination)=>onCommit({...localChoice,external:localChoice.external||{provider:"wineapi",id:localChoice.id,at:""}},qty,destination,photo,barcode)}/>:<div className="local-wine-choice"><button className="text-link" onClick={()=>setLocalChoice(null)}>‹ Tilbake</button><h3>{localChoice.name}</h3><div className="wine-destination"><button onClick={()=>localAction("in")}>+ Inn</button><button disabled={!(stock[localChoice.id]>0)} onClick={()=>localAction("out")}>− Ut</button><button onClick={()=>localAction("wish")}>♡ Ønsker</button></div></div>)}
+ <div hidden={profileOpen||!!localChoice||!!barcodeMatch} inert={profileOpen||!!localChoice||!!barcodeMatch}>
+ {!!local.length&&<div className="local-matches"><small>{mode==="out"?"I KJELLEREN":"DINE REGISTRERTE VINER"}</small>{local.map(w=><button key={w.id} onClick={()=>chooseLocal(w)}><WineHitPhoto match={{...w,bottleImage:preferredWineImage(w),imageChecked:true,external:w.external||{provider:"wineapi",id:w.id,at:""}}} onVisible={async()=>{}} requestKey={w.id}/><span><b>{w.name}</b><small>{w.producer} · {w.vintage||"Årgang ukjent"}</small></span><ChevronRight size={18}/></button>)}</div>}
  
- {barcodeMatch&&<div className="record-wine"><div><b>{barcodeMatch.name}</b><p>{barcodeMatch.vintage||"Årgang ukjent"} · Vinmonopolet</p><div className="wine-destination"><button className="button outline" onClick={()=>useProfile(barcodeMatch,"in")}>+ Inn</button><button className="button outline" disabled={!owned(barcodeMatch)} onClick={()=>useProfile(barcodeMatch,"out")}>− Ut</button><button className="button outline" onClick={()=>useProfile(barcodeMatch,"wish")}>♡ Ønsker</button></div></div></div>}
+
  </div>
- {<div hidden={!searched||!!localChoice} inert={!searched}><ExternalSearch onStageChange={setProfileOpen} hideInput vintageHint={labelVintage} labelPhoto={photo} labelIdentity={labelIdentity} autoSearch={searchId} query={query} onQuery={setQuery} onImport={useProfile} actions={[{label:"+ Inn",onSelect:m=>useProfile(m,"in")},{label:"− Ut",onSelect:m=>useProfile(m,"out"),disabled:m=>!owned(m)},{label:"♡ Ønsker",onSelect:m=>useProfile(m,"wish")}]} /></div>}
+ {barcodeMatch&&onCommit?<WineAddPanel match={barcodeMatch} year={barcodeMatch.vintage||0} onYear={year=>setBarcodeMatch(m=>m?{...m,vintage:year}:null)} onBack={()=>setBarcodeMatch(null)} canOut={!!owned(barcodeMatch)} onSave={(q,d)=>onCommit(barcodeMatch,q,d,photo,barcode)}/>:barcodeMatch&&<div className="record-wine"><div><b>{barcodeMatch.name}</b><p>{barcodeMatch.vintage||"Årgang ukjent"} · Vinmonopolet</p><div className="wine-destination"><button className="button outline" onClick={()=>useProfile(barcodeMatch,"in")}>+ Inn</button><button className="button outline" disabled={!owned(barcodeMatch)} onClick={()=>useProfile(barcodeMatch,"out")}>− Ut</button><button className="button outline" onClick={()=>useProfile(barcodeMatch,"wish")}>♡ Ønsker</button></div></div></div>}
+ {<div hidden={!searched||!!localChoice||!!barcodeMatch} inert={!searched||!!barcodeMatch}><ExternalSearch onCommit={onCommit?(m,q,d)=>onCommit(m,q,d,photo,barcode):undefined} onImages={onImages} onStageChange={setProfileOpen} hideInput vintageHint={labelVintage} labelPhoto={photo} labelIdentity={labelIdentity} autoSearch={searchId} query={query} onQuery={setQuery} onImport={useProfile} actions={[{label:"+ Inn",onSelect:m=>useProfile(m,"in")},{label:"− Ut",onSelect:m=>useProfile(m,"out"),disabled:m=>!owned(m)},{label:"♡ Ønsker",onSelect:m=>useProfile(m,"wish")}]} /></div>}
  </div>
- {!profileOpen&&!localChoice&&<button className="text-link manual-add" onClick={()=>onNew(barcode,photo,labelVintage?{vintage:labelVintage}:undefined,false)}><Plus size={16}/> Legg til manuelt</button>}
+ {!profileOpen&&!localChoice&&!barcodeMatch&&<button className="text-link manual-add" onClick={()=>onNew(barcode,photo,labelVintage?{vintage:labelVintage}:undefined,false)}><Plus size={16}/> Legg til manuelt</button>}
  </div>
  {fullPhoto&&<div className="label-lightbox" role="dialog" aria-modal="true" aria-label="Etikettbildet" onClick={()=>setFullPhoto(false)}><button aria-label="Lukk bildet"><X/></button><img src={photo} alt="Etikettbildet ditt i full størrelse"/></div>}
  </section></div>

@@ -1,9 +1,10 @@
+import {extraRegions,type AtlasRegion} from "./atlas-expansion";
 import {extraGrapes} from "./knowledge-data";
-export type Wine = {id:string;name:string;producer:string;vintage:number;type:string;country:string;region:string;appellation:string;grapes:string[];notes:string[];profile:number[];drinkFrom:number;drinkTo:number;description:string;barcode?:string;photo?:string;bottleImage?:string;classification?:string;price?:number;food?:string[];sources?:import("./wine-data").ExternalSource[];external?:import("./wine-data").ExternalSource};
+export type Wine = {id:string;name:string;producer:string;vintage:number;type:string;country:string;region:string;appellation:string;grapes:string[];notes:string[];profile:number[];drinkFrom:number;drinkTo:number;description:string;barcode?:string;photo?:string;photoRole?:"label-reference";imageChoice?:{kind:"url"|"upload";at:string;source?:string;title?:string;vintage?:number};bottleImage?:string;classification?:string;reference?:{title:string;url:string};abv?:number;aroma?:string;taste?:string;colour?:string;production?:string;editedFields?:string[];vinmonopolet?:{id:string;at:string;vintage?:number;scope:"vintage"|"general"|"different";fields?:Record<string,unknown>};price?:number;food?:string[];sources?:import("./wine-data").ExternalSource[];external?:import("./wine-data").ExternalSource};
 export type Entry = {id:string;qty:number;location:string;rating:number;note:string;tastingProfile?:number[];tastingNotes?:string[];added:string};
 export type Activity = {id:string;wineId:string;name:string;vintage:number;delta:number;date:string;reason:string;rating?:number;note?:string;tastingProfile?:number[];tastingNotes?:string[]};
 export type State = {inventory:Entry[];custom:Wine[];history:Activity[];demo:boolean;wishlist:string[];scans?:import("../lib/scan-history").ScanRecord[]};
-export const regions = [
+export const regions:AtlasRegion[] = [
  {name:"Bourgogne",country:"Frankrike",flag:"🇫🇷",desc:"En mosaikk av små vinmarker og landsbyer. Kalkstein, leire og mikroklima gir tydelige forskjeller mellom hvert climat.",grapes:["Pinot Noir","Chardonnay","Aligoté"],appellations:["Chassagne-Montrachet","Puligny-Montrachet","Meursault","Nuits-Saint-Georges","Volnay","Chablis","Saint-Aubin","Pommard","Gevrey-Chambertin","Chambolle-Musigny"],coords:[47.05,4.84],theme:"#877d5e",detail:"Chardonnay fra Côte de Beaune kan gi fyldige, mineralske viner med sitrus, nøtter og fatpreg. Pinot Noir fra Côte de Nuits er ofte elegant, floral og jordlig."},
  {name:"Bordeaux",country:"Frankrike",flag:"🇫🇷",desc:"Atlanterhavsklima og elvemunningen Gironde skaper ulike terroir. Grus på venstre bredd og leire og kalkstein på høyre.",grapes:["Cabernet Sauvignon","Merlot","Cabernet Franc","Sauvignon Blanc","Sémillon"],appellations:["Moulis-en-Médoc","Haut-Médoc","Pauillac","Margaux","Saint-Émilion","Pomerol","Sauternes","Fronsac"],coords:[44.84,-0.58],theme:"#7a3f42",detail:"Venstre bredd forbindes med Cabernet Sauvignon og struktur, mens Merlot ofte dominerer høyre bredd. Regionen er også kjent for tørr og søt hvitvin."},
  {name:"Piemonte",country:"Italia",flag:"🇮🇹",desc:"Tåkete åser i Nord-Italia, med kalkholdig mergel og sandstein. Nebbiolo er stjernen i Langhe.",grapes:["Nebbiolo","Barbera","Dolcetto","Moscato"],appellations:["Barolo","Barbaresco","Langhe","Roero","Barbera d'Alba"],coords:[44.69,7.96],theme:"#b19362",detail:"Barolo og Barbaresco lages av Nebbiolo. Vinene kombinerer høy syre og tannin med kirsebær, rose, tjære og etter hvert trøffel."},
@@ -12,6 +13,7 @@ export const regions = [
  {name:"Rhône",country:"Frankrike",flag:"🇫🇷",desc:"Fra bratte granittskråninger i nord til solrike, steinete vinmarker i sør.",grapes:["Syrah","Grenache","Mourvèdre","Viognier"],appellations:["Côte-Rôtie","Hermitage","Cornas","Châteauneuf-du-Pape","Gigondas"],coords:[44.72,4.83],theme:"#95644b",detail:"Syrah dominerer rødvin i nord. Grenache-baserte blandinger preger sør."},
  {name:"Rioja",country:"Spania",flag:"🇪🇸",desc:"Nord-Spania langs Ebro, kjent for Tempranillo og tradisjonell fatlagring.",grapes:["Tempranillo","Garnacha","Graciano","Viura"],appellations:["Rioja Alta","Rioja Alavesa","Rioja Oriental","Rioja"],coords:[42.48,-2.44],theme:"#a66d48",detail:"Fra fruktige unge viner til langlagrede Gran Reserva med lær, vanilje og krydder."},
  {name:"Mosel",country:"Tyskland",flag:"🇩🇪",desc:"Bratte skiferskråninger langs elven Mosel gir aromatiske Riesling-viner med frisk syre.",grapes:["Riesling"],appellations:["Mosel","Bernkastel","Saar","Ruwer"],coords:[49.92,7.06],theme:"#7a9065",detail:"Stilene spenner fra knusktørre til søte, ofte med lav alkohol og markert syre."},
+ ...extraRegions,
 ];
 export const grapes = [
  ...extraGrapes,
@@ -43,21 +45,8 @@ export const wines:Wine[] = [
  {id:"w12",name:"Graacher Himmelreich Riesling Kabinett",producer:"Joh. Jos. Prüm",vintage:2021,type:"Hvit",country:"Tyskland",region:"Mosel",appellation:"Mosel",grapes:["Riesling"],notes:["Lime","Fersken","Skifer"],profile:[2,5,3,1],drinkFrom:2023,drinkTo:2040,description:"Aromatisk Mosel Riesling, eksemplifiserer friskhet og restsødme.",price:399}
 ];
 export const example:State = {demo:true,custom:[],wishlist:[],history:[],inventory:[{id:"w1",qty:6,location:"A · Hylle 1",rating:0,note:"",added:"2026-12-15"},{id:"w2",qty:8,location:"B · Hylle 2",rating:0,note:"",added:"2026-12-14"},{id:"w3",qty:4,location:"B · Hylle 3",rating:0,note:"",added:"2026-12-13"},{id:"w4",qty:3,location:"A · Hylle 3",rating:0,note:"",added:"2026-12-12"},{id:"w5",qty:2,location:"B · Hylle 4",rating:0,note:"",added:"2026-12-11"},{id:"w6",qty:2,location:"C · Hylle 1",rating:0,note:"",added:"2026-12-10"},{id:"w7",qty:4,location:"A · Hylle 2",rating:0,note:"",added:"2026-12-09"},{id:"w8",qty:4,location:"B · Hylle 3",rating:0,note:"",added:"2026-12-08"}]};
-export const vintageSource="https://www.wineenthusiast.com/wine-vintage-chart/";
-export const vintageCharts = [
- {region:"Bordeaux",label:"Médoc",years:[95,93,97,100,97,95,98,99,94,88,90,91,100,97,93,87,91,100]},
- {region:"Bordeaux",label:"Pomerol / Saint-Émilion",years:[95,95,95,95,95,94,97,96,95,87,90,90,98,96,92,88,91,98]},
- {region:"Bourgogne",label:"Côte de Beaune · Hvit",years:[96,95,96,95,94,95,93,94,96,94,95,94,96,95,92,91,91,96]},
- {region:"Bourgogne",label:"Côte de Nuits · Rød",years:[96,94,96,96,95,96,94,98,95,92,94,91,95,97,89,88,89,96]},
- {region:"Piemonte",label:"Barbaresco",years:[92,97,93,98,91,91,99,92,92,92,93,90,98,94,95,90,95,91]},
- {region:"Piemonte",label:"Barolo",years:[93,98,93,98,91,90,99,93,90,94,93,93,98,95,95,95,95,91]},
- {region:"Toscana",label:"Brunello di Montalcino",years:[92,92,93,95,90,88,96,92,83,91,92,93,98,95,93,97,97,92]},
- {region:"Champagne",label:"Champagne",years:[96,94,96,97,97,95,93,95,93,null,98,91,90,94,98,91,89,93]},
- {region:"Rhône",label:"Nord · Rød",years:[96,93,94,96,94,94,95,99,87,88,92,91,95,95,86,87,91,94]}
- ,{region:"Rioja",label:"Rioja · Rød",years:[93,93,92,94,86,86,95,93,85,85,92,93,92,91,86,86,88,93]},
- {region:"Mosel",label:"Mosel · Hvit",years:[92,98,97,98,93,93,93,96,90,89,92,93,93,95,90,94,93,96]}
-].map((c,i)=>({...c,ratings:[{year:2024,score:[94,94,95,95,91,92,94,94,95,91,91][i]},{year:2023,score:[95,94,96,96,91,91,91,93,96,null,93][i]},...c.years.map((score,i)=>({year:2022-i,score}))]}));
-export const flags:Record<string,string>={"Frankrike":"🇫🇷","Italia":"🇮🇹","Spania":"🇪🇸","Tyskland":"🇩🇪","Portugal":"🇵🇹","Østerrike":"🇦🇹","USA":"🇺🇸","Australia":"🇦🇺","Sør-Afrika":"🇿🇦","Chile":"🇨🇱","Argentina":"🇦🇷"};
+export {vintageSource,vintageCharts} from "./vintage-data";
+export const flags:Record<string,string>={"Frankrike":"🇫🇷","Italia":"🇮🇹","Spania":"🇪🇸","Tyskland":"🇩🇪","Portugal":"🇵🇹","Østerrike":"🇦🇹","USA":"🇺🇸","Australia":"🇦🇺","Sør-Afrika":"🇿🇦","Chile":"🇨🇱","Argentina":"🇦🇷","Hellas":"🇬🇷","Libanon":"🇱🇧","New Zealand":"🇳🇿","England":"🇬🇧"};
 export const appellationInfo:Record<string,{desc:string;coords:number[];grapes:string[];style:string}>={
  "Chassagne-Montrachet":{desc:"Landsby i Côte de Beaune med både rød og hvit vin. Hvitvin fra Chardonnay er mest kjent; kalkrik jord og mer leirholdige partier skaper ulike uttrykk. Premier Cru Morgeot og La Boudriotte er eksempler på navngitte vinmarker.",coords:[46.938,4.728],grapes:["Chardonnay","Pinot Noir"],style:"Fyldig, mineralsk og ofte nøtte- eller fatpreget hvitvin; rødvin med røde bær og struktur."},
  "Puligny-Montrachet":{desc:"Côte de Beaune-appellasjon berømt for Chardonnay, med premier cru-vinmarker og deler av Montrachet og andre grands crus.",coords:[46.945,4.752],grapes:["Chardonnay"],style:"Elegant, konsentrert og mineralsk, ofte med sitrus, hvite blomster og nøtter."},

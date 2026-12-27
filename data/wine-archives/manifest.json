@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "xwines": 100646,
+    "winetasting": 119737
+  },
+  "originalRows": {
+    "xwines": 100646,
+    "winetasting": 129971
+  },
+  "archiveYears": {
+    "xwines": 2022,
+    "winetasting": 2021
+  },
+  "sha256": {
+    "xwines-full.csv": "eac2d812b5eb94264f3c4ee1764ccdacf764cdf1c2599c26e3832ed91a4662cc",
+    "winemag-data-130k-v2.csv": "23e3b225d2d4c8812195cd6e29d17f0d7eebd3eafa196d6040ea99f20b98ea81"
+  }
+}

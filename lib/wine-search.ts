@@ -1,9 +1,11 @@
+import {mergeVinmonopoletProfile} from "./vinmonopolet-profile";
 import {validVintage,wineTitle,type WineMatch,type ExternalSource,type WineHitGroup} from "../app/wine-data";
 export function searchVintage(query:string):number|undefined{
  const years=[...new Set(query.match(/\b(?:19|20)\d{2}\b/g)||[])].map(validVintage).filter((n):n is number=>!!n);
  return years.length===1?years[0]:undefined;
 }
 export function searchName(query:string):string{
+ if(/\bpromis\b/i.test(query)&&/gaja|marcanda/i.test(query))return "Promis";
  const year=searchVintage(query);return year&&query.trim()!==String(year)?query.replace(new RegExp("\\b"+year+"\\b","g")," ").replace(/\s+/g," ").trim():query.trim();
 }
 const norm=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\b(chateau|ch|domaine|dom)\s+|\b(ch|dom)\.\s*/g,"").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
@@ -21,6 +23,8 @@ function identity(m:WineMatch,producer:string,origins:string[],estate:boolean){
 // Conservative alias handling: accents, estate prefixes, explicit origin suffixes.
 // No fuzzy substring matching: vineyards, second wines and reserve qualifiers survive.
 export function sameWine(a:WineMatch,b:WineMatch):boolean{
+ const alias=(m:WineMatch)=>{const s=norm(m.name+" "+m.producer);if(!/\b(gaja|marcanda)\b/.test(s)||!/\b(promis|magari|camarcanda|marcanda)\b/.test(s))return m;return {...m,producer:"Gaja Ca Marcanda",name:m.name.replace(/ca[’'`]?\s*marcanda|gaja|toscana|\b(?:igt|igp)\b/gi," ").replace(/\s+/g," ").trim()}};
+ a=alias(a);b=alias(b);
  if(a.volumeMl&&b.volumeMl&&a.volumeMl!==b.volumeMl)return false;
  if(colour(a)&&colour(b)&&colour(a)!==colour(b))return false;
  if(a.country&&b.country&&norm(a.country)!==norm(b.country))return false;
@@ -38,14 +42,14 @@ export function combineWine(records:WineMatch[],year?:number):WineMatch{
  const requested=validVintage(year),known=records.map(m=>validVintage(m.vintage)||searchVintage(m.name)).filter((n):n is number=>!!n);
  const vintage=year===0?0:requested||known.sort((a,b)=>b-a)[0]||0;
  const compatible=records.filter(m=>!m.vintage||m.vintage===vintage);
- const usable=(compatible.length?compatible:[records[0]]).slice().sort((a,b)=>Number(b.vintage===vintage)-Number(a.vintage===vintage)||completeness(b)-completeness(a));
+ const usable=(compatible.length?compatible:[records[0]]).slice().sort((a,b)=>Number(!!a.external.archiveYear)-Number(!!b.external.archiveYear)||Number(b.vintage===vintage)-Number(a.vintage===vintage)||completeness(b)-completeness(a));
  // Incompatible vintages may establish identity only, never vintage-specific facts.
  const facts=compatible.length?usable:[];
- const base=usable[0],merged:WineMatch={name:base.name,producer:base.producer,vintage,external:{provider:base.external.provider,id:base.external.id,vintage:base.external.vintage,at:base.external.at,url:base.external.url},vintageBasis:requested&&!records.some(m=>m.vintage===requested)?"requested":vintage?"source":"unknown"};
+ const base=usable[0],merged:WineMatch={name:base.name,producer:base.producer,vintage,external:{provider:base.external.provider,id:base.external.id,vintage:base.external.vintage,at:base.external.at,url:base.external.url,archiveYear:base.external.archiveYear},vintageBasis:requested&&!records.some(m=>m.vintage===requested)?"requested":vintage?"source":"unknown"};
  const generic=["producer","country","region","appellation","type","classification"] as const;
  for(const key of generic){const found=usable.find(m=>Array.isArray(m[key])?!!m[key]?.length:!!m[key])||records.find(m=>!!m[key]);if(found)(merged as any)[key]=found[key]}
  for(const key of ["description","grapes","notes","food","profile","volumeMl","barcode"] as const){const found=facts.find(m=>Array.isArray(m[key])?(m[key] as unknown[]).some(Boolean):!!m[key]);if(found)(merged as any)[key]=found[key]}
- const image=facts.filter(m=>m.bottleImage).sort((a,b)=>Number(!!b.imageChecked)-Number(!!a.imageChecked))[0];if(image){merged.bottleImage=image.bottleImage;merged.imageChecked=image.imageChecked;merged.imageSource=image.imageSource||{provider:image.external.provider,id:image.external.id}}
+ const image=facts.filter(m=>m.bottleImage).sort((a,b)=>Number(!!b.imageChecked)-Number(!!a.imageChecked)||Number(b.external.provider==="winevery")-Number(a.external.provider==="winevery"))[0];if(image){merged.bottleImage=image.bottleImage;merged.imageChecked=image.imageChecked;merged.imageSource=image.imageSource||{provider:image.external.provider,id:image.external.id}}
  const ratings=records.filter(m=>m.external.rating!==undefined&&(!m.external.vintage||m.external.vintage===vintage)).sort((a,b)=>Number(b.external.vintage===vintage)-Number(a.external.vintage===vintage)||(b.external.ratingCount||0)-(a.external.ratingCount||0));
  const rating=ratings[0]?.external;
  // The rating's provider/id and scope travel together, never an average across sources.
@@ -54,8 +58,12 @@ export function combineWine(records:WineMatch[],year?:number):WineMatch{
  const abv=facts.find(m=>m.external.abv!==undefined)?.external.abv;
  if(abv!==undefined)merged.external={...merged.external,abv};
  for(const key of ["classification","body","acidity","style"] as const){const value=facts.find(m=>m.external[key])?.external[key];if(value)merged.external={...merged.external,[key]:value}}
+ const critics=records.filter(m=>!m.external.vintage||m.external.vintage===vintage).flatMap(m=>m.external.critics||[]);
+ if(critics.length)merged.external.critics=critics.filter((c,i,a)=>a.findIndex(x=>x.reviewer===c.reviewer&&x.score===c.score)===i);
+ merged.availableVintages=[...new Set(records.flatMap(m=>m.availableVintages||[]))].sort((a,b)=>b-a);
  merged.sources=records.map(m=>m.external);
- return merged;
+ const vmp=facts.find(m=>m.external.provider==="vinmonopolet");
+ return vmp?mergeVinmonopoletProfile(merged,vmp,true):merged;
 }
 export function combinedWineHits(matches:WineMatch[],year?:number):WineHitGroup[]{
  const groups:WineHitGroup[]=[];
@@ -68,5 +76,5 @@ export function combinedWineHits(matches:WineMatch[],year?:number):WineHitGroup[
  }
  return groups.map(g=>({...g,match:combineWine(g.variants,year)})).sort((a,b)=>Number(b.match.vintageBasis==="source")-Number(a.match.vintageBasis==="source")||completeness(b.match)-completeness(a.match));
 }
-export function searchableWine(m:WineMatch,query:string){const words=norm(searchName(query)).split(" ").filter(Boolean);const text=norm([wineTitle(m),m.country,m.region,m.appellation].filter(Boolean).join(" "));return words.every(word=>text.includes(word))}
+export function searchableWine(m:WineMatch,query:string){if(/\bpromis\b/i.test(query)&&/gaja|marcanda/i.test(query)){const title=norm(wineTitle(m));return /\bpromis\b/.test(title)&&/\b(gaja|marcanda)\b/.test(title)}const words=norm(searchName(query)).split(" ").filter(Boolean);const text=norm([wineTitle(m),m.country,m.region,m.appellation].filter(Boolean).join(" "));return words.every(word=>text.includes(word))}
 export function displayWineTitle(m:WineMatch,year?:number){let title=wineTitle(m);const old=searchVintage(title);if(old)title=title.replace(new RegExp("\\b"+old+"\\b","g"),"").trim();return [title,year||m.vintage||""].filter(Boolean).join(" ")}

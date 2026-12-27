@@ -10,7 +10,8 @@ export function recordCellar(state:State,wine:Wine,record:{mode:"in"|"out"|"adju
  return {...state,custom:[...state.custom.filter(w=>w.id!==wine.id),updatedWine],inventory:[...state.inventory.filter(e=>e.id!==wine.id),{...current,id:wine.id,qty,location:record.location,rating:record.rating,note:record.note||current?.note||"",added:current?.added||record.date.slice(0,10),...personal}],history:[{id:record.id,wineId:wine.id,name:wine.name,vintage:wine.vintage,delta:qty-old,date:record.date,reason:record.mode==="out"?"Drukket / tatt ut":record.mode==="in"?"Lagt til":"Justert",rating:record.rating,note:record.note,...personal},...state.history]};
 }
 export function patchWine(state:State,wine:Wine,patch:Partial<Wine>):State{
- const next={...(state.custom.find(w=>w.id===wine.id)||wine),...patch,id:wine.id};
+ const current=state.custom.find(w=>w.id===wine.id)||wine;
+ const next={...current,...patch,id:wine.id,editedFields:[...new Set([...(current.editedFields||[]),...Object.keys(patch).filter(key=>key!=="id")])]};
  const year=new Date().getFullYear();
  if(!next.name.trim()||!next.producer.trim())throw Error("Fyll inn vin og produsent");
  if(!Number.isInteger(next.vintage)||next.vintage<0||next.vintage>year||!Number.isFinite(next.price||0)||(next.price||0)<0)throw Error("Kontroller årgang og pris");

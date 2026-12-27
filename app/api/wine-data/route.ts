@@ -1,3 +1,5 @@
+import {searchArchive,archiveDetail,type ArchiveProvider} from "../../../lib/wine-archives";
+import archiveManifest from "../../../data/wine-archives/manifest.json";
 import {searchName} from "../../../lib/wine-search";
 import {cachedVMPSearch,fetchVMP,cacheVMP,normalizeVMP,vinmonopoletOwner} from "../../../lib/vinmonopolet";
 import {getUser,allowedToUseAPI,logUsage,usage} from "../../../lib/supabase-server";
@@ -31,13 +33,14 @@ export async function GET(req:Request){
  const user=await getUser(req);if(!user)return reply({error:"Logg inn for å bruke eksterne vindatabaser."},401);
  const allowed=allowedToUseAPI(user.email);
  const u=new URL(req.url),op=u.searchParams.get("op")||"status";
- if(op==="status")return reply({wineapi:allowed&&!!key("wineapi"),winevery:allowed&&!!key("winevery"),vinmonopolet:allowed&&vinmonopoletOwner(user.email)&&!!process.env.VINMONOPOLET_API_KEY,allowed,usage:allowed?await usage(user.id):null});
+ if(op==="status")return reply({xwines:allowed,winetasting:allowed,archives:archiveManifest,wineapi:allowed&&!!key("wineapi"),winevery:allowed&&!!key("winevery"),vinmonopolet:allowed&&vinmonopoletOwner(user.email)&&!!process.env.VINMONOPOLET_API_KEY,allowed,usage:allowed?await usage(user.id):null});
  if(!allowed)return reply({error:"Denne kontoen har ikke tilgang til API-ene. Angi CAVE_ALLOWED_EMAILS i Vercel."},403);
  const selected=u.searchParams.get("provider")||"auto";
- if(!["wineapi","winevery","vinmonopolet","auto"].includes(selected))return reply({error:"Ugyldig database."},400);
+ if(!["wineapi","winevery","vinmonopolet","xwines","winetasting","auto"].includes(selected))return reply({error:"Ugyldig database."},400);
  if(op==="detail"){
   const id=u.searchParams.get("id")||"";
   if(selected==="auto"||!id||id.length>160||!/^[a-zA-Z0-9_-]+$/.test(id))return reply({error:"Ugyldig vin-ID."},400);
+  if(selected==="xwines"||selected==="winetasting"){try{const match=await archiveDetail(selected,id);return match?reply({match}):reply({error:"Vinen finnes ikke i arkivet."},404)}catch{return reply({error:"Arkivfilen er ikke installert."},503)}}
   if(selected==="vinmonopolet"){
    if(!vinmonopoletOwner(user.email))return reply({error:"Ingen tilgang til Vinmonopolet."},403);
    try{
@@ -60,9 +63,10 @@ export async function GET(req:Request){
  const limit=24;
  const regionQuery=/^(bourgogne|burgundy|bordeaux|piemonte|piedmont|toscana|tuscany|champagne|rhône|rhone|rioja|mosel|loire)$/i.test(q);
  const useVMP=vinmonopoletOwner(user.email)&&!!process.env.VINMONOPOLET_API_KEY;
- const providers:Provider[]=selected==="auto"?[...(useVMP?["vinmonopolet" as const]:[]),...(regionQuery?["winevery","wineapi"] as const:["wineapi","winevery"] as const)]:[selected as Provider];
+ const providers:Provider[]=selected==="auto"?[...(useVMP?["vinmonopolet" as const]:[]),...(regionQuery?["winevery","wineapi"] as const:["wineapi","winevery"] as const),"xwines","winetasting"]:[selected as Provider];
  // Keep candidates from each source separate: a matching name is not proof of identity.
  const results=await Promise.all(providers.map(async p=>{
+  if(p==="xwines"||p==="winetasting"){try{return {provider:p,...await searchArchive(p,q,page,limit)}}catch{return {provider:p,error:"Arkivfilen er ikke installert",matches:[],hasNext:false}}}
   if(p==="vinmonopolet"){
    if(!useVMP)return {provider:p,error:"Ikke konfigurert for denne kontoen",matches:[],hasNext:false};
    try{

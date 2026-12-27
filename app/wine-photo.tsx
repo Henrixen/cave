@@ -13,7 +13,8 @@ async function cutout(src:string){
  finally{URL.revokeObjectURL(url)}
 }
 export default function WinePhoto({src,removeBackground=true,...props}:Omit<ImgHTMLAttributes<HTMLImageElement>,'src'>&{src:string;removeBackground?:boolean}){
+ const process=removeBackground&&!src.startsWith("https://www.winevery.com/wine-images/");
  const [processed,setProcessed]=useState<{src:string;url:string}|null>(null);
- useEffect(()=>{let active=true;if(!removeBackground)return;let task=cached.get(src);if(!task){task=cutout(src).catch(()=>src);cached.set(src,task);if(cached.size>60)cached.delete(cached.keys().next().value!)}task.then(url=>{if(active)setProcessed({src,url})});return()=>{active=false}},[src,removeBackground]);
- return <img {...props} src={removeBackground&&processed?.src===src?processed.url:src}/>;
+ useEffect(()=>{let active=true;if(!process)return;let task=cached.get(src);if(!task){task=cutout(src).catch(()=>src);cached.set(src,task);if(cached.size>60)cached.delete(cached.keys().next().value!)}task.then(url=>{if(active)setProcessed({src,url})});return()=>{active=false}},[src,process]);
+ return <img {...props} src={process&&processed?.src===src?processed.url:src}/>;
 }
