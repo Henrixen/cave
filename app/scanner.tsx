@@ -1,4 +1,5 @@
 "use client";
+import {swipeDirection,blocksSwipe,type TouchPoint} from "../lib/swipe";
 import {sameWine} from "../lib/wine-search";
 import ScanCamera,{type CaptureKind} from "./scan-camera";
 import ScanHistory from "./scan-history";
@@ -27,7 +28,7 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
  const [localChoice,setLocalChoice]=useState<Wine|null>(null);
  const [labelVintage,setLabelVintage]=useState(0),[labelIdentity,setLabelIdentity]=useState<LabelIdentity|undefined>(),[fullPhoto,setFullPhoto]=useState(false);
  const [query,setQuery]=useState(""),[barcode,setBarcode]=useState(""),[photo,setPhoto]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),[searchId,setSearchId]=useState(0),[searched,setSearched]=useState(false),[labelText,setLabelText]=useState("");
- const job=useRef(0);
+ const job=useRef(0),touch=useRef<TouchPoint|null>(null);
  useEffect(()=>()=>{job.current++},[]);
  async function remember(query:string,kind:"label"|"barcode",image="",vintage=0,producer=""){
   const record:ScanRecord={id:crypto.randomUUID(),date:new Date().toISOString(),query:query.slice(0,120),kind,mode:"in",vintage,producer};
@@ -94,7 +95,7 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
   const url=URL.createObjectURL(file),img=new Image();setBusy(true);
   try{await new Promise<void>((ok,no)=>{img.onload=()=>ok();img.onerror=()=>no(Error("Kunne ikke åpne bildet"));img.src=url});const c=document.createElement("canvas"),scale=Math.min(1,2200/img.width,3000/img.height);c.width=img.width*scale;c.height=img.height*scale;c.getContext("2d")!.drawImage(img,0,0,c.width,c.height);await menuImage(c.toDataURL("image/jpeg",.9))}catch(e:any){setMessage(e.message)}finally{URL.revokeObjectURL(url);setBusy(false)}
  }
- return <div className="overlay center" onClick={close}><section ref={dialog} className="dialog scan-dialog scan-clean scan-camera-dialog refined-search" onClick={e=>e.stopPropagation()}>
+ return <div className="overlay center" onClick={close}><section ref={dialog} className="dialog scan-dialog scan-clean scan-camera-dialog refined-search" onClick={e=>e.stopPropagation()} onTouchStart={e=>{touch.current=null;if(blocksSwipe(e.target)||e.touches.length!==1)return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1&&(historyOpen||localChoice||fullPhoto)){e.stopPropagation();e.preventDefault();if(fullPhoto)setFullPhoto(false);else if(historyOpen)backFromHistory();else setLocalChoice(null)}}}>
  <header className="modal-header"><h2>{historyOpen?"Mine skanninger":"Finn vin"}</h2><button className="iconbutton" aria-label="Lukk" onClick={close}><X/></button></header>
  {historyOpen&&<ScanHistory records={scans} onBack={backFromHistory} onResume={resume}/>}
  <div className="scanner-content" hidden={historyOpen} inert={historyOpen}>

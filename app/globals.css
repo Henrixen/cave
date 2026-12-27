@@ -632,3 +632,17 @@ button{touch-action:manipulation}.home-action:active,.home-wine-card:active,.hom
 [data-theme=dark] .taste-legend-2 b{color:#dfc271}
 [data-theme=dark] .taste-legend-3 b{color:#bdb0e8}
 @media(max-width:480px){.wine-identity dl{grid-template-columns:1fr;gap:8px}.wine-identity dd{font-size:12px}.saved-wine-detail .detail-hero .bottle-stage{width:95px;height:220px}.saved-wine-detail .detail-hero{gap:14px}.saved-wine-detail .detail-hero .wine-identity h1{font-size:21px}.region-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wine-destination{gap:6px}.wine-destination>.button{font-size:13px}}
+
+/* Camera surface owns its video bounds, including after an iOS app switch. */
+.scan-optical{isolation:isolate;contain:layout paint;clip-path:inset(0);transform:translateZ(0)}
+.scan-optical video{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:cover;object-position:center;pointer-events:none;transform:translateZ(0)}
+.refined-search .scan-optical{height:clamp(155px,23svh,210px);min-height:155px}
+.refined-search .camera-active .scan-optical{height:clamp(270px,43svh,420px);min-height:230px}
+.refined-search .camera-active .scan-optical-frame{left:15%;right:15%;top:8%;bottom:8%}
+.refined-search .camera-active .scan-optical-barcode .scan-optical-frame{left:8%;right:8%;top:34%;bottom:34%}
+.refined-search .camera-active :is(.scan-optical-menu,.scan-optical-receipt) .scan-optical-frame{left:7%;right:7%;top:7%;bottom:7%}
+.refined-search .scan-camera-empty small{font-size:11px;color:#dedccd;margin-top:4px}
+.scan-shutter>span{display:grid;place-items:center;color:#24241f}
+.scan-shutter-row .scan-shutter svg{width:24px;height:24px}
+.bottle-stage.has-photo,.hit-photo,.product-bottle{background:transparent!important}
+@media(max-height:700px){.refined-search .camera-active .scan-optical{height:clamp(220px,39svh,280px);min-height:220px}}

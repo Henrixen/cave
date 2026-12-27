@@ -1,7 +1,38 @@
 # Cave – rask registrering og utvidet vinatlas
 
+## Kamera, sveip og flaskebilder – siste endringer
+- Videoen er absolutt plassert og klippet til kamerafeltet. Aktivt kamera får et
+  høyere felt med en smal, stående veiledningsramme. Startfeltet er også litt høyere;
+  det skjules fortsatt helt når du skriver i manuelt søk.
+- Det er én kameraknapp, utløseren nederst. Den åpner kameraet først og tar bilde
+  når det er aktivt. Bilder er separat import fra bildebiblioteket.
+- Opptaket tar med hele det synlige kamerafeltet fremfor bare innsiden av den
+  smalere veiledningsrammen. Dette gir mer luft rundt etiketten. Videoen må være
+  klar før et bilde kan tas.
+- Inline-avspilling settes før kamerastream kobles på, og native videokontroller,
+  PiP og fjernavspilling er slått av. Ved appbytte/pagehide stoppes alle spor og
+  strømmen kobles fra. Kameraet starter ikke automatisk igjen etter appbytte;
+  bruk kameraknappen. Dette må fortsatt testes fysisk på iPhone etter publisering.
+  Implementasjonen følger WebKits inline-veiledning:
+  https://webkit.org/blog/6784/new-video-policies-for-ios/
+- Sveip mot høyre går tilbake fra et valgt søkeresultat, skannehistorikk, lokalt
+  vinvalg og modaler. Fra hovedseksjonene går det tilbake til sist besøkte seksjon
+  med søk, filtre og rulleposisjon bevart. Venstrekanten åpner menyen når det ikke
+  finnes en tidligere seksjon. Menyknappen er alltid tilgjengelig.
+- Sveip mot venstre veksler fortsatt til neste hovedseksjon eller neste vinprofil.
+  Vertikal rulling, innskriving, kart, druehjul og horisontale filterrader skjermes.
+- Katalogbilder får transparent bakgrunn ved å fjerne nesten hvite piksler som er
+  koblet til ytterkanten. Hvite etikettområder innenfor flaskekonturen beholdes.
+  Dette endrer bare visningen; kildebilde og bildeadresse i databasen endres ikke.
+  Egne opplastede bilder behandles ikke som produktutklipp.
+- For Vinmonopolet leverer det eksisterende, innloggede bildeendepunktet også
+  bildebytes fra sin faste vert. Andre bildeverter må tillate CORS for behandling
+  i nettleseren; hvis henting eller behandling feiler, beholdes originalbildet.
+  Da kan hvit bakgrunn fortsatt forekomme. Ingen ny proxy for vilkårlige URL-er.
+
 ## Installer
-Bruk denne pakken direkte. Den inkluderer filene fra Saved Wines and Smooth Search
+Bruk denne pakken direkte. Den inkluderer Fast Add and Wine Atlas samt filene fra
+Saved Wines and Smooth Search
 og Unified Search and Profiles, med de tidligere søke-, bilde- og flytoppgraderingene.
 Pakk ut og last opp innholdet til roten i eksisterende GitHub-repo. Behold app/,
 lib/ og tests/, og erstatt filene med samme navn. Commit og la Vercel bygge.
@@ -93,6 +124,7 @@ Produksjonsbygg og TypeScript bestått.
 Kjør offline-regresjoner med:
   node tests/search-flow-smoke.cjs
   node tests/cellar-ux-smoke.cjs
+  node tests/camera-navigation-smoke.cjs
 Testene dekker blant annet:
 - Kombinering av sikre treff uten å blande cuvéer, årganger eller ratinggrunnlag.
 - Filtrering uten nye API-kall og gamle treff som blir stående under nytt søk.
@@ -106,7 +138,10 @@ Testene dekker blant annet:
 - Valg av personlig smak, uttak til null, bevart profil og smaksdata i faktisk
   RPC-payload for eksisterende privat lagring.
 
-Kontrollene bruker simulerte provider-/database-svar, DOM og serverrendering.
+Kontrollene bruker simulerte provider-/database-svar, DOM, mediestrømmer og
+serverrendering. Nye tester dekker stopp ved appbytte, ingen automatisk restart,
+én kameraknapp, bilde fra hele preview-feltet, sveip tilbake uten ekstra søk,
+bildebyte-cache og hvit kantfjerning som beholder en innelukket hvit etikett.
 Et fungerende lokalt nettleserprogram var ikke tilgjengelig; pikselvisning,
 kameratillatelser og tastatur på iPhone må kontrolleres i den publiserte appen.
 Ingen produksjonsnøkler eller betalte live-provider-kall ble brukt i testene.

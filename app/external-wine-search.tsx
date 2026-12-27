@@ -6,6 +6,7 @@ import WineHitPhoto from "./wine-hit-photo";
 import {wineDetail} from "../lib/wine-details";
 import VintageChoice from "./vintage-choice";
 import {authFetch} from "../lib/supabase-browser";
+import {swipeDirection,blocksSwipe,type TouchPoint} from "../lib/swipe";
 import {useEffect,useState,useRef} from "react";
 import {Search,Check,X,RefreshCw} from "lucide-react";
 import {wineOrigin,labelMatchesWine,type LabelIdentity,mergeWineProfile,validVintage,ratingApplies,providerName,type WineMatch,type WineHitGroup,type ExternalSource} from "./wine-data";
@@ -103,8 +104,9 @@ export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=fa
  }
  function open(group:WineHitGroup){listScroll.current=scrollRoot()?.scrollTop||window.scrollY;lastKey.current=group.key;void choose(group);requestAnimationFrame(()=>{const dialog=scrollRoot();if(dialog)dialog.scrollTop=0;else panel.current?.scrollIntoView({block:"start"});backButton.current?.focus({preventScroll:true})})}
  function back(){setPicked(null);setDetailError("");requestAnimationFrame(()=>{const dialog=scrollRoot();if(dialog)dialog.scrollTop=listScroll.current;else window.scrollTo({top:listScroll.current});Array.from(panel.current?.querySelectorAll<HTMLButtonElement>(".wine-hit")||[]).find(button=>button.dataset.wineKey===lastKey.current)?.focus({preventScroll:true})})}
+ const touch=useRef<TouchPoint|null>(null);
  const selected=picked?combineWine(picked.variants,chosenVintage):null;
- return <div className="external-search" ref={panel} aria-busy={waitingForSearch}>
+ return <div className="external-search" ref={panel} aria-busy={waitingForSearch} onTouchStart={e=>{touch.current=null;if(!picked||blocksSwipe(e.target)||e.touches.length!==1)return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(picked&&t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1){e.stopPropagation();e.preventDefault();back()}}}>
  {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">Vinsøket er ikke tilkoblet. Kontroller Innstillinger.</p>:null}
  {!hideInput&&!picked&&<form className="unified-search" onSubmit={e=>{e.preventDefault();void search()}}><Search size={19}/><input aria-label="Vinsøk" value={query} placeholder="Vin, produsent og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)}/><button className="button primary" disabled={busy||query.trim().length<2}>Søk</button></form>}
  {!picked&&<div className="result-status" role="status" aria-live="polite">{waitingForSearch?"Søker …":""}</div>}

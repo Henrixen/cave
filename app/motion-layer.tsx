@@ -1,8 +1,9 @@
 "use client";
+import {swipeDirection,blocksSwipe,type TouchPoint} from "../lib/swipe";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 let activeLayers=0;
 export default function MotionLayer({visible,children,onClose}:{visible:boolean;children:ReactNode;onClose?:()=>void}){
- const [retained,setRetained]=useState(visible),content=useRef(children),root=useRef<HTMLDivElement>(null),previous=useRef<HTMLElement|null>(null);
+ const [retained,setRetained]=useState(visible),content=useRef(children),root=useRef<HTMLDivElement>(null),previous=useRef<HTMLElement|null>(null),touch=useRef<TouchPoint|null>(null);
  if(visible)content.current=children;
  useEffect(()=>{
   if(visible){setRetained(true);return}
@@ -16,7 +17,7 @@ export default function MotionLayer({visible,children,onClose}:{visible:boolean;
   return()=>{activeLayers=Math.max(0,activeLayers-1);if(!activeLayers)document.documentElement.classList.remove("cave-modal-open");clearTimeout(timer);const active=document.activeElement;if(active===document.body||root.current?.contains(active)){const target=previous.current;if(target?.isConnected)target.focus({preventScroll:true})}};
  },[visible]);
  if(!visible&&!retained)return null;
- return <div ref={root} className="motion-layer" data-state={visible?"open":"closing"} aria-hidden={!visible} inert={!visible} onKeyDown={e=>{
+ return <div ref={root} className="motion-layer" data-state={visible?"open":"closing"} aria-hidden={!visible} inert={!visible} onTouchStart={e=>{touch.current=null;if(e.touches.length!==1||blocksSwipe(e.target))return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchCancel={()=>{touch.current=null}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(visible&&t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1&&onClose){e.stopPropagation();e.preventDefault();onClose()}}} onKeyDown={e=>{
   if(!visible)return;
   if(e.key==="Escape"&&onClose&&!root.current?.querySelector('.label-lightbox')){e.stopPropagation();onClose()}
   if(e.key==="Tab"){

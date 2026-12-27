@@ -1,4 +1,5 @@
 "use client";
+import WinePhoto from "./wine-photo";
 import {useEffect,useRef,useState} from "react";
 import {Wine as WineIcon} from "lucide-react";
 import {brokenWineImage} from "../lib/wine-details";
@@ -16,7 +17,7 @@ export default function WineHitPhoto({match,reference,onVisible,requestKey}:{mat
   return()=>{active=false;observer.disconnect()};
  },[match.external.provider,match.external.id,image,match.imageChecked,requestKey]);
  return <span ref={node} className={"hit-photo "+(loading?"is-loading":"")} aria-busy={loading}>
- {src?<img src={src} alt={src===image?match.name:"Ditt etikettbilde – referanse"} loading="lazy" referrerPolicy="no-referrer" onError={()=>{setFailed(values=>[...values,src]);if(src===image)void brokenWineImage(match.external,src).catch(()=>{})}}/>:<WineIcon size={26}/>}
+ {src?<WinePhoto src={src} removeBackground={src===image} alt={src===image?match.name:"Ditt etikettbilde – referanse"} loading="lazy" referrerPolicy="no-referrer" onError={()=>{setFailed(values=>[...values,src]);if(src===image)void brokenWineImage(match.external,src).catch(()=>{})}}/>:<WineIcon size={26}/>}
  {src&&src===reference&&src!==image&&<em>Ditt bilde</em>}
  </span>
 }

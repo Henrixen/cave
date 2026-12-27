@@ -2,6 +2,7 @@
 import {useRef,useState,type ReactNode} from "react";
 import {Pencil,X,Bookmark,Plus,Minus,SlidersHorizontal,MapPin} from "lucide-react";
 import {regions,appellationInfo,type Wine,type Entry} from "./data";
+import {swipeDirection,blocksSwipe} from "../lib/swipe";
 import {normalizeWineLocation,wineDisplayName} from "../lib/wine-location";
 import {TasteChart} from "./tasting-profile";
 export function InlineFact({label,value,fields,wine,onPatch}:{label:string;value:string;fields:(keyof Wine)[];wine:Wine;onPatch:(p:Partial<Wine>)=>string|undefined}){
@@ -25,7 +26,7 @@ export default function SavedWineDetail({wine,entry,bottle,rating,saved,onClose,
  wine=normalizeWineLocation(wine);
  const touch=useRef<{x:number;y:number}|null>(null);
  const fact=(label:string,value:string,fields:(keyof Wine)[])=><InlineFact key={label} label={label} value={value} fields={fields} wine={wine} onPatch={onPatch}/>;
- return <div className="overlay" onClick={onClose}><section className="detail-panel saved-wine-detail" onClick={e=>e.stopPropagation()} onTouchStart={e=>{if((e.target as HTMLElement).closest("input,textarea,select,button,iframe,a"))return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const first=touch.current;touch.current=null;if(!first)return;const t=e.changedTouches[0],dx=t.clientX-first.x,dy=t.clientY-first.y;if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.5)onSwipe(dx<0?1:-1)}}>
+ return <div className="overlay" onClick={onClose}><section className="detail-panel saved-wine-detail" onClick={e=>e.stopPropagation()} onTouchStart={e=>{touch.current=null;if(blocksSwipe(e.target)||e.touches.length!==1)return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===-1){e.stopPropagation();e.preventDefault();onSwipe(1)}}}>
  <header className="modal-header"><span>VINPROFIL</span><div><button className="iconbutton" aria-label="Rediger vin" onClick={onEdit}><Pencil size={19}/></button><button className="iconbutton" aria-label="Ønskeliste" onClick={onWish}><Bookmark size={20} fill={saved?"currentColor":"none"}/></button><button className="iconbutton" aria-label="Lukk" onClick={onClose}><X/></button></div></header>
  <div className="detail-hero"><button className="detail-photo-zoom" onClick={onImage} aria-label="Forstørr flaskebildet">{bottle}</button><div className="wine-identity"><small>Vin / cuvée</small><h1>{wineDisplayName(wine)}</h1><dl><div><dt>Produsent / vingård</dt><dd>{wine.producer||"Ikke oppgitt"}</dd></div><div><dt>Region</dt><dd>{[wine.region,wine.country].filter(Boolean).join(", ")||"Ikke oppgitt"}</dd></div><div><dt>Appellasjon</dt><dd>{wine.appellation||"Ikke oppgitt"}</dd></div><div><dt>Årgang</dt><dd>{wine.vintage||"Ukjent / NV"}</dd></div><div><dt>Druer</dt><dd>{wine.grapes.join(", ")||"Ikke oppgitt"}</dd></div></dl><div className="detail-stock"><strong>{entry?.qty||0}</strong> flasker i kjelleren</div></div></div>
 

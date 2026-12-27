@@ -48,6 +48,7 @@ export async function readLabel(image:string,progress:(message:string)=>void,doc
 }
 export function cropVideo(video:HTMLVideoElement,frame:HTMLElement){
  const box=video.getBoundingClientRect(),area=frame.getBoundingClientRect();
+ if(!video.videoWidth||!video.videoHeight||!box.width||!box.height)throw Error("Vent til kamerabildet er klart.");
  const scale=Math.max(box.width/video.videoWidth,box.height/video.videoHeight);
  const sx=(area.left-box.left+(video.videoWidth*scale-box.width)/2)/scale;
  const sy=(area.top-box.top+(video.videoHeight*scale-box.height)/2)/scale;
