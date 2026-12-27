@@ -6,7 +6,7 @@ import type {WineMatch} from "./wine-data";
 import {searchableWine,searchVintage} from "../lib/wine-search";
 import WineRefinements,{emptyWineFilters,refineWine} from "./wine-refinements";
 import {ExternalSearch} from "./external-wine-search";
-export default function WineSearchPage({active,wines,inventory,onOpen,onImport,renderBottle}:{active:boolean;wines:Wine[];inventory:Entry[];onOpen:(wine:Wine)=>void;onImport:(match:WineMatch)=>void;renderBottle:(wine:Wine)=>React.ReactNode}){
+export default function WineSearchPage({active,wines,inventory,onOpen,onImport,renderBottle,onWishImport,onOut,canOut}:{active:boolean;wines:Wine[];inventory:Entry[];onOpen:(wine:Wine)=>void;onImport:(match:WineMatch)=>void;renderBottle:(wine:Wine)=>React.ReactNode;onWishImport?:(wine:WineMatch)=>void;onOut?:(wine:WineMatch)=>void;canOut?:(wine:WineMatch)=>boolean}){
  const [tab,setTab]=useState<"cave"|"web">("cave"),[query,setQuery]=useState(""),[submitted,setSubmitted]=useState(""),[request,setRequest]=useState(0),[profile,setProfile]=useState(false);
  const [facets,setFacets]=useState({...emptyWineFilters});
  const year=searchVintage(query);
@@ -19,6 +19,6 @@ export default function WineSearchPage({active,wines,inventory,onOpen,onImport,r
  <WineRefinements wines={wines} value={facets} onChange={setFacets}/>
  {!matches.length?<p className="search-empty">{wines.length?"Ingen treff i Cave.":"Ingen registrerte viner ennå."}</p>:<div className="cave-search-list">{matches.map(w=><button className="cave-search-hit" key={w.id} onClick={()=>onOpen(w)}><div className="cave-search-photo">{renderBottle(w)}</div><span><b>{w.name}{w.vintage&&!w.name.includes(String(w.vintage))?" "+w.vintage:""}</b><small>{w.producer}</small><small>{[w.region,w.country].filter(Boolean).join(" · ")}</small></span><span className="cave-search-qty">{inventory.find(e=>e.id===w.id)?.qty||0} stk<ChevronRight size={17}/></span></button>)}</div>}
  </div>
- <div id="web-search-results" role="tabpanel" aria-labelledby="web-search-tab" hidden={tab!=="web"} inert={tab!=="web"}>{request>0&&<ExternalSearch hideInput query={submitted} onQuery={setQuery} autoSearch={request} onStageChange={setProfile} onImport={onImport}/>}</div>
+ <div id="web-search-results" role="tabpanel" aria-labelledby="web-search-tab" hidden={tab!=="web"} inert={tab!=="web"}>{request>0&&<ExternalSearch hideInput query={submitted} onQuery={setQuery} autoSearch={request} onStageChange={setProfile} onImport={onImport} actions={onWishImport?[{label:"+ Inn",onSelect:onImport},{label:"− Ut",onSelect:m=>onOut?.(m),disabled:m=>!canOut?.(m)},{label:"♡ Ønsker",onSelect:onWishImport}]:undefined}/>}</div>
  </section>
 }

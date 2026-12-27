@@ -42,7 +42,7 @@ export function combineWine(records:WineMatch[],year?:number):WineMatch{
  // Incompatible vintages may establish identity only, never vintage-specific facts.
  const facts=compatible.length?usable:[];
  const base=usable[0],merged:WineMatch={name:base.name,producer:base.producer,vintage,external:{provider:base.external.provider,id:base.external.id,vintage:base.external.vintage,at:base.external.at,url:base.external.url},vintageBasis:requested&&!records.some(m=>m.vintage===requested)?"requested":vintage?"source":"unknown"};
- const generic=["producer","country","region","appellation","type"] as const;
+ const generic=["producer","country","region","appellation","type","classification"] as const;
  for(const key of generic){const found=usable.find(m=>Array.isArray(m[key])?!!m[key]?.length:!!m[key])||records.find(m=>!!m[key]);if(found)(merged as any)[key]=found[key]}
  for(const key of ["description","grapes","notes","food","profile","volumeMl","barcode"] as const){const found=facts.find(m=>Array.isArray(m[key])?(m[key] as unknown[]).some(Boolean):!!m[key]);if(found)(merged as any)[key]=found[key]}
  const image=facts.filter(m=>m.bottleImage).sort((a,b)=>Number(!!b.imageChecked)-Number(!!a.imageChecked))[0];if(image){merged.bottleImage=image.bottleImage;merged.imageChecked=image.imageChecked;merged.imageSource=image.imageSource||{provider:image.external.provider,id:image.external.id}}

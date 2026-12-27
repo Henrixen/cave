@@ -1,3 +1,4 @@
+import {normalizeWineLocation} from "./wine-location";
 import {validVintage,type WineMatch} from "../app/wine-data";
 import {adminClient} from "./supabase-server";
 const text=(v:unknown)=>typeof v==="string"?v.trim():typeof v==="number"?String(v):"";
@@ -26,13 +27,13 @@ export function normalizeVMP(raw:any):WineMatch|null{
  const codes=raw.logistics?.barcodes||[],barcode=codes.find((x:any)=>x.orderPack==="STK"&&x.isMainGtin)?.gtin||codes.find((x:any)=>!x.orderPack||x.orderPack==="STK")?.gtin;
  // No producer is inferred from the product title or the wholesaler.
  const producer=text(raw.manufacturer?.name)||text(raw.manufacturer?.manufacturerName)||text(b.manufacturerName);
- return {name,producer,vintage,volumeMl:volume&&volume>0?Math.round(volume):undefined,type:typ,country:text(origin.country),region:text(origin.region),appellation:text(origin.subRegion),grapes,
+ return normalizeWineLocation({name,producer,vintage,volumeMl:volume&&volume>0?Math.round(volume):undefined,type:typ,country:text(origin.country),region:text(origin.region),appellation:text(origin.subRegion),grapes,
   notes:[],description:[text(c.odour)&&"Duft: "+text(c.odour),text(c.taste)&&"Smak: "+text(c.taste),text(raw.properties?.productionMethodStorage)].filter(Boolean).join("\n"),
   profile:[axis(c.fullness),axis(c.freshness),axis(c.sweetness),axis(c.tannins)],
   food:Array.isArray(c.recommendedFood)?c.recommendedFood.map((x:any)=>text(x.foodDesc)).filter(Boolean):[],
   price:undefined,barcode:barcode?text(barcode):undefined,
   bottleImage:"https://bilder.vinmonopolet.no/cache/515x515-0/"+id.replace(/^0+/,"")+"-1.jpg",
-  external:{provider:"vinmonopolet",id,vintage:vintage||undefined,abv:numeric(b.alcoholContent),at:new Date().toISOString()}};
+  external:{provider:"vinmonopolet",id,vintage:vintage||undefined,abv:numeric(b.alcoholContent),at:new Date().toISOString()}});
 }
 export async function fetchVMP(params:URLSearchParams,userId:string){
  const key=process.env.VINMONOPOLET_API_KEY;

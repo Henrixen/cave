@@ -1,3 +1,4 @@
+import {normalizeWineLocation} from "../lib/wine-location";
 import type {Wine} from "./data";
 export type Provider = "wineapi"|"winevery"|"vinmonopolet";
 export type ExternalSource={provider:Provider;id:string;vintage?:number;rating?:number;ratingCount?:number;critics?:{reviewer:string;score:string}[];abv?:number;url?:string;body?:string;acidity?:string;style?:string;classification?:string;at:string};
@@ -32,7 +33,7 @@ export function normalizeWine(raw:any,p:Provider):WineMatch|null{
  const profile=p==="winevery"?[axis(tp.body??tp.boldness??tp.bold,true),axis(tp.acidity??tp.acid,true),axis(tp.sweetness??tp.sweet,true),axis(tp.tannin??tp.tannins,true)]:[0,0,0,0];
  const type=typeOf(label(raw.type??raw.wineType));
  const url=imageURL({imageUrl:raw.url});
- return {name,producer,bottleImage:imageURL(raw),vintage:vintage??0,type:type||"",country:translateCountry(str(raw.country)||str(raw.region?.country)),region:regionName(str(raw.region)),appellation:str(raw.appellation),grapes:names(raw.grapes||raw.primaryGrape),notes:names(raw.tastingNotes??raw.aromas??raw.notes),description:str(raw.description),profile,food:names(raw.foodPairings??raw.pairings),external:{provider:p,id,vintage,url,body:str(raw.body)||undefined,acidity:str(raw.acidity)||undefined,style:str(raw.style??raw.elaborate)||undefined,classification:str(raw.classification)||undefined,rating:rating!==undefined&&rating>0?rating:undefined,ratingCount:ratingCount!==undefined&&ratingCount>=0?ratingCount:undefined,critics,abv:abv!==undefined&&abv>0&&abv<=100?abv:undefined,at:new Date().toISOString()}};
+ return normalizeWineLocation({name,producer,bottleImage:imageURL(raw),vintage:vintage??0,type:type||"",country:translateCountry(str(raw.country)||str(raw.region?.country)),region:regionName(str(raw.region)),appellation:str(raw.appellation),grapes:names(raw.grapes||raw.primaryGrape),notes:names(raw.tastingNotes??raw.aromas??raw.notes),description:str(raw.description),profile,food:names(raw.foodPairings??raw.pairings),external:{provider:p,id,vintage,url,body:str(raw.body)||undefined,acidity:str(raw.acidity)||undefined,style:str(raw.style??raw.elaborate)||undefined,classification:str(raw.classification)||undefined,rating:rating!==undefined&&rating>0?rating:undefined,ratingCount:ratingCount!==undefined&&ratingCount>=0?ratingCount:undefined,critics,abv:abv!==undefined&&abv>0&&abv<=100?abv:undefined,at:new Date().toISOString()}});
 }
 export function matchesFrom(data:any,p:Provider):WineMatch[]{const rows=p==="wineapi"?data?.results:data?.data?.wines;return (Array.isArray(rows)?rows:[]).map(x=>normalizeWine(x,p)).filter((x):x is WineMatch=>!!x)}
 
