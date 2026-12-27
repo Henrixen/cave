@@ -1,89 +1,83 @@
-# Cave – unified search, combined wine profiles and year handling
+# Cave – lagrede viner, smaksinntrykk og roligere søk
 
-## Install
-Upload this ZIP's contents to the existing repository root, preserving app/,
-lib/ and tests/. Replace matching files, commit and let Vercel rebuild.
-Go straight to this ZIP: it includes the previous Clean Search / Full Bottles
-and Automatic Wine Images update files. No new packages, SQL or environment
-variables are required. Existing Cave/Supabase setup and provider keys remain
-necessary. Do not upload node_modules or .env files.
+## Installer
+Bruk denne pakken direkte. Den inneholder også filene fra forrige Unified Search
+and Profiles-pakke, inkludert tidligere søke-, bilde- og flytoppgraderinger.
+Pakk ut og last opp innholdet til roten i eksisterende GitHub-repo. Behold app/,
+lib/ og tests/, og erstatt filene med samme navn. Commit og la Vercel bygge.
+Ingen nye pakker, miljøvariabler eller SQL kreves. Eksisterende Cave/Supabase-
+oppsett og API-nøkler brukes videre.
 
-## New flow
-- Home's duplicate Find wine entry becomes Search. The separate Search page has
-  Cave / Web tabs; it is also in the sidebar and mobile navigation.
-- Cave searches only your registered wine profiles and shows current stock.
-  Web lets you browse wine information. Browsing does not change inventory;
-  Use wine opens registration and Save wine confirms the addition.
-- Add wine remains the intake/scanning flow. Its search field is now above the
-  camera panel. The requested helper sentence below the camera is removed.
-- Search state survives tab switches and opening/closing a wine profile.
-  Existing scanner/history state and scroll restoration are retained.
+## Bilder og lagrede vindetaljer
+- Den delte Bottle-komponenten har nå en absolutt plassert bildeflate med contain-
+  skalering. Nettleserens intrinsic grid-størrelse kan ikke skyve flaskens nederste
+  del utenfor rammen. Gjelder hjemside, kort, tabell, vinprofil og registrer ut.
+- Eksisterende lagrede bildeadresser brukes; vinene trenger ikke registreres på
+  nytt. Manglende kildefoto kan fortsatt ikke erstattes med et bilde som ikke finnes.
+- Om vinen, smaksprofil, druer, kart og mat vises som åpne seksjoner uten pluss/
+  minus for å folde ut. Klikk på druer åpner fortsatt drueprofil når den finnes.
+- Klikk direkte på pris, drikkevindu, årgang, produsent, land, område eller
+  appellasjon for å redigere. Lagre/Avbryt og validering ligger ved feltet.
+  Slike endringer registrerer ikke nye flasker eller historikkbevegelser.
+- Kart har egne valg for land, område og appellasjon. Kjente områder har kart;
+  ukjent vinmark kan bruke et tydelig merket områdekart. Kartlenken søker på hele
+  hierarkiet. Kartpunkter er oversikter, ikke nye påstander om eksakt vinmark.
+- Smaksprofilen har en grønnblå graf, stiplet linje, punkter og lesbare tekstverdier.
+  Ukjente verdier tegnes ikke som om de var målte smaksverdier.
 
-## One profile per matching wine
-- Matching records are combined automatically; there is no database/profile
-  chooser and no source list in the results. Provider references remain internal.
-- Matching handles accents, Ch./Château estate prefixes, duplicate producer names
-  and explicit estate origin suffixes. Different cuvées, second wines, colours,
-  countries and explicitly different bottle volumes stay separate. Ambiguous
-  matches remain separate rather than guessing that two wines are identical.
-- Opening a wine enriches up to one suitable record per provider using the existing
-  cache and two-request concurrency limit. Partial provider failures retain other
-  available information. Provider detail calls still count towards API quotas.
-- A detail response must still match the wine identity before its facts/photo are
-  accepted, even when the provider returns the expected record ID.
-- Best available compatible fields and photos are combined. A rating keeps its
-  actual provider and vintage scope; ratings are not averaged between sources.
-  Exact-vintage ratings take priority over general ratings. Known conflicting
-  vintages do not contribute tasting notes, ABV, images or vintage-specific rating.
-- Saved source references contain IDs/provider/year/timestamp only; external rating
-  payloads continue to be excluded from saved cellar records.
+## Registrer ut og tidligere viner
+- Ved uttak kan du velge egen fylde, syre, sødme og tannin samt smakstagger,
+  stjerner og fritekst. Din profil holdes adskilt fra vinens generelle kildeprofil.
+- Smaksinntrykk lagres på kjellerposten og som et eget øyeblikksbilde på uttaket.
+  Senere endringer av dine nåværende notater endrer ikke gamle uttaksnotater.
+- Når antall blir null, beholdes vinprofil, bilde, tidligere bevegelser og personlige
+  smaksinntrykk. De kan fortsatt åpnes via Historikk og Søk/Cave.
+- Den tidligere Mine viner/Vinbibliotek-visningen heter nå Tidligere viner og viser
+  viner som er tatt ut og ikke lenger har flasker på lager. Delvis uttak finnes i
+  Historikk mens resten fortsatt vises i Kjelleren.
+- Tidligere viner søker lokalt. Inn-knappen på en gammel profil kan brukes til
+  å registrere nye flasker av samme vin igjen.
+- Nye smaksfelt ligger i eksisterende private cave_app_state-JSON og følger vanlig
+  lagring/sikkerhetskopi. Ingen ny migrering er nødvendig.
 
-## Year handling
-- Searching "chasse spleen 2015" carries 2015 into the result, profile and
-  registration form. Provider name searches use the wine-name portion, avoiding
-  missed matches when a provider does not support year search.
-- A typed year is shown as selected when a provider has not confirmed it. It is
-  never silently relabelled as a provider-confirmed vintage. The year remains
-  editable; Unknown/NV can also be selected explicitly.
-- Explicit years in product names are recognized when a separate year field is
-  missing. Conflicting or absent information is not invented.
-- Imported profiles with missing country/type no longer receive the manual form's
-  default France/red values. The producer placeholder is now simply Producer.
+## Søk og mobil
+- Søkefelt og et mindre kamerafelt blir stående under manuelle søk. Søke-komponenten
+  er montert før Enter, så det ikke først blir en tom mellomvisning før Søker.
+- Vinduets ytre størrelse holdes stabil. Søker-status har en fast plass. Tidligere
+  treff blir stående dempet til et nytt svar er klart, fremfor å fjernes først.
+- Bare treff/profilfeltet eller historikken ruller når innholdet er langt. Det
+  inaktive kamerafeltet, modusrad og utløser er redusert for vanlige mobilhøyder.
+- Den optiske rammen finnes bare mens kameraet faktisk er aktivt. Den ligger ikke
+  over teksten i den grønne velkomstflaten. Manuelt søk stopper aktiv kamerastream.
+- Treff har raske type-, årgangs- og appellasjonstagger samt produsentvalg. Ved
+  mange appellasjoner finnes også en velger. Filtrene gjelder innlastede treff og
+  starter ikke ekstra API-søk. Vis flere henter fortsatt flere treff ved behov.
+- Årgangsvalget tas med når en filtrert vin åpnes og brukes videre i registrering.
+- Kjelleren/Tidligere viner og Søk/Cave får også årgangs- og appellasjonfiltrering.
+- Cave/Web, kombinering av sikre kildetreff, Hent bilder, kildeavgrensede ratinger,
+  etikett-, strekkode-, vinliste- og kvitteringsskann beholdes fra forrige pakke.
 
-## Photos
-- Hent bilder is restored. It checks/retries up to twelve compatible image
-  candidates per click with two concurrent workers. Visible hits retain bounded
-  automatic lookup. Cached profile/image requests are reused.
-- Matching source photos can be shared within the combined wine profile. Whole
-  bottles use contain scaling in result rows and in the product view.
-- Vinmonopolet's missing-photo silhouette can be returned as a successful image.
-  A small authenticated endpoint compares it with the standard missing-product
-  response, caches the outcome and removes confirmed silhouettes from the photo
-  candidates. It accepts numeric product IDs only and fetches a fixed official
-  host; it is not an arbitrary URL proxy. Checks are limited per user.
-- If an image check is unavailable, an existing direct image remains displayable;
-  a temporary checker outage does not suppress a usable photograph.
-- An API cannot supply a photo it does not have. This update does not fabricate
-  bottle photos, invent product IDs or scrape Vivino. Your own matching label
-  photo can still be used as a labelled reference.
+## Mørkt tema
+Tabellbeholder, tabellhode, rader, celler, hover, filtre, kontroller, kartvalg og
+redigeringsfelt bruker mørke flater og lesbare farger. Selve kildefotografiet kan
+fortsatt ha hvit bakgrunn; fotografiet er ikke fargelagt for å simulere mørkt tema.
 
-## Validation
-Production build and TypeScript passed. Run the included offline regression
-checks with: node tests/search-flow-smoke.cjs
-They cover source combination, estate aliases and cuvée separation, year
-propagation/Unknown selection, exact/general rating priority, rejection of wrong-
-year facts, shared images, Hent bilder, combined detail requests, removal of the
-provider chooser, back/history persistence, search-above-camera ordering,
-Cave/Web browsing without stock writes, silhouette detection/caching, fixed-host
-input checks, and removal of the year from outgoing provider name queries.
+## Kontroll
+Produksjonsbygg og TypeScript bestått.
+Kjør offline-regresjoner med:
+  node tests/search-flow-smoke.cjs
+  node tests/cellar-ux-smoke.cjs
+Testene dekker blant annet:
+- Kombinering av sikre treff uten å blande cuvéer, årganger eller ratinggrunnlag.
+- Filtrering uten nye API-kall og gamle treff som blir stående under nytt søk.
+- Årgang videre til profil/registrering, historikk og retur uten nytt søk.
+- Full bildeflate i den delte Bottle-komponenten, åpen profil uten accordions,
+  karthierarki og kartfallback, og fravær av inaktiv optisk ramme.
+- Direkte prisendring uten beholdningsendring og ugyldige verdier som avvises.
+- Valg av personlig smak, uttak til null, bevart profil og smaksdata i faktisk
+  RPC-payload for eksisterende privat lagring.
 
-No production keys or authenticated live wine-provider requests were used.
-A functioning local browser was unavailable. Visual layout and camera interaction
-need confirmation on the deployed app. Public Vinmonopolet image requests from
-this workspace were blocked with HTTP 403, so live image/silhouette behavior was
-validated with fixtures, not claimed as a successful production photo lookup.
-
-Source image documentation:
-https://api.vinmonopolet.no/blog/product-images
-WineVery's published schema (some profile/image/year fields may be absent):
-https://www.winevery.com/api/openapi.json
+Kontrollene bruker simulerte provider-/database-svar, DOM og serverrendering.
+Et fungerende lokalt nettleserprogram var ikke tilgjengelig; pikselvisning,
+kameratillatelser og tastatur på iPhone må kontrolleres i den publiserte appen.
+Ingen produksjonsnøkler eller betalte live-provider-kall ble brukt i testene.

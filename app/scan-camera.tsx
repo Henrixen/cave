@@ -5,11 +5,12 @@ import {cropVideo} from "../lib/label-reader";
 import {decodeBarcode} from "../lib/barcode-reader";
 export type CaptureKind="label"|"barcode"|"menu"|"receipt";
 const modes:{id:CaptureKind;name:string}[]=[{id:"label",name:"Etikett"},{id:"barcode",name:"Strekkode"},{id:"menu",name:"Vinliste"},{id:"receipt",name:"Kvittering"}];
-export default function ScanCamera({kind,onKind,onImage,onFile,onBarcode,onHistory,busy,documentsEnabled=true}:{documentsEnabled?:boolean;kind:CaptureKind;onKind:(kind:CaptureKind)=>void;onImage:(image:string)=>Promise<void>;onFile:(file:File)=>void;onBarcode:(code:string)=>Promise<void>;onHistory:()=>void;busy:boolean}){
+export default function ScanCamera({kind,onKind,onImage,onFile,onBarcode,onHistory,busy,documentsEnabled=true,pauseToken=0}:{pauseToken?:number;documentsEnabled?:boolean;kind:CaptureKind;onKind:(kind:CaptureKind)=>void;onImage:(image:string)=>Promise<void>;onFile:(file:File)=>void;onBarcode:(code:string)=>Promise<void>;onHistory:()=>void;busy:boolean}){
  const video=useRef<HTMLVideoElement>(null),frame=useRef<HTMLDivElement>(null),stream=useRef<MediaStream|null>(null),generation=useRef(0),decoding=useRef(false),callbacks=useRef({onBarcode,onImage});callbacks.current={onBarcode,onImage};
  const [active,setActive]=useState(false),[opening,setOpening]=useState(false),[facing,setFacing]=useState<"environment"|"user">("environment"),[torch,setTorch]=useState(false),[canTorch,setCanTorch]=useState(false),[error,setError]=useState("");
  function stop(){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;if(video.current)video.current.srcObject=null}
  useEffect(()=>()=>{generation.current++;stop()},[]);
+ useEffect(()=>{if(pauseToken>0){generation.current++;stop();setActive(false)}},[pauseToken]);
  async function start(nextFacing=facing){
   const id=++generation.current;stop();setOpening(true);setError("");setTorch(false);setCanTorch(false);setActive(false);
   try{
@@ -45,8 +46,8 @@ export default function ScanCamera({kind,onKind,onImage,onFile,onBarcode,onHisto
   finally{decoding.current=false}
  }
  async function light(){const track=stream.current?.getVideoTracks()[0];if(!track)return;try{await track.applyConstraints({advanced:[{torch:!torch} as MediaTrackConstraintSet]});setTorch(!torch)}catch{setError("Denne nettleseren støtter ikke kameralyset.")}}
- return <div className="scan-camera-shell">
- <div className={"scan-optical scan-optical-"+kind}><video ref={video} playsInline autoPlay muted/>{!active&&<div className="scan-camera-empty"><Camera size={36}/><b>{opening?"Åpner kamera …":"Finn din neste vin"}</b><span>{kind==="label"?"Fyll rammen med etiketten":kind==="barcode"?"Hold strekkoden vannrett":kind==="menu"?"Fyll rammen med vinlisten":"Fyll rammen med kvitteringen"}</span>{!opening&&<button onClick={()=>void start()} disabled={busy}>Åpne kamera</button>}</div>}<div ref={frame} className="scan-optical-frame" aria-hidden="true"/>
+ return <div className={"scan-camera-shell "+(active?"camera-active":"")}>
+ <div className={"scan-optical scan-optical-"+kind}><video ref={video} playsInline autoPlay muted/>{!active&&<div className="scan-camera-empty"><Camera size={36}/><b>{opening?"Åpner kamera …":"Finn din neste vin"}</b><span>{kind==="label"?"Fyll rammen med etiketten":kind==="barcode"?"Hold strekkoden vannrett":kind==="menu"?"Fyll rammen med vinlisten":"Fyll rammen med kvitteringen"}</span>{!opening&&<button onClick={()=>void start()} disabled={busy}>Åpne kamera</button>}</div>}{active&&<div ref={frame} className="scan-optical-frame" aria-hidden="true"/>}
  <div className="scan-camera-tools"><button disabled={!active||opening||busy} aria-label="Bytt mellom front- og bakkamera" onClick={()=>{const next=facing==="environment"?"user":"environment";setFacing(next);void start(next)}}><SwitchCamera/></button>{canTorch&&<button disabled={busy} onClick={()=>void light()} aria-label={torch?"Slå av kameralyset":"Slå på kameralyset"}>{torch?<Zap/>:<ZapOff/>}</button>}</div></div>
  <div className="capture-kind" role="group" aria-label="Hva vil du skanne?">{modes.filter(m=>documentsEnabled||m.id==="label"||m.id==="barcode").map(m=><button key={m.id} disabled={busy||opening} aria-pressed={kind===m.id} onClick={()=>{generation.current++;decoding.current=false;setError("");onKind(m.id)}}>{m.name}</button>)}</div>
  {error&&<p className="scan-camera-error" role="status">{error}</p>}

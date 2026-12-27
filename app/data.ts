@@ -1,7 +1,7 @@
 import {extraGrapes} from "./knowledge-data";
 export type Wine = {id:string;name:string;producer:string;vintage:number;type:string;country:string;region:string;appellation:string;grapes:string[];notes:string[];profile:number[];drinkFrom:number;drinkTo:number;description:string;barcode?:string;photo?:string;bottleImage?:string;price?:number;food?:string[];sources?:import("./wine-data").ExternalSource[];external?:import("./wine-data").ExternalSource};
-export type Entry = {id:string;qty:number;location:string;rating:number;note:string;added:string};
-export type Activity = {id:string;wineId:string;name:string;vintage:number;delta:number;date:string;reason:string;rating?:number;note?:string};
+export type Entry = {id:string;qty:number;location:string;rating:number;note:string;tastingProfile?:number[];tastingNotes?:string[];added:string};
+export type Activity = {id:string;wineId:string;name:string;vintage:number;delta:number;date:string;reason:string;rating?:number;note?:string;tastingProfile?:number[];tastingNotes?:string[]};
 export type State = {inventory:Entry[];custom:Wine[];history:Activity[];demo:boolean;wishlist:string[];scans?:import("../lib/scan-history").ScanRecord[]};
 export const regions = [
  {name:"Bourgogne",country:"Frankrike",flag:"🇫🇷",desc:"En mosaikk av små vinmarker og landsbyer. Kalkstein, leire og mikroklima gir tydelige forskjeller mellom hvert climat.",grapes:["Pinot Noir","Chardonnay","Aligoté"],appellations:["Chassagne-Montrachet","Puligny-Montrachet","Meursault","Nuits-Saint-Georges","Volnay","Chablis","Saint-Aubin","Pommard","Gevrey-Chambertin","Chambolle-Musigny"],coords:[47.05,4.84],theme:"#877d5e",detail:"Chardonnay fra Côte de Beaune kan gi fyldige, mineralske viner med sitrus, nøtter og fatpreg. Pinot Noir fra Côte de Nuits er ofte elegant, floral og jordlig."},

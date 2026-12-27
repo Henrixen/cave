@@ -461,3 +461,115 @@ button{touch-action:manipulation}.home-action:active,.home-wine-card:active,.hom
 .refined-search .unified-search{position:relative;z-index:1;margin-top:12px;margin-bottom:14px}
 @media(max-width:480px){.wine-search-page .page-heading h1{font-size:28px}.cave-search-hit{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.cave-search-photo{height:100px}.image-tools{flex-wrap:wrap;gap:4px 10px}.image-tools small{flex:1}}
 @media(prefers-reduced-motion:reduce){.search-scope>button{transition:none}}
+
+/* Saved wine: one image box for every view, with no intrinsic grid overflow. */
+.bottle-stage.has-photo{isolation:isolate;background:var(--card);position:relative}
+.bottle-stage.has-photo>.wine-photo{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;object-position:center;display:block;transform:none;border:0;margin:0;min-width:0;min-height:0;max-width:none;max-height:none}
+.saved-wine-detail .detail-hero{display:flex;flex-direction:row;align-items:center;text-align:left;gap:22px;padding:22px}
+.saved-wine-detail .detail-hero .bottle-stage{width:145px;height:235px;flex:none}
+.saved-wine-detail .detail-hero h1{font-size:29px}
+.saved-detail-section{border-bottom:1px solid var(--line);padding:18px 0;margin:0}
+.saved-detail-section h2{font-family:Georgia,serif;font-size:25px;margin:0 0 16px}
+.saved-detail-section p{line-height:1.65}
+.saved-detail-section iframe{display:block;border:1px solid var(--line);width:100%;height:240px;border-radius:12px;margin:12px 0}
+.map-places{display:flex;flex-wrap:wrap;gap:8px}
+.map-places button{padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-align:left;background:var(--paper);font-size:13px}
+.map-places button small{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+.map-places button[aria-pressed=true]{border-color:var(--wine);color:var(--wine)}
+.map-open{display:flex;align-items:center;gap:6px;color:var(--wine);font-size:12px;line-height:1.5;margin:12px 0 0}
+.grape-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.grape-buttons button{border:1px solid var(--line);border-radius:30px;padding:9px 14px;background:var(--paper);font-size:13px}
+.editable-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.inline-fact{min-width:0}
+.inline-fact>span{color:var(--muted);font-size:11px;display:block;margin-bottom:4px}
+.inline-fact-value{display:flex;gap:8px;align-items:center;text-align:left;color:var(--ink);font-size:14px;font-weight:600;line-height:1.5;border-bottom:1px dashed var(--line);padding:3px 0}
+.inline-fact-value svg{color:var(--muted);flex:none;opacity:.6}
+.inline-fact-value:hover{color:var(--wine);border-color:var(--wine)}
+.inline-fact form>div{display:flex;gap:6px}
+.inline-fact input{width:100%;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:14px}
+.inline-fact form>button{padding:6px 9px;font-size:12px;color:var(--wine);margin:5px 5px 0 0}
+.inline-fact form small{display:block;color:var(--wine);font-size:11px}
+:root{--taste:#397e79;--taste-soft:#e5f0ee}
+:root[data-theme=dark]{--taste:#86c9bc;--taste-soft:#263b37}
+.taste-chart{color:var(--taste);margin:12px 0 10px}
+.taste-chart svg{display:block;width:100%;height:130px;overflow:visible}
+.taste-grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5}
+.taste-line{stroke:var(--taste);stroke-width:2.5;stroke-dasharray:6 5;stroke-linecap:round;fill:none}
+.taste-point{fill:var(--taste);stroke:var(--card);stroke-width:2}
+.taste-chart-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:11px;text-align:center;color:var(--muted)}
+.taste-chart-labels b{display:block;color:var(--taste);font-size:12px;font-weight:600;margin-top:3px}
+.taste-picker{margin:16px 0}
+.taste-picker fieldset{border:0;margin:0;padding:0;min-width:0}
+.taste-picker legend{font-weight:600;font-size:14px;margin-bottom:10px;color:var(--ink)}
+.taste-axis{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.taste-axis>span{font-size:12px}
+.taste-axis>div{display:flex;gap:5px}
+.taste-axis button{width:31px;height:31px;border:1px dashed var(--line);border-radius:50%;font-size:12px;background:var(--paper);color:var(--ink)}
+.taste-axis button[aria-pressed=true]{color:var(--card);background:var(--taste);border:1px solid var(--taste)}
+.taste-picker .tasting-note-picker{margin-top:14px}
+.tasting-note-picker button{font-size:11px;border:1px solid var(--line);padding:7px 9px;border-radius:18px;margin:0 5px 6px 0;background:var(--paper);color:var(--muted)}
+.tasting-note-picker button[aria-pressed=true]{background:var(--taste-soft);color:var(--taste);border-color:var(--taste)}
+.history-row .taste-chart{max-width:420px}
+.history-row .taste-chart svg{height:95px}
+
+/* Stable scanner shell. Search and camera stay mounted while results change. */
+.refined-search.scan-camera-dialog{display:flex;flex-direction:column;width:min(680px,calc(100vw - 28px));height:min(850px,calc(100svh - 40px));max-height:calc(100svh - 40px);overflow:hidden;padding-bottom:14px}
+.refined-search.scan-camera-dialog>.modal-header{position:static;flex:none;margin-bottom:12px}
+.scanner-content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.scanner-controls{flex:none;min-height:0}
+.scanner-results{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:4px}
+.scanner-content>.manual-add{flex:none;margin:6px auto 0}
+.refined-search .scan-mode{margin:0 0 8px}
+.refined-search .unified-search{margin:8px 0 10px;min-height:46px}
+.refined-search .scan-camera-shell{border-radius:13px;overflow:hidden;margin:0 0 8px}
+.refined-search .scan-optical{height:clamp(112px,17svh,170px);min-height:112px}
+.refined-search .scan-camera-empty{padding:12px 24px;gap:6px;color:#fff}
+.refined-search .scan-camera-empty>svg{display:none}
+.refined-search .scan-camera-empty b{font-size:clamp(18px,3vw,23px);line-height:1.2}
+.refined-search .scan-camera-empty>span{font-size:11px;line-height:1.3}
+.refined-search .scan-camera-empty button{font-size:12px;padding:8px 15px;margin:3px 0 0}
+.refined-search .scan-optical-frame{display:none}
+.refined-search .camera-active .scan-optical{height:clamp(170px,27svh,290px)}
+.refined-search .camera-active .scan-optical-frame{display:block;top:9%;bottom:9%}
+.refined-search .capture-kind{margin:0;padding:5px;border-radius:0;gap:3px}
+.refined-search .capture-kind button{font-size:11px;padding:7px 4px;white-space:nowrap}
+.refined-search .scan-shutter-row{padding:7px 12px 10px;gap:10px}
+.refined-search .scan-shutter{width:45px;height:45px;border-width:2px;padding:3px}
+.refined-search .scan-shutter-row svg{width:20px;height:20px}
+.refined-search .scan-shutter-row>label,.refined-search .scan-history-open{font-size:9px;gap:3px}
+.refined-search .scan-camera-tools{top:7px;left:7px;right:7px}
+.refined-search .scan-camera-tools button{width:30px;height:30px}
+.refined-search .scan-camera-tools svg{width:17px;height:17px}
+.refined-search .scan-history{min-height:0;flex:1;overflow:auto}
+.result-status{min-height:21px;line-height:21px;color:var(--muted);font-size:12px;margin:2px 0 5px}
+.refined-search .label-preview{height:150px;max-height:23svh;margin:6px 0}
+.scanner-results .external-search{margin-top:0}
+.wine-refinements{margin:8px 0 12px}
+.refinement-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.refinement-chips>button{padding:6px 10px;border:1px solid var(--line);border-radius:20px;font-size:11px;color:var(--muted);background:var(--card);white-space:nowrap}
+.refinement-chips>button[aria-pressed=true]{color:var(--wine);border-color:var(--wine);background:var(--paper)}
+.refinement-selects{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.refinement-selects>label{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--muted);min-width:0;flex:1;margin:0}
+.refinement-selects select,.refinement-chips select{width:100%;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;background:var(--card);color:var(--ink);font-size:12px}
+.refinement-selects .text-link{font-size:11px;padding:7px}
+
+/* Complete dark surfaces, including native controls and table variants. */
+[data-theme=dark] :is(.table-container,table,thead,tbody,tr,th,td,.collection-tools,.empty,.style-card,.db-search-row,.wine-product,.product-bottle,.hit-photo,.scan-history-search,.collection-toolbar,.notechips>span,.grape-buttons>button,.inline-fact input,.auth-card){background:var(--card);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] :is(th,thead tr,.vintage-matrix th.matrix-label,.vintage-matrix .matrix-country-row th,.vintage-matrix .matrix-country-row td,.matrix-active-row th.matrix-label){background:var(--paper);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] :is(.collection th,.collection td,.history-row,.saved-detail-section,.map-places button,.wine-refinements button,.wine-refinements select,.wine-refinements label,.wine-search-page input,.inline-fact-value,.detail-body textarea,.counter input){color:var(--ink);border-color:var(--line)}
+[data-theme=dark] :is(.wine-refinements button,.wine-refinements select,.map-places button,.detail-body textarea,.counter input,.counter button,.viewtoggle button,.collection-tools select){background:var(--paper);color:var(--ink);border-color:var(--line)}
+[data-theme=dark] :is(.table-wine small,.history-row small,.inline-fact>span,.map-places small,.producer,.detail-hero p){color:var(--muted)}
+[data-theme=dark] .table-container tbody tr:hover{background:#302a2d}
+[data-theme=dark] .wine-photo{mix-blend-mode:normal}
+[data-theme=dark] .refinement-chips button[aria-pressed=true]{color:var(--wine);border-color:var(--wine)}
+@media(max-width:600px){.saved-wine-detail .detail-hero{gap:15px;padding:16px}.saved-wine-detail .detail-hero .bottle-stage{width:105px;height:190px}.saved-wine-detail .detail-hero h1{font-size:23px}.saved-detail-section h2{font-size:23px}.editable-facts{gap:15px}.inline-fact-value{font-size:13px}.history-row .taste-chart-labels{font-size:9px}.history-row .taste-chart-labels b{font-size:10px}}
+@media(max-height:700px){.refined-search .scan-optical{height:100px;min-height:100px}.refined-search .scan-camera-empty>span{display:none}.refined-search .scan-shutter-row{padding-top:5px;padding-bottom:5px}.refined-search .scan-shutter{width:36px;height:36px}.refined-search.scan-camera-dialog{height:calc(100svh - 20px);max-height:calc(100svh - 20px)}.refined-search .modal-header{padding-top:12px;padding-bottom:12px}}
+@media(prefers-reduced-motion:no-preference){.result-list{animation:cave-results-in .18s ease-out}@keyframes cave-results-in{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}}
+.personal-stars{display:flex;align-items:center;gap:8px;margin:12px 0}
+.personal-stars>button{font-size:28px;color:var(--muted);line-height:1.2}
+.personal-stars>button[aria-pressed=true]{color:var(--gold)}
+.personal-stars>.text-link{font-size:11px;padding:4px}
+.saved-detail-section textarea{width:100%;min-height:80px;border:1px solid var(--line);padding:10px;background:var(--card);color:var(--ink);border-radius:8px;font-size:14px}
+.external-search[aria-busy=true] .result-list{opacity:.5;pointer-events:none}
+.map-caption{display:block;color:var(--muted);font-size:11px;margin:12px 0 0}
+.refinement-chips>button{max-width:min(100%,280px);overflow:hidden;text-overflow:ellipsis}
