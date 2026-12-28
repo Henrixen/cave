@@ -1,5 +1,5 @@
 import type {Wine} from "../app/data";
-export type ImageCandidate={url:string;source?:string;title:string;provider:string;vintage?:number;photo?:string};
+export type ImageCandidate={url:string;source?:string;title:string;provider:string;vintage?:number;photo?:string;thumbnail?:string;width?:number;height?:number};
 export function publicImageURL(value:string){
  try{const url=new URL(value.trim()),host=url.hostname.toLowerCase().replace(/\.$/,'');if(url.protocol!=='https:'||url.username||url.password||url.port&&url.port!=='443'||value.length>4000||!host.includes('.')||/^\d+(?:\.\d+){3}$/.test(host)||host.includes(':')||/(^|\.)(localhost|local|internal|lan|home|test|invalid)$/.test(host))return;return url.href}catch{}
 }
