@@ -1,13 +1,79 @@
-# Cave – vinunivers, Vinmonopolet-årganger og søkearkiver
+# Cave – interaktivt kjellerkart og ny startside
 
 ## Installer
-Bruk denne pakken direkte. Den inkluderer filene fra de tidligere Automatic
-WineVery Images, Camera Swipe, Fast Add og Saved Wines-oppdateringene.
-Last opp innholdet til roten i eksisterende GitHub-repo og erstatt filer med samme
-navn. Behold katalogene app/, lib/, public/ og tests/. Commit og la Vercel bygge.
-Ingen nye pakker, API-nøkler, miljøvariabler eller SQL kreves.
+Dette er en liten oppdateringspakke med bare nye og endrede filer. Forutsetter
+at forrige Bottle Image Search / Vinunivers-versjon er installert. Behold
+mappestrukturen og erstatt filer med samme navn i GitHub-repoet. Ta med
+package.json og package-lock.json: Vercel installerer da Leaflet ved neste bygg.
+Ingen ny SQL, API-nøkkel eller miljøvariabel er nødvendig.
 
-## Nytt i denne pakken
+## Interaktivt kart, startside og innlogging
+- Nytt Leaflet-kart med panorering, klypezoom, +/−, Europa/verdensutsnitt og
+  myk innzooming når et land velges. Regionstatistikk vises ved siden av kartet
+  (under kartet på mobil). Regionvalg zoomer til flate eller atlaspunkt.
+- Vinlandkartets Frankrike-markering viser europeisk fastland og Korsika.
+  Fransk Guyana vises dermed ikke som en separat fransk vinmarkering i Sør-Amerika.
+  Landenes øvrige faktiske geografi endres ikke av dette presentasjonsvalget.
+- Ingen svart fokusramme rundt SVG-grupper; tastaturfokus vises med regionstrek.
+- 22 regionflater, inkludert Piemonte, Bordeaux/Gironde, historisk Bourgogne,
+  Sonoma, Napa, Toscana, Veneto og flere provinser/regioner. Administrative
+  omriss brukes som geografisk oversikt og merkes med sitt grunnlag i tooltip.
+  Dette er ikke offisielle appellasjons-/AVA-grenser. Atlaspunkter brukes ellers.
+- Opphav/forenkling/lisenser står i app/maps/README.md. OSM-kartfliser krever
+  nettforbindelse, men ingen kartnøkkel. Lokal geometri og statistikk er i pakken.
+- Startsiden: to rader med tre snarveier. Først Søk / Legg til / Trekk ut,
+  deretter Kjelleren / Kjelleren i verden / Ønskeliste. Inn grønt, ut burgunder.
+- Nytt AI-generert inspirasjonsbilde i toppen, uten påstand om konkret geografisk
+  sted. 25 nye fotografier til regionatlaset med synlige kilde-/lisenslenker.
+  Alle 39 regionkort har bilde; seks delte inspirasjonsbilder er merket med
+  landet/området de faktisk viser. Kilder i public/regions/PHOTO-CREDITS.md.
+- Små lokale SVG-flagg i stedet for plattformavhengige FR/IT-emojier i samlingen
+  og atlaset. Antall flasker er sentrert i tabellkolonnen med et sirkelformet merke.
+- PIN: kontokontroll og opprettelse av engangsbevis kjøres parallelt etter gyldig
+  PIN. Nullstilling av forsøkstelleren skjer etter svaret med Next after().
+  PIN-sammenligning, kontogodkjenning, OTP-utveksling og rategrense beholdes.
+- Innloggingsstatus flyttes opp ved PIN-feltet med faktiske steg; forespørselen
+  har tidsgrense. Færre serielle nettverksturer, ingen lovnad om bestemt lastetid.
+  Produksjonens Supabase/Vercel-responstid er ikke målt her.
+- Avhengigheter: Leaflet + TypeScript-typer. Erstatt package.json og package-lock.json
+  sammen med filene, så installerer Vercel avhengighetene ved neste bygg.
+  Ingen ny SQL, API-nøkkel eller miljøvariabel.
+- Kontroll: produksjonsbygg og ni regresjonssuiter. Kartbevegelse og innlogging
+  er kontrollert med DOM-/nettverks-fixtures. Visuell kontroll og touch på fysisk
+  iPhone gjenstår; nettleserinstallasjonen i testmiljøet ble blokkert av nettverket.
+
+## Finn bedre flaskebilde – denne oppdateringen
+- «Oppdater bilde» i vinprofilen åpner et nettsøk direkte i Cave. Ingen Google-
+  fane eller innlimt lenke er nødvendig. Nettsøk starter når bildevelgeren åpnes.
+- «Finn bedre flaskebilde» finnes også ved bildet i Rediger vin. Bildet velges
+  til redigeringsutkastet; «Lagre vin» beholder hele redigeringen. Fra profilen
+  lagrer «Bruk dette bildet» bildevalget direkte.
+- Eksisterende OpenAI-servernøkkel brukes med Responses API sitt bildesøk.
+  Kun faktiske image_result-elementer med bilde-URL og kilde-URL vises, aldri
+  bildeadresser funnet på av språkmodellen. Portrettbilder med hel flaske
+  prioriteres. Du kontrollerer etikett og årgang før du velger.
+- Nettbilder vises øverst i galleriet. Klikk for å se originalbildet, kilden og
+  eventuell årgang. Valgt flaskeårgang endres ikke av en annen årgang på bildet.
+- Ett web_search-verktøykall per forespørsel, opptil 10 forslag og 10 nye
+  nettsøk per bruker per UTC-dag. Forsøk logges før API-kallet. Prosesscache
+  beholder vellykkede resultater i 24 timer og tomme resultater i fem minutter.
+  Prosesscache kan forsvinne ved omstart eller ny serverinstans.
+- Dette er betalt OpenAI API-bruk, adskilt fra WineVery-/WineAPI-kvotene. Ingen
+  nye produksjonsnøkler ble brukt i kontrollene her. Ikke live-testet med din nøkkel.
+- Standardmodell: gpt-6.3-astra, som er dokumentert for web_search med bilder.
+  OPENAI_IMAGE_SEARCH_MODEL kan overstyre modellen, men må støtte bildesøk.
+  OPENAI_API_KEY og eksisterende Supabase-servernøkkel må være satt. Ingen SQL.
+- «Bruk dette bildet» lagrer en privat kopi via eksisterende fotolagring.
+  Produktbilder får samme bakgrunnsfjerning som andre katalogbilder.
+  Automatisk vinoppdatering beholder bildevalget. Lager, historikk og årgang
+  forblir uendret. Lenke og opplasting er samlet som sekundære alternativer.
+- Nettsøk kan fortsatt finne feil produkt, annen årgang eller en ubrukelig fil.
+  Ingen bildebytting skjer uten ditt valg. Bildekilden vises i forhåndsvisningen.
+- Test: node tests/web-bottle-images-smoke.cjs. Kontrollerer faktisk resultat-
+  parsing, små/ugyldige bilder, kilder, portrettprioritet, API-payload, loggføring,
+  dagsgrense, cache og automatisk søk når bildevelgeren åpnes. API-svar simuleres.
+
+## Tidligere inkludert: vinunivers og søkearkiver
 - Vinunivers: USA, Portugal, Hellas, Libanon, New Zealand, Argentina, Chile og
   England med distrikter, kartpunkter, druer, stil og lenker til videre lesing.
   Atlaset har nå 39 regionoppføringer. Navn som Cava og Prosecco er stiler /
@@ -42,26 +108,6 @@ Ingen nye pakker, API-nøkler, miljøvariabler eller SQL kreves.
 - Ny kontroll: `node tests/atlas-and-archives-smoke.cjs`. Bygg og de seks
   eksisterende regresjonssuitene er også kontrollert. Full visuell testing i
   mobilnettleser og på fysisk iPhone gjenstår; Chromium-binæren mangler her.
-
-## Oppdater flaskebilde – siste endringer
-- Åpne en lagret vinprofil og trykk «Oppdater bilde» under flaskebildet.
-- Bildeforslag hentes fra de allerede tilkoblede katalogene. Dette bruker deres
-  vanlige søk og kvoter. Ingen ny betalt søke-API er lagt til.
-- «Søk på nettet» åpner Google Bilder i en egen fane, med produsent, vinnavn
-  og årgang ferdig utfylt. Nettresultater vises ikke automatisk inne i appen.
-- Lim inn en offentlig HTTPS-bilde- eller produktlenke. Produktbilder i JSON-LD
-  og sidens delingsbilder foreslås, med kilde og forhåndsvisning. Du velger selv.
-- «Bruk dette bildet» laster ned valgt JPEG/PNG/WebP (inntil 3 MB) og bruker
-  eksisterende private fotolagring i Supabase. Det avhenger dermed ikke bare av
-  en ekstern bildelenke. Eget bilde kan også lastes opp.
-- Valgt bilde beholdes ved automatisk dataoppdatering. Årgang, antall flasker og
-  historikk endres ikke. Funksjonen gjelder alle lagrede viner.
-- Enkelte nettsider blokkerer nedlasting eller mangler bildemetadata; last da opp
-  bildefilen. Kontroller vin, årgang og tillatelse til å bruke bildet fra kilden.
-- Serveren krever innlogging og blokkerer private nettadresser og omdirigeringer
-  til slike adresser. Ingen nye API-nøkler eller SQL kreves.
-- Ny offline-test: node tests/image-picker-smoke.cjs. Kontrollerer bildevalg,
-  metadata, URL/DNS-validering, nedlasting og at automatikk beholder valget.
 
 ## Aktiv Vinmonopolet-kobling
 - Dette er en generell integrasjon for alle viner med et sikkert produkttreff,

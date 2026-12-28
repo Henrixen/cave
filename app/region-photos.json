@@ -1,0 +1,225 @@
+{
+  "California": {
+    "url": "https://commons.wikimedia.org/wiki/File:Napa_Valley_Silverado_Trail.jpg",
+    "credit": "Stan Shebs",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-california.jpg",
+    "alt": "Foto fra California"
+  },
+  "Oregon": {
+    "url": "https://commons.wikimedia.org/wiki/File:Alloro_Vineyard,_Oregon,_2016.jpg",
+    "credit": "Another Believer",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-oregon.jpg",
+    "alt": "Foto fra Oregon"
+  },
+  "Washington": {
+    "url": "https://commons.wikimedia.org/wiki/File:Boushey_Syrah.JPG",
+    "credit": "Agne27",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-washington.jpg",
+    "alt": "Foto fra Washington"
+  },
+  "Douro": {
+    "url": "https://commons.wikimedia.org/wiki/File:Alto_Douro_(702994366).jpg",
+    "credit": "Guy MOLL from Faro, Portugal",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-douro.jpg",
+    "alt": "Foto fra Douro"
+  },
+  "Vinho Verde": {
+    "url": "https://commons.wikimedia.org/wiki/File:Uvas_de_Vinho_Verde_na_Vinha.jpg",
+    "credit": "Feliciano Guimarães",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-vinho-verde.jpg",
+    "alt": "Foto fra Vinho Verde"
+  },
+  "Santorini": {
+    "url": "https://commons.wikimedia.org/wiki/File:Akrotiri_Grapes_on_Rooftop-_Santorini.jpg",
+    "credit": "seligmanwaite",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-santorini.jpg",
+    "alt": "Foto fra Santorini"
+  },
+  "Peloponnes": {
+    "url": "https://commons.wikimedia.org/wiki/File:Nemea_Wine-Olives_Corinthia_Peloponnese.jpg",
+    "credit": "ulrichstill",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "src": "/regions/atlas-peloponnes.jpg",
+    "alt": "Foto fra Peloponnes"
+  },
+  "Bekaa": {
+    "url": "https://commons.wikimedia.org/wiki/File:Qsarnaba,grapes.jpg",
+    "credit": "Bertramz",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-bekaa.jpg",
+    "alt": "Foto fra Bekaa"
+  },
+  "Marlborough": {
+    "url": "https://commons.wikimedia.org/wiki/File:Autumn_in_the_Awatere_Valley.jpg",
+    "credit": "Phillip Capper from Wellington, New Zealand",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-marlborough.jpg",
+    "alt": "Foto fra Marlborough"
+  },
+  "Central Otago": {
+    "url": "https://commons.wikimedia.org/wiki/File:RipponVineyard.jpg",
+    "credit": "User: (WT-shared) ED01 at  wts wikivoyage",
+    "license": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+    "src": "/regions/atlas-central-otago.jpg",
+    "alt": "Foto fra Central Otago"
+  },
+  "Hawke's Bay": {
+    "url": "https://commons.wikimedia.org/wiki/File:HB_Vineyard_autumn.JPG",
+    "credit": "HuttyMcphoo",
+    "license": "https://creativecommons.org/licenses/by-sa/2.5",
+    "src": "/regions/atlas-hawke-s-bay.jpg",
+    "alt": "Foto fra Hawke's Bay"
+  },
+  "Mendoza": {
+    "url": "https://commons.wikimedia.org/wiki/File:Vineyard_in_Mendoza,_Argentina.jpg",
+    "credit": "David",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-mendoza.jpg",
+    "alt": "Foto fra Mendoza"
+  },
+  "Salta": {
+    "url": "https://commons.wikimedia.org/wiki/File:Argentine_vineyard_and_mountains..jpg",
+    "credit": "Emilia Garassino",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "src": "/regions/atlas-salta.jpg",
+    "alt": "Foto fra Salta"
+  },
+  "Casablanca": {
+    "url": "https://commons.wikimedia.org/wiki/File:Plaza_Casablanca.jpg",
+    "credit": "Diego Grez",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-casablanca.jpg",
+    "alt": "Foto fra Casablanca"
+  },
+  "Sør-England": {
+    "url": "https://commons.wikimedia.org/wiki/File:Vineyard_at_Wyken_Hall_-_geograph.org.uk_-_216836.jpg",
+    "credit": "Bob Jones",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "src": "/regions/atlas-sr-england.jpg",
+    "alt": "Foto fra Sør-England"
+  },
+  "Veneto": {
+    "url": "https://commons.wikimedia.org/wiki/File:Prosecco_Valley.jpg",
+    "credit": "Alberto Davide Lorenzi",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "src": "/regions/atlas-veneto.jpg",
+    "alt": "Foto fra Veneto"
+  },
+  "Ribera del Duero": {
+    "url": "https://commons.wikimedia.org/wiki/File:Barricas_Vino_Bodegas_Casajus_Ribera_del_Duero.jpg",
+    "credit": "Pravdaverita",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "src": "/regions/atlas-ribera-del-duero.jpg",
+    "alt": "Foto fra Ribera del Duero"
+  },
+  "Loire": {
+    "url": "https://commons.wikimedia.org/wiki/File:Loire_vineyard.jpg",
+    "credit": "Mariano P.",
+    "license": "https://creativecommons.org/licenses/by-sa/2.0",
+    "src": "/regions/atlas-loire.jpg",
+    "alt": "Foto fra Loire"
+  },
+  "Alsace": {
+    "url": "https://commons.wikimedia.org/wiki/File:Vignoble_vu_depuis_Kaisersberg.jpg",
+    "credit": "photo by Rémi Stosskopf",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "src": "/regions/atlas-alsace.jpg",
+    "alt": "Foto fra Alsace"
+  },
+  "Languedoc-Roussillon": {
+    "url": "https://commons.wikimedia.org/wiki/File:Languedoc_vineyard.jpg",
+    "credit": "Kafeole",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-languedoc-roussillon.jpg",
+    "alt": "Foto fra Languedoc-Roussillon"
+  },
+  "Rhinen": {
+    "url": "https://commons.wikimedia.org/wiki/File:2010-05-16_Schloss_Vollrads.jpg",
+    "credit": "Wo st 01 \n(There are 682 Pictures in my Category)\n\nSee also Toolserver",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "src": "/regions/atlas-rhinen.jpg",
+    "alt": "Foto fra Rhinen"
+  },
+  "Franken": {
+    "url": "https://commons.wikimedia.org/wiki/File:Weinfranken.jpg",
+    "credit": "SeballaOne",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "src": "/regions/atlas-franken.jpg",
+    "alt": "Foto fra Franken"
+  },
+  "Niederösterreich": {
+    "url": "https://commons.wikimedia.org/wiki/File:D%C3%BCrnstein_-_Luftaufnahme.JPG",
+    "credit": "C.Stadler/Bwag",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0",
+    "src": "/regions/atlas-niederosterreich.jpg",
+    "alt": "Foto fra Niederösterreich"
+  },
+  "South Australia": {
+    "url": "https://commons.wikimedia.org/wiki/File:Bethany,_Barossa_Valley.jpg",
+    "credit": "No machine-readable author provided. ScottDavis assumed (based on copyright claims).",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "src": "/regions/atlas-south-australia.jpg",
+    "alt": "Foto fra South Australia"
+  },
+  "Barossa": {
+    "url": "https://commons.wikimedia.org/wiki/File:Barossa_Valley_South_Australia.jpg",
+    "credit": "Louis Roving",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-barossa.jpg",
+    "alt": "Foto fra Barossa"
+  },
+  "Dão": {
+    "url": "https://commons.wikimedia.org/wiki/File:Uvas_de_Vinho_Verde_na_Vinha.jpg",
+    "credit": "Feliciano Guimarães",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-vinho-verde.jpg",
+    "alt": "Portugal · inspirasjon fra Vinho Verde",
+    "note": "Portugal · inspirasjon fra Vinho Verde"
+  },
+  "Makedonia": {
+    "url": "https://commons.wikimedia.org/wiki/File:Akrotiri_Grapes_on_Rooftop-_Santorini.jpg",
+    "credit": "seligmanwaite",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-santorini.jpg",
+    "alt": "Hellas · inspirasjon fra Santorini",
+    "note": "Hellas · inspirasjon fra Santorini"
+  },
+  "Maipo": {
+    "url": "https://commons.wikimedia.org/wiki/File:Plaza_Casablanca.jpg",
+    "credit": "Diego Grez",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-casablanca.jpg",
+    "alt": "Chile · inspirasjon fra Casablanca",
+    "note": "Chile · inspirasjon fra Casablanca"
+  },
+  "Colchagua": {
+    "url": "https://commons.wikimedia.org/wiki/File:Plaza_Casablanca.jpg",
+    "credit": "Diego Grez",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0",
+    "src": "/regions/atlas-casablanca.jpg",
+    "alt": "Chile · inspirasjon fra Casablanca",
+    "note": "Chile · inspirasjon fra Casablanca"
+  },
+  "Coonawarra": {
+    "url": "https://commons.wikimedia.org/wiki/File:Barossa_Valley_South_Australia.jpg",
+    "credit": "Louis Roving",
+    "license": "https://creativecommons.org/licenses/by/2.0",
+    "src": "/regions/atlas-barossa.jpg",
+    "alt": "Australia · inspirasjon fra Barossa",
+    "note": "Australia · inspirasjon fra Barossa"
+  },
+  "Catalonia": {
+    "src": "/regions/rioja.jpg",
+    "credit": "Martpan",
+    "url": "https://commons.wikimedia.org/wiki/File:Rioja_vignobles.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "note": "Spania · inspirasjon fra Rioja",
+    "alt": "Vinmarker i Rioja, inspirasjon fra Spania"
+  }
+}

@@ -1,3 +1,4 @@
+import extraPhotos from "./region-photos.json";
 import {regions} from "./data";
 const editorials:Record<string,{source:string;paragraphs:string[]}>={
  Bordeaux:{source:"https://www.bordeaux.com/en/know-how/blending/",paragraphs:[
@@ -43,7 +44,7 @@ Object.assign(editorials,{
  "Skill mellom produsent, vinmark, årgang og stilbetegnelse når du registrerer flasken. Ta vare på sødmeangivelse og annen dokumentert etikettinformasjon i beskrivelsen, og bekreft årgangen før du sammenligner profiler."
  ]}
 });
-export const regionPhotos:Record<string,{src:string;credit:string;url:string;license:string;alt?:string}>={
+export const regionPhotos:Record<string,{src:string;credit:string;url:string;license:string;alt?:string;note?:string}>={
  Bordeaux:{src:"/regions/bordeaux.jpg",credit:"michael clarke stuff",url:"https://commons.wikimedia.org/wiki/File:Vineyards_in_St_Emilion.jpg",license:"https://creativecommons.org/licenses/by-sa/2.0/"},
  Piemonte:{src:"/regions/piemonte.jpg",credit:"Gi-I",url:"https://commons.wikimedia.org/wiki/File:Langhe_View_of_vineyards.jpg",license:"https://creativecommons.org/licenses/by/2.0/"},
  Toscana:{src:"/regions/toscana.jpg",credit:"Ali Sabbagh",url:"https://commons.wikimedia.org/wiki/File:Tipico_paesaggio_toscano.jpg",license:"https://creativecommons.org/publicdomain/zero/1.0/",alt:"Åser og vinmarker i Toscana"},
@@ -54,9 +55,10 @@ export const regionPhotos:Record<string,{src:string;credit:string;url:string;lic
  Mosel:{src:"/regions/mosel.jpg",credit:"Stan Shebs",url:"https://commons.wikimedia.org/wiki/File:Mosel_white_grapes.jpg",license:"https://creativecommons.org/licenses/by-sa/3.0/",alt:"Hvite druer i en vinmark ved Mosel"}
 
 };
+Object.assign(regionPhotos,extraPhotos);
 export function RegionPhoto({name}:{name:string}){
  const photo=regionPhotos[name];if(!photo)return null;
- return <figure className="region-photo"><img src={photo.src} alt={photo.alt||(name==="Bordeaux"?"Vinmarker i Saint-Émilion, Bordeaux":"Åser og vinmarker i Langhe, Piemonte")} loading="lazy"/><figcaption><a href={photo.url} target="_blank" rel="noreferrer">Foto: {photo.credit}</a> · <a href={photo.license} target="_blank" rel="noreferrer">Lisens</a> · skalert / utsnitt i visningen</figcaption></figure>
+ return <figure className="region-photo"><img src={photo.src} alt={photo.alt||("Landskap fra "+name)} loading="lazy"/><figcaption>{photo.note&&<span>{photo.note} · </span>}<a href={photo.url} target="_blank" rel="noreferrer">Foto: {photo.credit}</a> · <a href={photo.license} target="_blank" rel="noreferrer">Lisens</a> · skalert / utsnitt i visningen</figcaption></figure>
 }
 export function RegionEditorial({name,appellation=false,collection}:{name:string;appellation?:boolean;collection?:{wines:number;bottles:number;vintages:number}}){
  const region=editorials[name]||editorials[regions.find(r=>r.appellations.includes(name))?.name||""];

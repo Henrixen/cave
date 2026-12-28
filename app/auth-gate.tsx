@@ -10,7 +10,7 @@ function AuthFrame({children}:{children:React.ReactNode}){return <main className
 const BACKGROUND_LOCK_MS=5*60*1000;
 
 export default function AuthGate(){
- const [session,setSession]=useState<Session|null>(null),[digits,setDigits]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[blockedUntil,setBlockedUntil]=useState(0),[now,setNow]=useState(Date.now());
+ const [session,setSession]=useState<Session|null>(null),[digits,setDigits]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[blockedUntil,setBlockedUntil]=useState(0),[now,setNow]=useState(Date.now()),[stage,setStage]=useState("Verifiserer koden …");
  const submitting=useRef(false),hiddenAt=useRef<number|null>(null),inputRef=useRef<HTMLInputElement>(null);
  const blocked=Math.max(0,Math.ceil((blockedUntil-now)/1000));
  useEffect(()=>{
@@ -21,7 +21,7 @@ export default function AuthGate(){
  useEffect(()=>{if(!session&&!busy&&!blocked)inputRef.current?.focus()},[session,busy,blocked]);
  async function lock(){
   if(submitting.current)return;
-  submitting.current=true;setSession(null);setDigits("");setError("");setBusy(true);
+  submitting.current=true;setSession(null);setDigits("");setError("");setBusy(true);setStage("Låser Cave …");
   try{await supabaseBrowser().auth.signOut({scope:"local"})}catch{/* UI stays locked if the network is unavailable. */}
   finally{setBusy(false);submitting.current=false}
  }
@@ -39,15 +39,16 @@ export default function AuthGate(){
   if(submitting.current||blocked>0)return;
   const pin=value.replace(/\D/g,"").slice(0,4);setDigits(pin);setError("");
   if(pin.length!==4)return;
-  submitting.current=true;setBusy(true);
+  submitting.current=true;setBusy(true);setStage("Verifiserer koden …");
   try{
-   const res=await fetch("/api/pin-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin}),cache:"no-store",credentials:"same-origin"});
+   const res=await fetch("/api/pin-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin}),cache:"no-store",credentials:"same-origin",signal:AbortSignal.timeout(18000)});
    const result=await res.json();
    if(!res.ok){
     if(res.status===429){const wait=Math.max(1,Number(res.headers.get("Retry-After"))||3600);setNow(Date.now());setBlockedUntil(Date.now()+wait*1000)}
     setError(result.error||"Innlogging mislyktes. Prøv igjen.");return;
    }
    if(!result.access_token||!result.refresh_token)throw Error("Missing session");
+   setStage("Åpner kjelleren …");
    const {data,error}=await supabaseBrowser().auth.setSession({access_token:result.access_token,refresh_token:result.refresh_token});
    if(error||!data.session)throw error||Error("Missing session");
    setBlockedUntil(0);setSession(data.session);
@@ -61,12 +62,12 @@ export default function AuthGate(){
    <input ref={inputRef} autoFocus aria-label="Firesifret PIN" className="pin-input" type="password" inputMode="numeric" autoComplete="off" maxLength={4} pattern="[0-9]*" value={digits} disabled={busy||blocked>0} onChange={e=>void enter(e.target.value)}/>
    <div className="pin-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<digits.length?"filled":""}/>)}</div>
   </div>
+  <div className={"pin-progress "+(busy?"is-busy":"")} role="status" aria-live="polite">{busy&&<><span className="pin-progress-spinner"/>{stage}</>}</div>
   <div className="pin-keypad" aria-label="Numerisk tastatur">
    {[1,2,3,4,5,6,7,8,9].map(n=><button type="button" key={n} aria-label={String(n)} disabled={busy||blocked>0} onClick={()=>void enter(digits+n)}>{n}</button>)}
    <span aria-hidden="true"/><button type="button" aria-label="0" disabled={busy||blocked>0} onClick={()=>void enter(digits+"0")}>0</button><button className="pin-backspace" type="button" aria-label="Slett siste siffer" disabled={busy||blocked>0||!digits} onClick={()=>void enter(digits.slice(0,-1))}><Delete size={24}/></button>
   </div>
   {blocked>0&&<div className="pin-status" role="status">Prøv igjen om {Math.ceil(blocked/60)} min.</div>}
-  {busy&&<div className="pin-status" role="status">Kontrollerer …</div>}
   {error&&<p className="db-error" role="alert">{error}</p>}
  </AuthFrame>;
 }

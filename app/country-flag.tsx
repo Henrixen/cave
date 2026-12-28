@@ -1,0 +1,3 @@
+import {countryID} from '../lib/cellar-statistics';
+const codes:Record<string,string>={FRA:'fr',ITA:'it',ESP:'es',DEU:'de',PRT:'pt',AUT:'at',USA:'us',AUS:'au',NZL:'nz',ZAF:'za',CHL:'cl',ARG:'ar',GRC:'gr',HUN:'hu',GEO:'ge',NOR:'no',GBR:'gb',CHE:'ch',SVN:'si',HRV:'hr',ROU:'ro',BGR:'bg',CAN:'ca',BRA:'br',URY:'uy',LBN:'lb',ISR:'il',TUR:'tr',CZE:'cz'};
+export default function CountryFlag({country}:{country:string}){const code=country.toLowerCase()==='england'?'gb-eng':codes[countryID(country)||country];return code?<img className="country-flag" src={'/flags/'+code+'.svg'} alt={country} width={20} height={14} loading="lazy"/>:<span className="country-flag-empty" aria-hidden="true">◇</span>}
