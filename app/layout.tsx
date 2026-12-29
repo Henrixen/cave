@@ -1,6 +1,6 @@
 import type {Metadata,Viewport} from "next";
 import PWA from "./pwa";
-import "leaflet/dist/leaflet.css";
+import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
 export const metadata:Metadata={
  title:"Cave — Min vinkjeller",description:"Din private vinsamling, vinatlas og årgangsguide.",

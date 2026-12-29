@@ -1,0 +1,15 @@
+Cave — samlet Mapbox-oppdatering uten innebygde nøkler
+
+Bruk bare denne pakken. Den erstatter både Appellations-Patch og Token-Fix.
+Avbryt eventuelle blokkerte opplastinger i GitHub. Ikke velg Allow Secret.
+
+1. Pakk ut denne pakken på PC-en.
+2. Kopier innholdet til prosjektroten og erstatt filer med samme navn.
+3. Last opp de utpakkede filene til GitHub. Ikke last opp selve ZIP-filen.
+4. Behold NEXT_PUBLIC_MAPBOX_TOKEN i Vercel med ditt offentlige Mapbox-token.
+5. Kjør Redeploy etter at filene og variabelen er lagret.
+
+Pakken inneholder kartoppdateringen og token-rettelsen samlet. Ingen faktisk
+Mapbox-tokenverdi er lagret i filene. Tidligere bygg- og TypeScript-tester
+bestod; denne sammenslåingen er kontrollert for filintegritet, JSON-format og
+fravær av innebygde Mapbox-tokenverdier. Ingen nye funksjonsendringer er gjort.
