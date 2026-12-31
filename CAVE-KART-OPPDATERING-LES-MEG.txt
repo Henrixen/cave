@@ -1,0 +1,23 @@
+CAVE – KART, FILTRE OG PC-SØK
+
+Installer i det eksisterende Cave-prosjektet:
+1. Pakk ut ZIP-filen.
+2. Kopier app/, lib/ og tests/ til prosjektroten. Erstatt tilsvarende filer og legg til nye filer. Behold mappestrukturen.
+3. Last opp endringene til GitHub og la Vercel bygge prosjektet.
+
+Pakken inneholder bare nye/endrede filer. Den forutsetter at den eksisterende Mapbox-versjonen med public/maps/*.geojson og forrige søk/kamera-oppdatering er installert.
+Bruk den offentlige Mapbox-nøkkelen som allerede er konfigurert i NEXT_PUBLIC_MAPBOX_TOKEN. Ingen nye miljøvariabler eller SQL-endringer er nødvendig. Ingen nøkkel ligger i pakken.
+
+Endringer:
+- PC: søkefelt i topplinjen ved innstillinger; åpner Web-søk med søket ferdig utført.
+- Kart i sidemenyen og kartknappen på hjemmesiden.
+- Kompakte totaltall og tydelig «Nullstill kart og filtre».
+- Land og region ved siden av hverandre, sentrert over et bredt kart.
+- Land → region → underregion/appellasjon, med antall flasker og vinprofiler.
+- Saint-Émilion Grand Cru samles under Bordeaux / Saint-Émilion. Médoc og øvrige appellasjoner ligger under Bordeaux.
+- «Se vinene i kjelleren» tar med hele utvalget; aktive geografifiltre kan fjernes i kjellerlisten.
+- Lys blå sjø, klarere områdepalett, tydelige landegrenser og appellasjonskonturer.
+
+Geografien beregnes fra eksisterende region-/appellasjonsfelt. Registrerte flasker og historikk slettes ikke. Viner uten oppgitt underregion telles som «Ikke oppgitt». Kartfargene endrer ikke nøyaktigheten i de eksisterende grensedataene; kildeangivelser beholdes.
+
+Kontroller: produksjonsbygg, TypeScript og automatiske offline-/DOM-/karttester. Ingen publisering eller visuell test på fysisk iPhone eller i en nettleser med et aktivt Mapbox-kart.

@@ -1,14 +1,15 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {Search,ChevronRight} from "lucide-react";
 import type {Wine,Entry} from "./data";
 import type {WineMatch} from "./wine-data";
 import {searchableWine,searchVintage} from "../lib/wine-search";
 import WineRefinements,{emptyWineFilters,refineWine} from "./wine-refinements";
 import {ExternalSearch} from "./external-wine-search";
-export default function WineSearchPage({active,wines,inventory,onOpen,onImport,renderBottle,onWishImport,onOut,canOut,onImages,onCommit}:{onCommit?:(match:WineMatch,qty:number,destination:"in"|"out"|"wish")=>void;onImages?:(matches:WineMatch[])=>void;active:boolean;wines:Wine[];inventory:Entry[];onOpen:(wine:Wine)=>void;onImport:(match:WineMatch)=>void;renderBottle:(wine:Wine)=>React.ReactNode;onWishImport?:(wine:WineMatch)=>void;onOut?:(wine:WineMatch)=>void;canOut?:(wine:WineMatch)=>boolean}){
+export default function WineSearchPage({searchSeed,active,wines,inventory,onOpen,onImport,renderBottle,onWishImport,onOut,canOut,onImages,onCommit}:{searchSeed?:{query:string;id:number};onCommit?:(match:WineMatch,qty:number,destination:"in"|"out"|"wish")=>void;onImages?:(matches:WineMatch[])=>void;active:boolean;wines:Wine[];inventory:Entry[];onOpen:(wine:Wine)=>void;onImport:(match:WineMatch)=>void;renderBottle:(wine:Wine)=>React.ReactNode;onWishImport?:(wine:WineMatch)=>void;onOut?:(wine:WineMatch)=>void;canOut?:(wine:WineMatch)=>boolean}){
  const [tab,setTab]=useState<"cave"|"web">("cave"),[query,setQuery]=useState(""),[submitted,setSubmitted]=useState(""),[request,setRequest]=useState(0),[profile,setProfile]=useState(false);
  const [facets,setFacets]=useState({...emptyWineFilters});
+ useEffect(()=>{if(!searchSeed)return;setTab("web");setQuery(searchSeed.query);setSubmitted(searchSeed.query);setProfile(false);setRequest(n=>n+1)},[searchSeed]);
  const year=searchVintage(query);
  const matches=wines.filter(w=>refineWine(w,facets)&&(!year||w.vintage===year)&&searchableWine({...w,external:w.external||{provider:"wineapi",id:w.id,at:""}},query));
  return <section className="wine-search-page refined-search" hidden={!active} inert={!active} aria-label="Søk etter vin">

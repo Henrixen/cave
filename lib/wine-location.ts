@@ -1,4 +1,4 @@
-import {regions} from "../app/data";
+import {wineGeography,sameGeography} from "./wine-geography";
 import type {Wine} from "../app/data";
 const code=/^(DOCG|DOC|IGT|AOC|AOP|DOP|IGP|DO|DOCa|AVA)$/i;
 export function normalizeWineLocation<T extends Partial<Wine>>(wine:T):T{
@@ -6,8 +6,9 @@ export function normalizeWineLocation<T extends Partial<Wine>>(wine:T):T{
  const suffix=appellation.match(/\s+(DOCG|DOC|IGT|AOC|AOP|DOP|IGP|DOCa|AVA)$/i);
  if(code.test(appellation)){classification=classification||appellation;appellation=""}
  else if(suffix){classification=classification||suffix[1];appellation=appellation.slice(0,suffix.index).trim()}
- const parent=regions.find(r=>r.appellations.some(a=>a.toLocaleLowerCase()===region.toLocaleLowerCase())&&(!wine.country||wine.country===r.country));
- if(parent){appellation=appellation||region;region=parent.name}
+ const location=wineGeography({region,appellation});
+ if(region&&!sameGeography(location.region,region)){if(location.subregion!=="Ikke oppgitt")appellation=appellation||region;region=location.region}
+ if(!region&&location.region!=="Ukjent region")region=location.region;
  return {...wine,region,appellation,classification} as T;
 }
 export function wineDisplayName(wine:Partial<Wine>){

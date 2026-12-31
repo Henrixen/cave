@@ -1,3 +1,4 @@
+import {wineGeography} from './wine-geography';
 import world from '../app/maps/world-countries.json';
 import type {Wine} from '../app/data';
 import {regions} from '../app/data';
@@ -16,10 +17,7 @@ export function countryGeometry(path:string,id:string):MapGeometry{
 }
 export const countryFeatures=world.map(c=>({type:'Feature' as const,properties:{id:c.id,name:c.name},geometry:countryGeometry(c.path,c.id)}));
 export const countryFocus:Record<string,[[number,number],[number,number]]>={FRA:[[41,-5.5],[51.5,10]],USA:[[24,-125],[50,-66]],GBR:[[49,-8.5],[59.5,2]],NZL:[[-47.5,165],[-34,179.8]]};
-export function canonicalRegion(name:string,appellation=''){
- const n=normal(name);if(n==='california'&&/sonoma/i.test(appellation))return 'Sonoma';if(n==='california'&&/napa/i.test(appellation))return 'Napa';const alias:Record<string,string>={burgund:'Bourgogne',burgundy:'Bourgogne',piedmont:'Piemonte',tuscany:'Toscana','sonoma county':'Sonoma','sonoma valley':'Sonoma','napa valley':'Napa','rhone valley':'Rhône',rhone:'Rhône','moulis':'Bordeaux','moulis-en-medoc':'Bordeaux',santenay:'Bourgogne'};
- return alias[n]||regions.find(r=>normal(r.name)===n)?.name||regions.find(r=>r.appellations.some(a=>normal(a)===n))?.name||(!n?regions.find(r=>r.appellations.some(a=>normal(a)===normal(appellation)))?.name:undefined)||name.trim()||'Ukjent region';
-}
+export function canonicalRegion(name:string,appellation=''){return wineGeography({region:name,appellation}).region}
 export function mapRegionPoint(name:string,country:string,wines:Wine[]){
  const r=regions.find(r=>normal(r.name)===normal(name)&&(r.country===country||country==='Storbritannia'&&r.country==='England'));if(r)return r.coords as [number,number];
  const local:Record<string,[number,number]>={Sonoma:[38.51,-122.9],Napa:[38.5,-122.3]};return local[name];

@@ -2,14 +2,15 @@
 import {useEffect,useRef,useState} from 'react';
 import type {Map as GLMap,GeoJSONSource,MapMouseEvent} from 'mapbox-gl';
 import {countryFocus,mapRegionPoint} from '../lib/cellar-map';
-import {countryLabels,type CellarCount} from '../lib/cellar-statistics';
+import {countryLabels,wineGeographyIDs,type CellarCount} from '../lib/cellar-statistics';
 import {emptyMap,mapName,mapBounds,countryMapData,regionMapData,appellationMapData,regionLabels,fillData,outlineData,type MapCollection,type MapFeature} from '../lib/wine-map-layers';
 import type {Wine,Entry} from './data';
 // Configure the public browser token in Vercel; credentials stay out of source.
 const MAPBOX_TOKEN=process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.trim()||'';
 const WORLD:[[number,number],[number,number]]=[[-179,-58],[179,79]];
 const APPELLATION_COUNTRIES=['FRA','ITA','USA'];
-type Props={countries:CellarCount[];regions:CellarCount[];country:string;region:string;metric:'bottles'|'wines';wines:Wine[];inventory?:Entry[];onCountry:(id:string)=>void;onRegion:(id:string)=>void};
+const featureSelection=(f:MapFeature)=>wineGeographyIDs({country:f.properties.country,region:f.properties.region,appellation:f.properties.name});
+type Props={countries:CellarCount[];regions:CellarCount[];country:string;region:string;subregion?:string;resetToken?:number;onSubregion?:(id:string)=>void;metric:'bottles'|'wines';wines:Wine[];inventory?:Entry[];onCountry:(id:string)=>void;onRegion:(id:string)=>void};
 const duration=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:850;
 const countryBounds=(id:string)=>countryFocus[id]?.map(([lat,lon])=>[lon,lat]) as [[number,number],[number,number]]|undefined;
 export default function CellarWorldMap(props:Props){
@@ -22,14 +23,17 @@ export default function CellarWorldMap(props:Props){
  m.addControl(new gl.NavigationControl({showCompass:false}),'top-right');m.addControl(new gl.FullscreenControl(),'top-right');m.addControl(new gl.ScaleControl({unit:'metric'}));
  m.on('style.load',()=>{if(stopped)return;
  // National lines remain crisp; density fills disappear in the country view.
- const symbol=m.getStyle()?.layers?.find(l=>l.type==='symbol')?.id;
+ const baseLayers=m.getStyle()?.layers||[];
+ const dark=document.documentElement.dataset.theme==='dark';
+ for(const layer of baseLayers){if(layer.type==='fill'&&/^water($|-)/.test(layer.id))m.setPaintProperty(layer.id,'fill-color',dark?'#214b60':'#b8e1eb');if(layer.type==='background')m.setPaintProperty(layer.id,'background-color',dark?'#20262b':'#faf8f0')}
+ const symbol=baseLayers.find(l=>l.type==='symbol')?.id;
  for(const id of ['countries','regions','region-labels','appellations','appellation-fills','appellation-labels'])m.addSource('cave-'+id,{type:'geojson',data:emptyMap});
- m.addLayer({id:'cave-country-fill',type:'fill',source:'cave-countries',paint:{'fill-color':'#79384e','fill-opacity':['get','opacity']}},symbol);
- m.addLayer({id:'cave-country-border',type:'line',source:'cave-countries',paint:{'line-color':['case',['get','selected'],'#78394e','#887f72'],'line-width':['case',['get','selected'],2,0.65],'line-opacity':.85}},symbol);
- m.addLayer({id:'cave-region-fill',type:'fill',source:'cave-regions',paint:{'fill-color':['get','colour'],'fill-opacity':.15}},symbol);
+ m.addLayer({id:'cave-country-fill',type:'fill',source:'cave-countries',paint:{'fill-color':['get','colour'],'fill-opacity':['get','opacity']}},symbol);
+ m.addLayer({id:'cave-country-border',type:'line',source:'cave-countries',paint:{'line-color':['case',['get','selected'],'#354b59','#899da5'],'line-width':['case',['get','selected'],2,0.65],'line-opacity':.85}},symbol);
+ m.addLayer({id:'cave-region-fill',type:'fill',source:'cave-regions',paint:{'fill-color':['get','colour'],'fill-opacity':.35}},symbol);
  m.addLayer({id:'cave-region-point',type:'circle',source:'cave-regions',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':6,'circle-color':['get','colour'],'circle-stroke-color':'#fffaf0','circle-stroke-width':2}},symbol);
- m.addLayer({id:'cave-region-border',type:'line',source:'cave-regions',paint:{'line-color':['get','colour'],'line-width':['case',['get','selected'],2.4,1.2],'line-dasharray':[4,2]}},symbol);
- m.addLayer({id:'cave-appellation-fill',type:'fill',source:'cave-appellation-fills',minzoom:5.3,paint:{'fill-color':['get','colour'],'fill-opacity':.38}},symbol);
+ m.addLayer({id:'cave-region-border',type:'line',source:'cave-regions',paint:{'line-color':['get','colour'],'line-width':['case',['get','selected'],2.4,1.2],'line-dasharray':[3,1.5]}},symbol);
+ m.addLayer({id:'cave-appellation-fill',type:'fill',source:'cave-appellation-fills',minzoom:5.3,paint:{'fill-color':['get','colour'],'fill-opacity':.72}},symbol);
  m.addLayer({id:'cave-appellation-halo',type:'line',source:'cave-appellations',minzoom:5.3,paint:{'line-color':'#fffaf0','line-width':['interpolate',['linear'],['zoom'],5,2,10,4]}},symbol);
  m.addLayer({id:'cave-appellation-border',type:'line',source:'cave-appellations',minzoom:5.3,paint:{'line-color':['get','colour'],'line-width':['interpolate',['linear'],['zoom'],5,.8,10,1.7]}},symbol);
  m.addLayer({id:'cave-appellation-selection',type:'line',source:'cave-appellations',filter:['==',['get','id'],''],paint:{'line-color':'#302529','line-width':3.5}},symbol);
@@ -38,7 +42,7 @@ export default function CellarWorldMap(props:Props){
  setReady(true);setError('');
  });
  m.on('click',(event:MapMouseEvent)=>{const layers=['cave-appellation-label','cave-appellation-fill','cave-region-label','cave-region-point','cave-region-fill','cave-country-fill'].filter(id=>m.getLayer(id));const hits=m.queryRenderedFeatures(event.point,{layers});const app=hits.find(f=>f.layer?.id.startsWith('cave-appellation-'));
- if(app){const f=dataRef.current.apps.features.find(f=>f.properties.id===app.properties?.id);if(f){setAppellation(f.properties.id);const bounds=mapBounds(f);if(bounds)m.fitBounds(bounds,{padding:55,maxZoom:11,duration:duration()})}return}
+ if(app){const f=dataRef.current.apps.features.find(f=>f.properties.id===app.properties?.id);if(f){setAppellation(f.properties.id);latest.current.onSubregion?.(featureSelection(f).subregion);const bounds=mapBounds(f);if(bounds)m.fitBounds(bounds,{padding:55,maxZoom:11,duration:duration()})}return}
  const region=hits.find(f=>f.layer?.id.startsWith('cave-region-'));if(region){latest.current.onRegion(region.properties?.id||'');return}
  const country=hits.find(f=>f.layer?.id==='cave-country-fill');if(country)latest.current.onCountry(country.properties?.id||'');
  });
@@ -52,24 +56,26 @@ export default function CellarWorldMap(props:Props){
  useEffect(()=>{setAppellation('');setQuery('');setApps(emptyMap);const controller=new AbortController();let alive=true;
  if(!APPELLATION_COUNTRIES.includes(props.country)){setLoadingAreas(false);return()=>controller.abort()}
  setLoadingAreas(true);setDataError('');fetch('/maps/appellations-'+props.country+'.geojson',{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('appellations');return r.json()}).then(d=>{if(alive)setApps(d)}).catch(e=>{if(alive&&e.name!=='AbortError')setDataError('Appellasjonsgrensene kunne ikke lastes. Land og regioner er fortsatt tilgjengelige.');}).finally(()=>{if(alive)setLoadingAreas(false)});return()=>{alive=false;controller.abort()};},[props.country]);
- useEffect(()=>{setAppellation('');setQuery('')},[props.region]);
+ useEffect(()=>{setAppellation(id=>{const feature=apps.features.find(f=>f.properties.id===id);return feature&&(!props.region||featureSelection(feature).region===props.region)?id:''});setQuery('')},[props.region]);
+ useEffect(()=>{if(props.resetToken===undefined)return;setAppellation('');setQuery('');setShowApps(true);lastFocus.current='';map.current?.fitBounds(WORLD,{padding:16,duration:duration()})},[props.resetToken]);
  useEffect(()=>{const m=map.current;if(!ready||!m?.getSource('cave-countries'))return;
  const set=(id:string,data:MapCollection)=>(m.getSource('cave-'+id) as GeoJSONSource).setData(data);
  const regionData=regionMapData(regions,props.regions,props.country,props.region);regionData.features.forEach(f=>{const row=props.regions.find(r=>r.id===f.properties.id),count=row?.[props.metric]||0;f.properties.caption=f.properties.name+(count?' · '+count:'')});
  set('countries',countryMapData(countries,props.countries,props.metric,props.country));set('regions',regionData);set('region-labels',regionLabels(regionData));
- const name=props.region.split('|')[1],scope=apps.features.filter(f=>!name||mapName(f.properties.region)===name),display=appellationMapData({...apps,features:scope},props.wines,props.inventory||[],props.metric);
+ const scope=apps.features.filter(f=>(!props.region||featureSelection(f).region===props.region)&&(!props.subregion||featureSelection(f).subregion===props.subregion)),display=appellationMapData({...apps,features:scope},props.wines,props.inventory||[],props.metric);
  set('appellations',outlineData(display));set('appellation-fills',fillData(display));set('appellation-labels',regionLabels(display));
  const enabled=showApps&&display.features.length>0;
  for(const id of ['cave-appellation-fill','cave-appellation-halo','cave-appellation-border','cave-appellation-label','cave-appellation-selection'])m.setLayoutProperty(id,'visibility',enabled?'visible':'none');
- m.setPaintProperty('cave-region-fill','fill-opacity',enabled?0:.15);m.setPaintProperty('cave-region-border','line-opacity',enabled?.45:1);m.setFilter('cave-appellation-selection',['==',['get','id'],appellation]);
- const focus=props.country+'|'+props.region;if(focus!==lastFocus.current&&countries.features.length){lastFocus.current=focus;const r=regionData.features.find(f=>f.properties.id===props.region);let bounds=r?mapBounds(r):props.country?countryBounds(props.country)||mapBounds(countries.features.find(f=>f.properties.id===props.country)||{type:'Feature',properties:{},geometry:{type:'GeometryCollection',geometries:[]}}):WORLD;
+ m.setPaintProperty('cave-region-fill','fill-opacity',enabled?0:.35);m.setPaintProperty('cave-region-border','line-opacity',enabled?.45:1);m.setFilter('cave-appellation-selection',['==',['get','id'],appellation]);
+ const focus=props.country+'|'+props.region+'|'+(props.subregion||'')+'|'+(props.resetToken||0);if(focus!==lastFocus.current&&countries.features.length){lastFocus.current=focus;const r=regionData.features.find(f=>f.properties.id===props.region);let bounds=r?mapBounds(r):props.country?countryBounds(props.country)||mapBounds(countries.features.find(f=>f.properties.id===props.country)||{type:'Feature',properties:{},geometry:{type:'GeometryCollection',geometries:[]}}):WORLD;
  if(!r&&props.region){const row=props.regions.find(r=>r.id===props.region),point=row?mapRegionPoint(row.name.split(' · ')[0],countryLabels[props.country]||'',props.wines):undefined;if(point)bounds=[[point[1]-.3,point[0]-.2],[point[1]+.3,point[0]+.2]]}
- if(bounds)m.fitBounds(bounds,{padding:35,maxZoom:props.region?9:props.country==='USA'?4.5:6.7,duration:duration()});}
- },[ready,countries,regions,apps,props.country,props.region,props.countries,props.regions,props.wines,props.inventory,props.metric,showApps,appellation]);
+ if(props.subregion){const selectedAreas=scope;const combined:MapFeature={type:'Feature',properties:{},geometry:{type:'GeometryCollection',geometries:selectedAreas.map(f=>f.geometry)}};bounds=mapBounds(combined)||bounds}
+ if(bounds)m.fitBounds(bounds,{padding:35,maxZoom:props.subregion?11:props.region?9:props.country==='USA'?4.5:6.7,duration:duration()});}
+ },[ready,countries,regions,apps,props.country,props.region,props.countries,props.regions,props.wines,props.inventory,props.metric,props.subregion,props.resetToken,showApps,appellation]);
  const currentRegion=regions.features.find(f=>f.properties.country===props.country&&mapName(f.properties.name)===props.region.split('|')[1]);
  const selected=appellationMapData(apps,props.wines,props.inventory||[],props.metric).features.find(f=>f.properties.id===appellation);
- const choices=apps.features.filter(f=>(!props.region||mapName(f.properties.region)===props.region.split('|')[1])&&mapName(f.properties.name).includes(mapName(query))).sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'nb'));
- const choose=(id:string)=>{setAppellation(id);const feature=apps.features.find(f=>f.properties.id===id),bounds=feature&&mapBounds(feature);if(bounds)map.current?.fitBounds(bounds,{padding:55,maxZoom:11,duration:duration()})};
+ const choices=apps.features.filter(f=>(!props.region||featureSelection(f).region===props.region)&&mapName(f.properties.name).includes(mapName(query))).sort((a,b)=>a.properties.name.localeCompare(b.properties.name,'nb'));
+ const choose=(id:string)=>{setAppellation(id);const feature=apps.features.find(f=>f.properties.id===id);props.onSubregion?.(feature?featureSelection(feature).subregion:'');const bounds=feature&&mapBounds(feature);if(bounds)map.current?.fitBounds(bounds,{padding:55,maxZoom:11,duration:duration()})};
  return <div className="cellar-map-frame" data-swipe-ignore><div className="map-toolbar"><button type="button" onClick={()=>{props.onCountry('');props.onRegion('');setAppellation('');map.current?.fitBounds(WORLD,{duration:duration()})}}>Hele verden</button><span>Dra kartet · klyp eller bruk + / −</span><button type="button" onClick={()=>map.current?.fitBounds([[-13,34],[32,61]],{duration:duration()})}>Europa</button></div>
  <div ref={host} className="interactive-cellar-map" role="region" aria-label="Interaktivt kart over vinkjelleren"/>{!ready&&!error&&<div className="map-loading" role="status">Åpner Mapbox-kartet …</div>}{error&&<p className="map-status-error" role="alert">{error}</p>}
  <div className="wine-map-legend"><span><i className="legend-country"/>Landegrense</span><span><i className="legend-region"/>Region</span><span><i className="legend-appellation"/>Appellasjon</span>{props.country&&apps.features.length>0&&<label><input type="checkbox" checked={showApps} onChange={e=>setShowApps(e.target.checked)}/>Vis appellasjoner</label>}</div>
