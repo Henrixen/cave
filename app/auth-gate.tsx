@@ -4,6 +4,7 @@ import type {Session} from "@supabase/supabase-js";
 import {Wine,Lock,Delete} from "lucide-react";
 import {supabaseBrowser} from "../lib/supabase-browser";
 import Cave from "./cave";
+import {readCellar,type CellarSnapshot} from "../lib/cellar-storage";
 
 function Brand(){return <div className="auth-logo"><div className="brandmark"><Wine size={26}/></div><strong>cave<span>.</span></strong></div>}
 function AuthFrame({children}:{children:React.ReactNode}){return <main className="auth-screen"><div className="auth-card"><Brand/>{children}<div className="auth-footer"><Lock size={16}/> Privat tilgang · Supabase</div></div></main>}
@@ -12,16 +13,17 @@ const BACKGROUND_LOCK_MS=5*60*1000;
 export default function AuthGate(){
  const [session,setSession]=useState<Session|null>(null),[digits,setDigits]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[blockedUntil,setBlockedUntil]=useState(0),[now,setNow]=useState(Date.now()),[stage,setStage]=useState("Verifiserer koden …");
  const submitting=useRef(false),hiddenAt=useRef<number|null>(null),inputRef=useRef<HTMLInputElement>(null);
+ const initialCellar=useRef<Promise<CellarSnapshot|null>|null>(null),lastWarm=useRef(0);
  const blocked=Math.max(0,Math.ceil((blockedUntil-now)/1000));
  useEffect(()=>{
   const {data:{subscription}}=supabaseBrowser().auth.onAuthStateChange((event,next)=>{if(event==="SIGNED_OUT")setSession(null);if(event==="TOKEN_REFRESHED"&&next)setSession(current=>current?next:null)});
   return()=>subscription.unsubscribe();
  },[]);
  useEffect(()=>{if(!blockedUntil)return;const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer)},[blockedUntil]);
- useEffect(()=>{if(!session&&!busy&&!blocked)inputRef.current?.focus()},[session,busy,blocked]);
+ useEffect(()=>{if(!session&&!busy&&!blocked){inputRef.current?.focus();const now=Date.now();if(now-lastWarm.current>60000){lastWarm.current=now;void fetch('/api/pin-login',{method:'HEAD',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(4000)}).catch(()=>{})}}},[session,busy,blocked]);
  async function lock(){
   if(submitting.current)return;
-  submitting.current=true;setSession(null);setDigits("");setError("");setBusy(true);setStage("Låser Cave …");
+  submitting.current=true;initialCellar.current=null;setSession(null);setDigits("");setError("");setBusy(true);setStage("Låser Cave …");
   try{await supabaseBrowser().auth.signOut({scope:"local"})}catch{/* UI stays locked if the network is unavailable. */}
   finally{setBusy(false);submitting.current=false}
  }
@@ -48,14 +50,18 @@ export default function AuthGate(){
     setError(result.error||"Innlogging mislyktes. Prøv igjen.");return;
    }
    if(!result.access_token||!result.refresh_token)throw Error("Missing session");
+   // Start the authorized cellar read before waiting for setSession's user
+   // lookup. An error falls back to the normal read after SDK installation.
+   initialCellar.current=typeof result.user_id==='string'&&result.user_id?readCellar(result.user_id,result.access_token).catch(()=>null):null;
    setStage("Åpner kjelleren …");
    const {data,error}=await supabaseBrowser().auth.setSession({access_token:result.access_token,refresh_token:result.refresh_token});
    if(error||!data.session)throw error||Error("Missing session");
+   if(result.user_id&&data.session.user.id!==result.user_id)throw Error("Session owner mismatch");
    setBlockedUntil(0);setSession(data.session);
-  }catch{setError("Kunne ikke logge inn. Sjekk tilkoblingen og prøv igjen.")}
+  }catch{initialCellar.current=null;setError("Kunne ikke logge inn. Sjekk tilkoblingen og prøv igjen.")}
   finally{setDigits("");setBusy(false);submitting.current=false}
  }
- if(session)return <Cave userId={session.user.id} email={session.user.email||""} onLogout={lock} onLock={()=>void lock()}/>;
+ if(session)return <Cave initialCellar={initialCellar.current} userId={session.user.id} email={session.user.email||""} onLogout={lock} onLock={()=>void lock()}/>;
  return <AuthFrame>
   <h1>Min vinkjeller</h1><p>Skriv inn din firesifrede kode.</p>
   <div className="pin-entry">

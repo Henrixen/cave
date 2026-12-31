@@ -32,6 +32,14 @@ function failed(step:string,error:unknown,message:string,fallback='unexpected_fa
  const detail=code==='invalid_api_key'?'Supabase-tilgangen er feil konfigurert.':code==='otp_expired'?'Innloggingsnøkkelen er utløpt eller erstattet av en annen innlogging.':rateLimited?'Supabase har midlertidig begrenset innloggingen. Prøv igjen senere.':message;
  return reply({error:detail+' Feilkode: '+code+'. Referanse: '+reference,code,reference},rateLimited?429:503,rateLimited?60:undefined);
 }
+let lastWarm=0;
+// Start the runtime and the outbound connection while the keypad is visible.
+// This endpoint never claims an attempt, checks a PIN or creates a session.
+export async function HEAD(){
+ const now=Date.now();
+ if(now-lastWarm>60000){lastWarm=now;after(async()=>{try{await fetch(supabaseUrl+'/auth/v1/health',{headers:{apikey:publishableKey},cache:'no-store',signal:AbortSignal.timeout(3000)})}catch{/* Warming is optional; POST remains authoritative. */}})}
+ return new Response(null,{status:204,headers:{'Cache-Control':'no-store, private'}});
+}
 export async function POST(request:Request){
  // Require the PIN to be explicitly provided with a JSON POST.
  if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))return reply({error:"Ugyldig forespørsel."},415);
@@ -67,6 +75,6 @@ export async function POST(request:Request){
   if(!session?.access_token||!session.refresh_token||!session.user)return failed(step,null,"Supabase returnerte ingen fullstendig innloggingsøkt.","missing_session");
   if(session.user.id!==account.data)return failed(step,null,"Innloggingen ble stoppet fordi økten tilhører en annen konto.","owner_mismatch");
   after(async()=>{await admin.rpc("cave_reset_pin_attempts")});
-  return reply({access_token:session.access_token,refresh_token:session.refresh_token});
+  return reply({access_token:session.access_token,refresh_token:session.refresh_token,user_id:session.user.id});
  }catch(error){return failed(step,error,"Kunne ikke koble til innloggingen. Prøv igjen senere.","network_error")}
 }

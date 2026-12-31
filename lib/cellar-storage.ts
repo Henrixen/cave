@@ -1,4 +1,6 @@
 "use client";
+import {createClient} from "@supabase/supabase-js";
+import {supabaseUrl,publishableKey} from "./config";
 import {safeWineImageURL} from "./wine-details";
 import {supabaseBrowser} from "./supabase-browser";
 import {wines,type State,type Wine} from "../app/data";
@@ -38,8 +40,13 @@ export async function photoUrl(photo:string){
  if(error||!data)return "";
  signed.set(path,{url:data.signedUrl,expires:Date.now()+3000000});return data.signedUrl;
 }
-export async function readCellar(userId:string):Promise<{state:State|null;revision:number}>{
- const {data,error}=await supabaseBrowser().from("cave_app_state").select("state,revision").eq("user_id",userId).maybeSingle();
+export type CellarSnapshot={state:State|null;revision:number};
+export async function readCellar(userId:string,accessToken?:string):Promise<CellarSnapshot>{
+ // A read-only bootstrap request can use the session just verified by our
+ // server while the browser SDK installs it. Supabase still enforces RLS.
+ // The scoped client is discarded; no token or private data is persisted.
+ const client=accessToken?createClient(supabaseUrl,publishableKey,{accessToken:async()=>accessToken}):supabaseBrowser();
+ const {data,error}=await client.from("cave_app_state").select("state,revision").eq("user_id",userId).maybeSingle();
  if(error)throw Error(error.message);
  return {state:(data?.state as State)??null,revision:data?.revision??0};
 }
