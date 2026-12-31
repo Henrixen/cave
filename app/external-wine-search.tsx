@@ -1,4 +1,5 @@
 "use client";
+import RegionalVintageBadge from "./regional-vintage-badge";
 import {wineDisplayName} from "../lib/wine-location";
 import VinmonopoletSettings from "./vinmonopolet-settings";
 import WineAddPanel from "./wine-add-panel";
@@ -132,7 +133,7 @@ export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=fa
  {!!allGroups.length&&!picked&&<WineRefinements wines={allGroups.flatMap(g=>[...g.variants,g.match])} value={facets} onChange={setFacets}/>}
  {!!groups.length&&!picked&&<><div className="result-list" aria-label="Søkeresultater">{groups.map(group=>{const m=group.match;return <button className="wine-hit" key={group.key} data-wine-key={group.key} disabled={busy} onClick={()=>open(group)}>
  <WineHitPhoto match={m} reference={group.variants.some(v=>labelMatchesWine(v,labelIdentity))?labelPhoto:undefined} onVisible={automaticImage} onBroken={failedImage} requestKey={searched}/>
- <span className="hit-info">{m.producer&&<small className="hit-producer">{m.producer}</small>}<b>{wineDisplayName(m)}{m.vintage?" "+m.vintage:""}</b><span>{[m.type,wineOrigin(m),m.volumeMl?(m.volumeMl/10).toLocaleString("nb-NO")+" cl":""].filter(Boolean).join(" · ")}</span>{m.vintageBasis==="requested"&&<small>{m.vintage} valgt</small>}<small className="hit-sources">{(m.sources||[m.external]).filter(x=>x.archiveYear).map(x=>providerName(x.provider)+(x.archiveYear?" · arkiv "+x.archiveYear:"")).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")}</small></span>
+ <span className="hit-info">{m.producer&&<small className="hit-producer">{m.producer}</small>}<b>{wineDisplayName(m)}{m.vintage?" "+m.vintage:""}</b><span>{[m.type,wineOrigin(m),m.volumeMl?(m.volumeMl/10).toLocaleString("nb-NO")+" cl":""].filter(Boolean).join(" · ")}</span>{m.vintageBasis==="requested"&&<small>{m.vintage} valgt</small>}<RegionalVintageBadge wine={m}/><small className="hit-sources">{(m.sources||[m.external]).filter(x=>x.archiveYear).map(x=>providerName(x.provider)+(x.archiveYear?" · arkiv "+x.archiveYear:"")).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")}</small></span>
  {m.external.rating===undefined&&m.external.critics?.[0]&&<span className="hit-rating"><b>{m.external.critics[0].score}</b><small>Wine Enthusiast · arkiv</small></span>}{m.external.rating!==undefined&&<span className="hit-rating"><b>★ {m.external.rating.toLocaleString("nb-NO",{maximumFractionDigits:2})}</b>{!m.external.vintage&&<small>Generell rating</small>}</span>}
  </button>})}</div></>}
  {hasNext&&!picked&&<button className="button outline full" disabled={searchBusy||query.trim()!==searched} onClick={()=>void search(true)}>Vis flere</button>}

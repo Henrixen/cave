@@ -1,19 +1,20 @@
 "use client";
+import ItalyWineGuide from "./italy-wine-guide";
 import BottleStyleMap from "./bottle-style-map";
 import {useMemo,useState} from "react";
-import { BookOpen, Clock, Grape, Search, SlidersHorizontal, Wine as WineIcon, Sparkles, ChevronRight, CircleHelp, Flower2, ChartBar, LayoutGrid, X, Check } from "lucide-react";
+import { BookOpen, Clock, Grape, Search, SlidersHorizontal, Wine as WineIcon, Sparkles, ChevronRight, CircleHelp, Flower2, ChartBar, LayoutGrid, X, Check,Globe } from "lucide-react";
 import {grapes,type Wine} from "./data";
 import {aging,aromaFamilies,aromaMatch,bodyGroups,canonicalGrape,styles,sweetness,sameAroma,type Style,type AromaFamily} from "./knowledge-data";
 
-export const guideTabs=["Aromahjul","Lagring","Fylde","Sødme","Vinstiler","Stilkart"] as const;
-export const guideIcons={Aromahjul:Flower2,Lagring:Clock,Fylde:ChartBar,Sødme:SlidersHorizontal,Vinstiler:WineIcon,Stilkart:ChartBar};
+export const guideTabs=["Aromahjul","Lagring","Fylde","Sødme","Vinstiler","Stilkart","Italia"] as const;
+export const guideIcons={Aromahjul:Flower2,Lagring:Clock,Fylde:ChartBar,Sødme:SlidersHorizontal,Vinstiler:WineIcon,Stilkart:ChartBar,Italia:Globe};
 const styleTypes=["Rød","Hvit","Rosé","Musserende","Dessert"];
 const filterTypes=["Alle",...styleTypes];
 const typeLabels:Record<string,string>={Rød:"Rødvin",Hvit:"Hvitvin",Rosé:"Rosé",Musserende:"Musserende",Dessert:"Dessert / sterkvin",Alle:"Alle"};
 const typeColors:Record<string,string>={Rød:"#843c4e",Hvit:"#bb9d47",Rosé:"#c66b83",Musserende:"#a28e5c",Dessert:"#77466f"};
 const lower=(s:string)=>s.toLocaleLowerCase("nb-NO");
 const familyFor=(term:string)=>aromaFamilies.findIndex(f=>f.terms.some(t=>sameAroma(t,term))||sameAroma(f.name,term));
-type Props={tab:string;setTab:(tab:string)=>void;wines:Wine[];onWine:(wine:Wine)=>void;onGrape:(grape:string)=>void;cellarIds:string[]};
+type Props={tab:string;setTab:(tab:string)=>void;wines:Wine[];onWine:(wine:Wine)=>void;onGrape:(grape:string)=>void;cellarIds:string[];onRegion?:(name:string)=>void};
 
 function GuideFilter({value,onChange,all=true}:{value:string;onChange:(value:string)=>void;all?:boolean}){
  return <div className="guide-type-filter" role="group" aria-label="Vintype">{(all?filterTypes:styleTypes).map(t=><button key={t} className={value===t?"active":""} aria-pressed={value===t} onClick={()=>onChange(t)}>{t!=="Alle"&&<i style={{background:typeColors[t]}}/>}{typeLabels[t]}</button>)}</div>
@@ -50,7 +51,7 @@ function WineResults({items,cellarIds,onWine}:{items:Wine[];cellarIds:string[];o
  return <div className="guide-wine-results">{items.map(w=><button key={w.id} onClick={()=>onWine(w)} className="guide-wine-row"><i style={{background:typeColors[w.type]||"#a49789"}}/><div><strong>{w.name} {w.vintage||"NV"}</strong><small>{w.producer} · {w.region}</small></div>{cellarIds.includes(w.id)&&<span className="cellar-indicator" title="I kjelleren">I kjelleren</span>}<ChevronRight size={17}/></button>)}</div>
 }
 
-export default function WineGuide({tab,setTab,wines,onWine,onGrape,cellarIds}:Props){
+export default function WineGuide({tab,setTab,wines,onWine,onGrape,cellarIds,onRegion}:Props){
  const [family,setFamily]=useState(0),[term,setTerm]=useState<string|null>(null),[aromaType,setAromaType]=useState("Alle"),[styleType,setStyleType]=useState("Hvit"),[selectedStyle,setSelectedStyle]=useState("white-rich"),[bodyQuery,setBodyQuery]=useState(""),[ageSort,setAgeSort]=useState("referanse"),[sweetType,setSweetType]=useState("Rød"),[sweetIndex,setSweetIndex]=useState(1);
  const selectAroma=(f:number,t:string|null=null)=>{setFamily(f);setTerm(t)};
  const openStyle=(id:string)=>{let s=styles.find(s=>s.id===id);if(!s)return;setStyleType(s.type);setSelectedStyle(id);setTab("Vinstiler")};
@@ -65,6 +66,7 @@ export default function WineGuide({tab,setTab,wines,onWine,onGrape,cellarIds}:Pr
  const sweetKey=sweetType==="Rød"?"red":sweetType==="Hvit"?"white":sweetType==="Rosé"?"rose":sweetType==="Musserende"?"spark":"dessert";
  const sweet=sweetness[sweetIndex];
  function openBody(name:string){if(name==="Valpolicella"){openStyle("red-light");return}if(name==="Rhône / GSM"){openStyle("red-fruit");return}if(name==="Bordeaux-blanding"){openStyle("red-structure");return}onGrape(name==="Grenache / Garnacha"?"Grenache":canonicalGrape(name))}
+ if(tab==="Italia")return <ItalyWineGuide onRegion={onRegion}/>;
  return <div className="wine-guide">
  {tab==="Stilkart"&&<BottleStyleMap onGrape={onGrape}/>}
  {tab==="Aromahjul"&&<>

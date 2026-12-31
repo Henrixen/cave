@@ -1,3 +1,4 @@
+import {vmpSearchQueries,matchesWineQuery} from "../../../lib/wine-query";
 import {searchArchive,archiveDetail,type ArchiveProvider} from "../../../lib/wine-archives";
 import archiveManifest from "../../../data/wine-archives/manifest.json";
 import {searchName} from "../../../lib/wine-search";
@@ -73,10 +74,18 @@ export async function GET(req:Request){
     const cached=await cachedVMPSearch(q,user.id,page,limit);
     if(cached)return {provider:p,...cached};
     const numeric=/^\d{1,12}$/.test(q);
-    const params=new URLSearchParams({maxResults:String(limit),start:String((page-1)*limit)});
-    params.set(numeric?"productId":"productShortNameContains",q);
-    const result=await fetchVMP(params,user.id);await cacheVMP(result.rows,user.id);
-    return {provider:p,matches:result.rows.map(normalizeVMP).filter((m):m is NonNullable<typeof m>=>!!m),hasNext:result.total!==undefined?page*limit<result.total:result.rows.length===limit};
+    let last:any={provider:p,matches:[],hasNext:false};const searchStarted=Date.now();
+    for(const candidate of vmpSearchQueries(q)){
+     if(Date.now()-searchStarted>20000)break;
+     const batchSize=96,offset=(page-1)*limit,batchStart=Math.floor(offset/batchSize)*batchSize,withinBatch=offset%batchSize;
+     const params=new URLSearchParams({maxResults:String(numeric?1:batchSize),start:String(numeric?0:batchStart)});
+     params.set(numeric?"productId":"productShortNameContains",candidate);
+     const result=await fetchVMP(params,user.id);await cacheVMP(result.rows,user.id).catch(()=>{});
+     const matches=result.rows.map(normalizeVMP).filter((m):m is NonNullable<typeof m>=>!!m&&(numeric||matchesWineQuery(m,q)));
+     last={provider:p,matches:matches.slice(withinBatch,withinBatch+limit),hasNext:withinBatch+limit<matches.length||result.rows.length===batchSize};
+     if(matches.length)return last;
+    }
+    return last;
    }catch(e:any){return {provider:p,error:e.message,matches:[],hasNext:false}}
   }
   if(!key(p))return {provider:p,error:"Ikke konfigurert",matches:[],hasNext:false};

@@ -1,0 +1,52 @@
+Cave — søk, årgangsskala, kamera og enklere uttak
+
+Denne pakken inneholder bare nye og endrede filer, inkludert to nye bilder.
+Pakk ut og kopier innholdet til prosjektroten. Erstatt filer med samme navn,
+last opp filene til GitHub og bygg/deploy som vanlig i Vercel.
+Ingen nye miljøvariabler, avhengigheter eller SQL-migreringer er nødvendige.
+Behold eksisterende Mapbox- og API-konfigurasjon. Ingen nøkler er inkludert.
+
+Søk:
+- Delt normalisering for aksenter, tegnsetting og Château/Ch./St./Saint.
+- Samme søkematching i søket, skanneren og kjellerlisten.
+- Vinmonopolets lokale indeks bruker et avgrenset kandidatsøk og matcher også
+  opplysninger om opprinnelse. Store søk fortsetter mot API-et.
+- Når fullt produktnavn gir null treff i API-et, prøves et særpreget navneord.
+  Resultater filtreres fortsatt på identitet og angitt opprinnelse. Ingen
+  spesialoppføring for Saint-Christophe er lagt inn i selve appen.
+- Vurderinger, årganger og ulike cuvéer holdes fortsatt atskilt.
+
+Årgang:
+En farget 1–10-skala med markør vises i treff, legge-til-panelet og vinprofilen.
+Den bruker eksisterende regionale Vinmonopolet-tabeller. Bordeaux/Médoc 2019
+matches til vestbredden. Manglende eller tvetydige data vises som ukjent; de
+fylles ikke med en antatt vurdering. Dette er regionens årgang, ikke vinrating.
+
+Kamera og bilder:
+Skanneren ber om kamera direkte når den åpnes. Første gang må kameratilgang
+fortsatt gis. Kameraet stoppes ved bytte av app og gjenopptas ikke automatisk
+etter bakgrunnskjøring. Etikett, strekkode, vinliste og kvittering beholdes.
+Bilder bruker et spesifikt bildeformat-filter uten capture-attributt. Appen
+legger ikke inn en egen valgmeny. Den endelige native bildevelgeren styres av
+nettleser/iOS; webappen kan ikke garantere å hoppe over alle systemvalg.
+
+Navigering og forside:
+Høyresveip helt fra venstrekanten åpner sidemenyen før tilbake-navigering.
+Sveip ellers på siden følger tilbakehistorikken og får synlig sidebevegelse.
+Kamerabilde, skjemaer, kart og kontroller som selv bruker sveiping skjermes.
+Vinkjellerbildet på forsiden er AI-generert. Bildeseksjonen er lavere.
+Inn/ut har runde fargede ikoner. Årganger og Statistikk erstatter snarveiene til
+Søk og Kjelleren, som fortsatt ligger i bunnmenyen.
+
+Vinunivers og uttak:
+Italia-fanen viser bildet du la ved, med større visning og lenker til de
+italienske regionene som allerede finnes i atlaset. Originalgrafikk: Invaluable.
+Trekk ut vin på forsiden åpner en søkbar kjellerliste. Velg flere viner og
+antall per vin, eller velg skanning. Hele uttaket valideres mot gjeldende
+beholdning før en samlet oppdatering. Profiler, notater og historikk beholdes.
+
+Kontroll:
+TypeScript, produksjonsbygg og regresjonstester med simulerte nettverks-,
+DOM- og kamerakall. Private produksjonsnøkler og din live Vinmonopolet-indeks
+har ikke vært tilgjengelige for en ende-til-ende-test. iPhone-kamera og den
+native bildevelgeren er ikke fysisk testet i dette miljøet.

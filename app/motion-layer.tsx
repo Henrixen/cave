@@ -6,7 +6,7 @@ export default function MotionLayer({visible,children,onClose}:{visible:boolean;
  const [retained,setRetained]=useState(visible),content=useRef(children),root=useRef<HTMLDivElement>(null),previous=useRef<HTMLElement|null>(null),touch=useRef<TouchPoint|null>(null);
  if(visible)content.current=children;
  useEffect(()=>{
-  if(visible){setRetained(true);return}
+  if(visible){root.current?.removeAttribute("data-swipe-dismiss");setRetained(true);return}
   const timer=setTimeout(()=>setRetained(false),220);return()=>clearTimeout(timer);
  },[visible]);
  useEffect(()=>{
@@ -17,7 +17,7 @@ export default function MotionLayer({visible,children,onClose}:{visible:boolean;
   return()=>{activeLayers=Math.max(0,activeLayers-1);if(!activeLayers)document.documentElement.classList.remove("cave-modal-open");clearTimeout(timer);const active=document.activeElement;if(active===document.body||root.current?.contains(active)){const target=previous.current;if(target?.isConnected)target.focus({preventScroll:true})}};
  },[visible]);
  if(!visible&&!retained)return null;
- return <div ref={root} className="motion-layer" data-state={visible?"open":"closing"} aria-hidden={!visible} inert={!visible} onTouchStart={e=>{touch.current=null;if(e.touches.length!==1||blocksSwipe(e.target))return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchCancel={()=>{touch.current=null}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(visible&&t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1&&onClose){e.stopPropagation();e.preventDefault();onClose()}}} onKeyDown={e=>{
+ return <div ref={root} className="motion-layer" data-state={visible?"open":"closing"} aria-hidden={!visible} inert={!visible} onTouchStart={e=>{touch.current=null;if(e.touches.length!==1||blocksSwipe(e.target))return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchMove={e=>{const first=touch.current,t=e.touches[0];if(!visible||!first||!t)return;const dx=t.clientX-first.x,dy=t.clientY-first.y;const panel=root.current?.querySelector<HTMLElement>('.overlay>.dialog,.overlay>.detail-panel');if(panel&&dx>15&&dx>Math.abs(dy)*1.65){panel.style.transition="none";panel.style.translate=Math.min(220,dx*.7)+"px 0"}}} onTouchCancel={()=>{touch.current=null;const panel=root.current?.querySelector<HTMLElement>('.dialog,.detail-panel');if(panel){panel.style.transition="translate .2s ease-out";panel.style.translate=""}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;const panel=root.current?.querySelector<HTMLElement>(".dialog,.detail-panel");if(panel){panel.style.transition="translate .2s ease-out";panel.style.translate=""}if(visible&&t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1&&onClose){e.stopPropagation();e.preventDefault();root.current?.setAttribute("data-swipe-dismiss","true");onClose()}}} onKeyDown={e=>{
   if(!visible)return;
   if(e.key==="Escape"&&onClose&&!root.current?.querySelector('.label-lightbox')){e.stopPropagation();onClose()}
   if(e.key==="Tab"){

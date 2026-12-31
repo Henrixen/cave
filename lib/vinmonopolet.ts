@@ -1,3 +1,4 @@
+import {wineSearchAnchor,matchesWineQuery} from "./wine-query";
 import {enrichWineReference} from "./wine-reference";
 import {normalizeWineLocation} from "./wine-location";
 import {validVintage,type WineMatch} from "../app/wine-data";
@@ -71,13 +72,13 @@ export async function cacheVMP(rows:any[],userId:string){
 export async function cachedVMPSearch(query:string,userId:string,page:number,limit:number){
  try{
  const admin=adminClient();if(!admin)return null;
- const words=query.normalize("NFKC").split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>=2&&!/^(19|20)\d{2}$/.test(x)).slice(0,6);
- if(!words.length||/^\d+$/.test(query))return null;
- let request=admin.from("cave_vmp_products").select("raw_product",{count:"exact"}).eq("user_id",userId);
- for(const word of words)request=request.ilike("raw_product->basic->>productShortName","%"+word+"%");
- const result=await request.order("product_id").range((page-1)*limit,page*limit-1);
- if(result.error||!result.data?.length)return null;
- const matches=result.data.map((row:any)=>normalizeVMP(row.raw_product)).filter((m:WineMatch|null):m is WineMatch=>!!m);
- return matches.length?{matches,hasNext:typeof result.count==="number"&&page*limit<result.count}:null;
+ const anchor=wineSearchAnchor(query).replace(/[^\p{L}\p{N} ]/gu,"").trim();
+ if(!anchor||/^\d+$/.test(query))return null;
+ // A bounded candidate search; qualifiers and origin are matched after normalisation.
+ const request=admin.from("cave_vmp_products").select("raw_product",{count:"exact"}).eq("user_id",userId).ilike("raw_product->basic->>productShortName","%"+anchor+"%");
+ const result=await request.order("product_id").range(0,239);
+ if(result.error||!result.data?.length||(result.count||0)>240)return null;
+ const matches=result.data.map((row:any)=>normalizeVMP(row.raw_product)).filter((m:WineMatch|null):m is WineMatch=>!!m&&matchesWineQuery(m,query));
+ return matches.length?{matches:matches.slice((page-1)*limit,page*limit),hasNext:page*limit<matches.length}:null;
  }catch{return null}
 }

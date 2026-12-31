@@ -1,3 +1,4 @@
+import {matchesWineQuery} from "./wine-query";
 import {mergeVinmonopoletProfile} from "./vinmonopolet-profile";
 import {validVintage,wineTitle,type WineMatch,type ExternalSource,type WineHitGroup} from "../app/wine-data";
 export function searchVintage(query:string):number|undefined{
@@ -76,5 +77,5 @@ export function combinedWineHits(matches:WineMatch[],year?:number):WineHitGroup[
  }
  return groups.map(g=>({...g,match:combineWine(g.variants,year)})).sort((a,b)=>Number(b.match.vintageBasis==="source")-Number(a.match.vintageBasis==="source")||completeness(b.match)-completeness(a.match));
 }
-export function searchableWine(m:WineMatch,query:string){if(/\bpromis\b/i.test(query)&&/gaja|marcanda/i.test(query)){const title=norm(wineTitle(m));return /\bpromis\b/.test(title)&&/\b(gaja|marcanda)\b/.test(title)}const words=norm(searchName(query)).split(" ").filter(Boolean);const text=norm([wineTitle(m),m.country,m.region,m.appellation].filter(Boolean).join(" "));return words.every(word=>text.includes(word))}
+export function searchableWine(m:WineMatch,query:string){if(/\bpromis\b/i.test(query)&&/gaja|marcanda/i.test(query)){const title=norm(wineTitle(m));return /\bpromis\b/.test(title)&&/\b(gaja|marcanda)\b/.test(title)}return matchesWineQuery(m,searchName(query))}
 export function displayWineTitle(m:WineMatch,year?:number){let title=wineTitle(m);const old=searchVintage(title);if(old)title=title.replace(new RegExp("\\b"+old+"\\b","g"),"").trim();return [title,year||m.vintage||""].filter(Boolean).join(" ")}

@@ -1,4 +1,5 @@
 "use client";
+import {matchesWineQuery} from "../lib/wine-query";
 import {swipeDirection,blocksSwipe,type TouchPoint} from "../lib/swipe";
 import WineAddPanel from "./wine-add-panel";
 import WineHitPhoto from "./wine-hit-photo";
@@ -50,7 +51,7 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
  function resume(scan:ScanRecord){job.current++;latestScan.current=scan;setPhoto("");setBarcode("");setBarcodeMatch(null);setQuery(scan.query);setLabelVintage(scan.vintage);setLabelText("");setHistoryOpen(false);setLabelIdentity(undefined);setProfileOpen(false);setMessage("");setSearched(true);setSearchId(n=>n+1)}
  const gtin=(value:string)=>value.replace(/\D/g,"").padStart(14,"0");
  const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
- const local=wines.filter(w=>barcode?gtin(w.barcode||"")===gtin(barcode):query.trim().length>1&&norm(query).split(/\W+/).filter(Boolean).every(token=>norm([w.name,w.producer,w.vintage,w.region].join(" ")).includes(token))&&(!labelVintage||mode!=="out"||w.vintage===labelVintage)).slice(0,15);
+ const local=wines.filter(w=>barcode?gtin(w.barcode||"")===gtin(barcode):query.trim().length>1&&matchesWineQuery(w,query)&&(!labelVintage||mode!=="out"||w.vintage===labelVintage)).slice(0,15);
  function search(){if(query.trim().length<2)return;setSearched(true);setSearchId(n=>n+1)}
  async function foundCode(value:string){
   setBarcodeMatch(null);setBarcode(value);setMessage("Strekkode "+value+" lest.");
@@ -106,7 +107,7 @@ export default function Scanner({mode,wines,close,onMode,onPick,onNew,onMenu,onW
 
  <form className="unified-search" onSubmit={e=>{e.preventDefault();search()}}><Search size={19}/><input aria-label="Vinnavn, produsent eller årgang" placeholder={mode==="out"?"Søk i kjelleren":"Vin, produsent eller årgang"} value={query} maxLength={120} onChange={e=>{setQuery(e.target.value);setBarcode("")}}/><button className="button primary" disabled={busy||query.trim().length<2}>Søk</button></form>
  {!!query.trim()&&!photo&&<div className="scan-quick-tools"><button className="text-link" onClick={()=>{job.current++;setBusy(false);setQuery("");setSearched(false);setMessage("");setBarcodeMatch(null)}}>Kamera / bilde</button><button className="text-link" onClick={openHistory}>Historikk</button></div>}
- {!historyOpen&&!photo&&!query.trim()&&<ScanCamera pauseToken={searchId} documentsEnabled={true} kind={captureKind} onKind={setCaptureKind} onImage={captureKind==="menu"||captureKind==="receipt"?menuImage:identify} onFile={file=>void chooseFile(file)} onBarcode={foundCode} onHistory={openHistory} busy={busy}/>}
+ {!historyOpen&&!photo&&!query.trim()&&<ScanCamera autoStart pauseToken={searchId} documentsEnabled={true} kind={captureKind} onKind={setCaptureKind} onImage={captureKind==="menu"||captureKind==="receipt"?menuImage:identify} onFile={file=>void chooseFile(file)} onBarcode={foundCode} onHistory={openHistory} busy={busy}/>}
  {photo&&<div className="scan-return-actions"><button className="button outline" disabled={busy} onClick={()=>{job.current++;setPhoto("");setSearched(false);setMessage("");setQuery("");setLabelText("");setBarcodeMatch(null);latestScan.current=null}}>Nytt bilde</button><button className="button outline" disabled={busy} onClick={openHistory}>Historikk</button></div>}
  {photo&&<button className="label-preview" onClick={()=>setFullPhoto(true)} aria-label="Vis etikettbildet i full størrelse"><img src={photo} alt="Etikettbildet ditt"/><span>{busy?"Leser …":"Se bildet"}</span></button>}
  {message&&<p className="scan-feedback" role="status" aria-live="polite">{message}</p>}

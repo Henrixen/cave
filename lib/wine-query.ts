@@ -1,0 +1,10 @@
+/** Shared search normalisation, separate from conservative wine identity matching. */
+export function queryText(value:string){return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(?:chateau|ch\.?|domaine|dom\.?)\s+/g,' ').replace(/\bst[.\s-]+/g,'saint ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ')}
+export function wineQueryWords(value:string){return queryText(value).replace(/\b(?:19|20)\d{2}\b/g,' ').replace(/\bcru bourgeois(?: superieur| exceptionnel)?\b/g,' ').split(' ').filter(Boolean)}
+export function matchesWineQuery(wine:{name:string;producer?:string;country?:string;region?:string;appellation?:string;classification?:string;type?:string;external?:{id:string};barcode?:string;grapes?:string[];vintage?:number},query:string){
+ if(/^\d{5,14}$/.test(query.trim())&&(wine.external?.id===query.trim()||wine.barcode===query.trim()))return true;
+ const text=queryText([wine.name,wine.producer,wine.country,wine.region,wine.appellation,wine.classification,wine.type,wine.vintage,wine.barcode,wine.grapes?.join(" ")].filter(Boolean).join(' '));return wineQueryWords(query).every(word=>text.includes(word));
+}
+const generic=new Set(['saint','sainte','grand','grande','cru','bourgeois','superieur','exceptionnel','reserve','selection','rouge','blanc','red','white','vin','wine','bordeaux','medoc','france','italia','italy','toscana','bourgogne','champagne','della','delle','des','les','de','du','la','le']);
+export function wineSearchAnchor(query:string){const original=query.replace(/\b(?:19|20)\d{2}\b/g,' ').match(/[\p{L}\p{N}]+/gu)||[];const words=original.filter(w=>!generic.has(queryText(w))&&!/^(chateau|ch|dom|domaine)$/i.test(queryText(w)));return [...words].sort((a,b)=>b.length-a.length)[0]||original.filter(w=>queryText(w).length>2).sort((a,b)=>b.length-a.length)[0]||query.trim()}
+export function vmpSearchQueries(query:string){if(/^\d{1,12}$/.test(query.trim()))return [query.trim()];const anchor=wineSearchAnchor(query),choices=[query.trim(),anchor,queryText(anchor)].filter(Boolean);return choices.filter((value,i)=>choices.findIndex(x=>x.toLowerCase()===value.toLowerCase())===i).slice(0,3)}
