@@ -5,7 +5,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
 export const metadata:Metadata={
  title:"Cave — Min vinkjeller",description:"Din private vinsamling, vinatlas og årgangsguide.",
- manifest:"/manifest.webmanifest",icons:{icon:"/icon-192.png",apple:"/apple-touch-icon.png"},
+ manifest:"/manifest.webmanifest",icons:{icon:"/icon-192.png?v=cave-bottle-2",apple:"/apple-touch-icon.png?v=cave-bottle-2"},
  appleWebApp:{capable:true,title:"Cave",statusBarStyle:"default"}
 };
 export const viewport:Viewport={width:"device-width",initialScale:1,themeColor:"#672f3b"};

@@ -805,3 +805,74 @@ main[data-page-motion=back]>.wine-search-page:not([hidden]){animation:cave-page-
 @media(max-width:900px){.desktop-home-search{display:none}.geography-filters{gap:8px}.geography-filters select{font-size:12px;padding:10px 7px}}
 @media(max-width:600px){.cellar-statistics .cellar-stat-totals{gap:6px;flex-wrap:nowrap}.cellar-statistics .cellar-stat-totals>div{flex:1;min-width:0;padding:8px 7px;gap:5px;flex-direction:column;align-items:center;border-radius:12px}.cellar-statistics .cellar-stat-totals strong{font-size:22px}.cellar-statistics .cellar-stat-totals span{font-size:10px}.stats-reset{font-size:11px;padding:10px 12px;gap:5px}.geography-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.geography-filters>label:last-child{grid-column:1/-1}.geography-overview{gap:8px}.geography-overview .country-statistics,.geography-overview .map-region-inspector{padding:12px}.geography-overview h2{font-size:21px}.geography-overview p{font-size:11px}.geography-overview .cellar-bar{font-size:11px;gap:5px}.geography-overview .country-statistics .cellar-bar{grid-template-columns:18px 1fr auto}.geography-overview .bottle-count-circle{width:24px;height:24px;min-width:24px;font-size:11px}.geography-selection{flex-wrap:wrap;gap:8px;text-align:center}.cellar-statistics .interactive-cellar-map{height:410px}}
 .sidebar nav{min-height:0;overflow-y:auto;scrollbar-width:thin}
+
+/* Quiet navigation: room for every destination, one compact sync indicator. */
+.sidebar{height:100dvh;padding-top:20px;padding-bottom:16px;overflow:hidden}
+.sidebar .brand{padding-bottom:20px;flex:none}.sidebar nav{flex:1;min-height:0;gap:4px;overflow-y:auto}
+.sidebar nav button{padding:11px 12px;min-height:40px;flex:none}
+.mobile-settings-link,.mobile-sidebar-actions{display:none!important}
+.sync-indicator{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;flex:none;border-radius:50%;border:1px solid color-mix(in srgb,var(--wine) 23%,transparent);color:var(--wine);background:transparent}
+.sync-indicator.is-synced{color:var(--wine)}.sync-indicator.is-offline{color:#b26c50;border-color:currentColor}.sync-indicator.is-pending svg{animation:cave-sync-turn 1.5s linear infinite}
+.app-footer{margin-top:16px}
+@keyframes cave-sync-turn{to{transform:rotate(360deg)}}
+/* No native white scrollbar tracks or arrow buttons inside the app. */
+html,.app *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+html.is-scrolling,.app .is-scrolling{scrollbar-color:color-mix(in srgb,var(--gold) 52%,transparent) transparent}
+html::-webkit-scrollbar,.app ::-webkit-scrollbar{width:4px;height:4px}
+html::-webkit-scrollbar-track,.app ::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb,.app ::-webkit-scrollbar-thumb{background:transparent;border:0;border-radius:20px}
+html.is-scrolling::-webkit-scrollbar-thumb,.app .is-scrolling::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--gold) 52%,transparent)}
+html::-webkit-scrollbar-button,.app ::-webkit-scrollbar-button{display:none;width:0;height:0}
+@media(max-width:680px){.sidebar{padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}.sidebar .brand{padding-bottom:18px}.sidebar nav{gap:2px}.sidebar nav button{padding:10px 12px;min-height:39px}.mobile-settings-link{display:flex!important}.mobile-sidebar-actions{display:flex!important;align-items:center;justify-content:space-between;gap:15px;padding:16px 10px 0;margin:0;flex:none}.sidebar-scan-circle{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--wine);color:#fff;border:1px solid #ad8c7b}.mobile-sidebar-actions .sync-indicator{color:#ddcdb6;border-color:#79645e}.top-actions{gap:9px}.top-actions .sync-indicator{width:27px;height:27px}}
+@media(max-height:730px) and (min-width:681px){.sidebar{padding:15px 13px}.sidebar .brand{padding-bottom:15px}.sidebar nav{gap:2px}.sidebar nav button{padding:8px 10px;min-height:36px}}
+
+/* A single scroll surface for the whole scanner; results never scroll over ratings. */
+.refined-search.scan-camera-dialog.scan-experience{height:min(900px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);padding-bottom:0;border-radius:22px}
+.scan-experience>.modal-header{flex:none;margin-bottom:0;padding-top:17px;padding-bottom:17px}
+.scan-experience .scanner-content{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:auto;padding-right:4px}
+.scan-experience .scanner-results{display:block;overflow:visible;flex:none;min-height:0;padding-right:0;scrollbar-gutter:auto;max-height:none}
+.scan-experience .result-list{overflow:visible;max-height:none}
+.scan-dialog-footer{flex:none;border-top:1px solid var(--line);padding:9px 0 11px;background:var(--card);display:flex;justify-content:center}
+.scan-experience .scan-dialog-footer .manual-add{margin:0;padding:8px 14px;font-size:13px}
+.scan-experience .unified-search{margin:14px 0;min-height:48px}
+.scan-experience .scan-return-actions{margin:10px 0;gap:8px}.scan-experience .scan-return-actions .button{min-height:34px;padding:7px 11px;font-size:12px}
+.scan-experience .scan-camera-shell{border-radius:17px;background:#211f20;margin-bottom:14px}
+.refined-search.scan-experience .scan-optical,.refined-search.scan-experience .camera-active .scan-optical{height:clamp(250px,46dvh,470px);min-height:250px;background:#211f20;transform:none;clip-path:none}
+.scan-experience .scan-optical video{position:absolute;display:block;inset:0;width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;object-fit:cover;pointer-events:none;transform:none}
+.scan-experience .scan-optical-frame{border-width:1.5px;border-color:#e8d1a6;border-radius:17px;box-shadow:0 0 0 900px #00000016}
+.scan-experience .capture-kind{background:#302a2d;padding:7px 5px;gap:3px}
+.scan-experience .capture-kind button{font-size:11px;font-weight:500;letter-spacing:.01em;padding:8px 5px;color:#c9bfb9}
+.scan-experience .capture-kind button[aria-pressed=true]{background:#74515b;color:#fff}
+.scan-experience .scan-shutter-row{padding:14px 18px 17px}.scan-experience .scan-shutter{width:53px;height:53px}
+.scan-experience .scan-shutter-row>label,.scan-experience .scan-history-open{font-size:9px;letter-spacing:.09em;color:#f6efe9}
+.scan-experience .scan-camera-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scan-progress-card{display:flex;align-items:center;gap:22px;padding:22px 0;margin:10px 0 16px;border:0;background:transparent;color:var(--ink);animation:cave-results-in .25s ease-out}
+.scan-progress-visual{width:90px;height:118px;position:relative;flex:none;display:grid;place-items:center;color:var(--wine);overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--wine) 5%,var(--card))}
+.scan-progress-visual.has-label{width:100px;height:176px;background:transparent}.scan-progress-visual img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.scan-progress-visual>i{position:absolute;left:0;right:0;height:1px;top:8%;background:var(--gold);box-shadow:0 0 10px color-mix(in srgb,var(--gold) 70%,transparent);animation:cave-scan-sweep 2.6s ease-in-out infinite}
+.scan-progress-copy{min-width:0;flex:1}.scan-progress-copy>strong{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:-.02em;font-weight:600}.scan-progress-copy>p{font-size:12px;color:var(--muted);margin:7px 0 13px;line-height:1.5}
+.scan-progress-dots{display:flex;gap:3px}.scan-progress-dots i{width:3px;height:3px;border-radius:50%;background:var(--wine);animation:cave-scan-dot 1.4s ease-in-out infinite}.scan-progress-dots i:nth-child(2){animation-delay:.16s}.scan-progress-dots i:nth-child(3){animation-delay:.32s}
+.scan-progress-track{height:2px;width:min(190px,100%);overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--gold) 15%,transparent)}.scan-progress-track>i{display:block;width:35%;height:100%;background:var(--wine);animation:cave-scan-track 1.8s ease-in-out infinite}
+.scan-progress-card.is-compact{padding:9px 0;margin:3px 0 8px;gap:12px}.scan-progress-card.is-compact .scan-progress-visual{width:34px;height:40px;background:transparent}.scan-progress-card.is-compact .scan-progress-visual>i{display:none}.scan-progress-card.is-compact .scan-progress-copy>strong{font-size:13px}.scan-progress-card.is-compact .scan-progress-copy>p{font-size:11px;margin:3px 0 6px}
+@keyframes cave-scan-sweep{0%,100%{top:8%;opacity:.3}50%{top:92%;opacity:1}}
+@keyframes cave-scan-dot{0%,70%,100%{opacity:.25;transform:translateY(0)}35%{opacity:1;transform:translateY(-2px)}}
+@keyframes cave-scan-track{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+/* Larger full-bottle images; external ratings sit below identity, never at the scrollbar edge. */
+.external-search .wine-hit{grid-template-columns:88px minmax(0,1fr);grid-template-rows:auto auto;column-gap:18px;row-gap:5px;min-height:185px;padding:18px 0;align-items:center}
+.external-search .wine-hit .hit-photo{grid-column:1;grid-row:1/3;width:88px;height:164px;min-height:164px;padding:0;align-self:center}
+.external-search .wine-hit .hit-photo>img{inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+.external-search .wine-hit .hit-info{grid-column:2;grid-row:1;align-self:end;min-width:0}
+.external-search .wine-hit .hit-rating{grid-column:2;grid-row:2;align-self:start;justify-self:start;display:flex;align-items:baseline;gap:8px;max-width:none;text-align:left}
+.external-search .wine-hit .hit-rating>b{font-size:16px}.external-search .wine-hit .hit-rating>small{font-size:10px;margin:0}
+.intake-summary{grid-template-columns:112px minmax(0,1fr)}.intake-summary .hit-photo{width:112px;height:208px}
+/* Independent grade classes avoid the global vintage tile background styles. */
+.regional-vintage{display:block!important;width:100%;max-width:320px;margin:10px 0 5px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.regional-vintage-row{display:flex!important;gap:12px;max-width:300px;align-items:center;background:none!important;padding:0!important}
+.regional-vintage-row strong{display:flex;align-items:baseline;gap:4px;padding:0;min-width:50px;text-align:left;background:none!important;border:0;border-radius:0;font-size:16px;font-weight:650}
+.regional-vintage-row strong small{margin:0;font-size:9px!important;font-weight:400;color:var(--muted)}
+.regional-vintage.vintage-grade-good strong{color:#3f8263}.regional-vintage.vintage-grade-average strong{color:#9a7a35}.regional-vintage.vintage-grade-weak strong{color:#ad665f}
+.regional-vintage-scale{min-width:55px;height:5px;margin:0 3px;background:linear-gradient(90deg,#b9706a,#d7b769 52%,#59977a);box-shadow:none}
+.regional-vintage-scale i{width:2px;height:13px;top:-4px;border-radius:2px;box-shadow:0 0 0 1.5px var(--card)}
+.regional-vintage-caption{font-size:9px!important}.regional-vintage-note{font-size:9px!important;opacity:.8}
+@media(max-width:600px){.refined-search.scan-camera-dialog.scan-experience{width:calc(100vw - 20px);height:calc(100dvh - 20px);max-height:calc(100dvh - 20px);border-radius:22px}.scan-experience>.modal-header h2{font-size:28px}.scan-experience .scanner-content{padding-right:1px}.external-search .wine-hit{grid-template-columns:80px minmax(0,1fr);column-gap:13px;min-height:180px;padding:15px 0}.external-search .wine-hit .hit-photo{width:80px;height:158px;min-height:158px}.external-search .wine-hit .hit-info>b{font-size:14px}.external-search .wine-hit .hit-rating>b{font-size:15px}.intake-summary{grid-template-columns:96px minmax(0,1fr)}.intake-summary .hit-photo{width:96px;height:190px}.scan-progress-card{gap:16px}.scan-progress-visual.has-label{width:88px;height:162px}.scan-progress-copy>strong{font-size:15px}.scan-progress-copy>p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.sync-indicator.is-pending svg,.scan-progress-visual>i,.scan-progress-dots i,.scan-progress-track>i{animation:none}.scan-progress-visual>i{top:50%}.scan-progress-track>i{width:60%}}

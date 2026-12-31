@@ -1,4 +1,5 @@
 "use client";
+import ScanProgress from "./scan-progress";
 import RegionalVintageBadge from "./regional-vintage-badge";
 import {wineDisplayName} from "../lib/wine-location";
 import VinmonopoletSettings from "./vinmonopolet-settings";
@@ -71,7 +72,7 @@ export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=fa
  const allGroups=combinedWineHits((matches||[]).filter(m=>searchableWine(m,searched)),requestedYear);
  const groups=allGroups.filter(g=>refineWine(g.match,{...facets,year:"all"})&&(facets.year==="all"||g.variants.some(v=>String(v.vintage||0)===facets.year)||g.match.vintageBasis==="requested"&&String(g.match.vintage)===facets.year)).map(g=>facets.year==="all"?g:{...g,match:combineWine(g.variants,Number(facets.year))});
  const waitingForSearch=searchBusy||autoSearch>autoDone.current&&(!status||available);
- const scrollRoot=()=>panel.current?.closest<HTMLElement>(".scanner-results")||panel.current?.closest<HTMLElement>(".dialog");
+ const scrollRoot=()=>panel.current?.closest<HTMLElement>(".scanner-content")||panel.current?.closest<HTMLElement>(".scanner-results")||panel.current?.closest<HTMLElement>(".dialog");
  function applyImage(update:WineMatch){
   const imageSource=update.imageSource||update.external;
   const apply=(m:WineMatch)=>{
@@ -127,7 +128,7 @@ export function ExternalSearch({query,onQuery,onImport,autoSearch=0,hideInput=fa
  return <div className="external-search" ref={panel} aria-busy={waitingForSearch&&!matches?.length} onTouchStart={e=>{touch.current=null;if(!picked||blocksSwipe(e.target)||e.touches.length!==1)return;const t=e.touches[0];touch.current={x:t.clientX,y:t.clientY}}} onTouchEnd={e=>{const t=e.changedTouches[0],first=touch.current;touch.current=null;if(picked&&t&&swipeDirection(first,{x:t.clientX,y:t.clientY})===1){e.stopPropagation();e.preventDefault();back()}}}>
  {statusError?<p className="db-error">{statusError}</p>:status&&!available?<p className="db-error">Vinsøket er ikke tilkoblet. Kontroller Innstillinger.</p>:null}
  {!hideInput&&!picked&&<form className="unified-search" onSubmit={e=>{e.preventDefault();void search()}}><Search size={19}/><input aria-label="Vinsøk" value={query} placeholder="Vin, produsent og årgang" maxLength={120} onChange={e=>onQuery(e.target.value)}/><button className="button primary" disabled={searchBusy||query.trim().length<2}>Søk</button></form>}
- {!picked&&<div className="result-status" role="status" aria-live="polite">{waitingForSearch?"Søker …":""}</div>}
+ {!picked&&waitingForSearch&&<ScanProgress compact={!!matches?.length} title="Finner vinen" detail={matches?.length?"Henter flere treff":"Søker i vinkildene dine"}/>}
  {error&&<p className="db-error">{error}</p>}
  {matches&&!groups.length&&!waitingForSearch&&<p>Ingen treff. Prøv vinnavn eller produsent.</p>}
  {!!allGroups.length&&!picked&&<WineRefinements wines={allGroups.flatMap(g=>[...g.variants,g.match])} value={facets} onChange={setFacets}/>}

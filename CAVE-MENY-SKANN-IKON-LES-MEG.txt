@@ -1,0 +1,31 @@
+CAVE – MENY, SKANNER, SØKERESULTATER OG APP-IKON
+
+Oppdatering av siste Cave-versjon med kart- og innloggingsoppdateringene.
+
+1. Pakk ut ZIP-filen.
+2. Kopier app/, lib/ og public/ inn i prosjektet. Erstatt tilsvarende filer og legg til de nye filene. Behold mappestrukturen.
+3. Last opp til GitHub og redeploy på Vercel.
+4. Tests-filen er med for utvikling og kan legges i tests/.
+
+Ingen nye miljøvariabler eller SQL-endringer er nødvendig.
+
+Meny:
+- PC: skann-knapp, separat innstillingsrad og «Min samling / Synkronisert» nederst i sidemenyen er fjernet for å gi plass til menyvalgene.
+- Synkronisering vises som et lite statusikon øverst ved innstillinger, med egne tilstander for lasting, lagring og feil.
+- Mobil: Innstillinger er et vanlig menyvalg. Nederst ligger en rund skann-knapp og en liten synkroniseringsindikator.
+- Scrollbarene har transparent spor. Et tynt temafarget felt vises mens man scroller og skjules igjen etterpå. På lave skjermer er menyen fortsatt mulig å scrolle.
+
+Skanning og søk:
+- Kameraflaten beholder samme størrelse når kameraet åpnes. Videoen får eksplisitte mål ut fra den faktiske kamerastørrelsen, slik at den dekker hele flaten også ved portrett, landskap og endret skjermstørrelse.
+- Kontur/aimpoint ligger over kamerabildet. Bildet beholder sine proporsjoner og beskjæres sentrert for å fylle flaten.
+- Leser-/søkefasen har en diskret sveipende linje, bevegelige prikker og en ubestemt fremdriftslinje. Ingen oppdiktet prosent. Bevegelsen reduseres ved systemets innstilling for redusert bevegelse.
+- Resultater deler én scrollflate med resten av skannevinduet. Den indre scrollbaren som lå ved ratingen er fjernet. Tilbake-knappen bruker samme scrollflate.
+- Flaskebildene i trefflisten er større og høyere. Ekstern rating ligger under identiteten i stedet for ved høyre kant.
+- Regional årgangsvurdering vises som poeng og en smal fargeskala, uten brøk og uten farget bakgrunnsboks. Datakilden og den opprinnelige skalaen er beholdt; den regionale årgangsvurderingen er fortsatt adskilt fra vinens eksterne rating.
+
+App-ikon:
+- Nytt diskret vinflaskeikon i mørk burgunder, elfenben og gull. PNG i 192, 512 og Apple 180 piksler er inkludert.
+- Manifest og ikonlenker er versjonert for å redusere gammel nettlesercache.
+- Hvis iPhone fortsetter å vise gammelt ikon: fjern Cave-snarveien fra hjemskjermen, åpne nettsiden i Safari og velg Del → Legg til på Hjem-skjerm på nytt.
+
+Kontrollert med produksjonsbygg, TypeScript og automatiske tester for kamerageometri, utsnitt, inline-kamera, bakgrunnsstans, årgangspoeng, synkronisering, kartfiltre, navigasjon og innlogging. Kamerabildet er ikke visuelt testet på fysisk iPhone; Safari-varianten må bekreftes etter publisering. Endringen er ikke publisert.
