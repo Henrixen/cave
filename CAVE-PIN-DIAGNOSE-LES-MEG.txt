@@ -1,0 +1,16 @@
+CAVE – DIAGNOSE AV INNLOGGINGSØKT
+
+Skjermbildets melding kommer fra Supabase-utvekslingen som oppretter økten, etter kontroll av PIN, eierkonto og den genererte engangsnøkkelen. Den gamle koden viser ikke den underliggende feilkoden.
+
+Dette er en diagnoseoppdatering. Årsaken til produksjonsfeilen er ennå ikke bekreftet, og pakken er ikke en bekreftet løsning på innloggingen.
+
+1. Erstatt app/api/pin-login/route.ts med filen i denne pakken. Behold mappestrukturen.
+2. Last opp og redeploy på Vercel.
+3. Prøv innlogging én gang. Ved feil: send feilkoden og referansen fra den nye meldingen. PIN eller API-nøkler skal ikke deles.
+4. I Vercel Logs vil referansen finnes under cave_pin_login_failed, med feilsteg, begrenset feilkode og HTTP-status. Ved unexpected_failure trengs også den tilhørende hendelsen under Supabase Authentication/Logs for å fastslå årsaken.
+
+Kun route.ts er nødvendig for drift. tests/pin-session-errors-smoke.cjs er en automatisk test som kan legges i prosjektets tests-mappe.
+
+Ingen nye miljøvariabler eller SQL er nødvendig. Den eksisterende PIN-kontrollen, forsøksbegrensningen og kontrollen av at økten tilhører eierkontoen beholdes. Ingen PIN, e-post, engangsnøkkel, økttoken eller råfeilobjekt logges av den nye feilloggen.
+
+Verifisert: produksjonsbygg, TypeScript, nye feiltilfelletester og eksisterende kart-/innloggingstest. Det er ikke utført innloggingsforsøk mot produksjonen. Endringen er ikke publisert.
