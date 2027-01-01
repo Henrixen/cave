@@ -963,3 +963,21 @@ main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.
 @media(max-width:600px){.taste-modern .taste-chart-visual.taste-corner-layout{max-width:100%;gap:5px 10px}.taste-modern .taste-corner-button{padding:11px 12px;min-height:66px;gap:8px}.taste-corner-button strong{font-size:16px}.taste-corner-button b{font-size:11px}}
 @media(max-width:365px){.taste-modern .taste-corner-button{padding:10px 9px;gap:6px}.taste-corner-button strong{font-size:15px}.taste-corner-button b{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.taste-modern .taste-corner-button{transition:none}}
+
+/* More balanced navigation and an explicit database connection badge. */
+.sidebar nav{gap:8px}
+.sidebar nav button{font-size:16px;padding:13px 12px;min-height:48px;line-height:1.3;gap:14px}
+.sidebar nav button>svg{width:22px;height:22px;flex:none}
+.sync-indicator,.top-actions .sync-indicator,.mobile-sidebar-actions .sync-indicator{width:auto;height:29px;min-width:86px;padding:0 9px;gap:5px;border-radius:99px;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;color:#95712d;border-color:#95712d66;background:transparent}
+.sync-indicator.is-synced,.mobile-sidebar-actions .sync-indicator.is-synced{color:#27815a;border-color:#27815a66;background:#27815a09}
+.sync-indicator.is-offline,.mobile-sidebar-actions .sync-indicator.is-offline{color:#c56956;border-color:#c5695666}
+.sync-indicator svg{flex:none}
+@media(max-width:900px) and (min-width:681px){.sidebar nav button{font-size:15px;gap:10px;padding:12px 9px}}
+@media(max-width:680px){.sidebar nav{gap:7px}.sidebar nav button{font-size:16px;min-height:47px;padding:12px}.top-actions{gap:6px}.top-actions .sync-indicator{min-width:76px;font-size:10px;height:27px;padding:0 7px}.mobile-sidebar-actions .sync-indicator{height:32px;font-size:11px}}
+@media(max-height:730px) and (min-width:681px){.sidebar nav{gap:5px}.sidebar nav button{min-height:42px;padding-top:10px;padding-bottom:10px}}
+/* Property-specific colors and clear values just outside each sector. */
+.taste-modern .taste-sector-0{fill:#650f2c}.taste-modern .taste-sector-1{fill:#f3cd3e}.taste-modern .taste-sector-2{fill:#e34e51}.taste-modern .taste-sector-3{fill:#d6b48b}
+.taste-modern .taste-legend-0{color:#650f2c}.taste-modern .taste-legend-1{color:#9b7911}.taste-modern .taste-legend-2{color:#c13d43}.taste-modern .taste-legend-3{color:#987044}
+.taste-modern .taste-slice-value{fill:#171412;opacity:1;font:600 12px/1 sans-serif;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
+.taste-modern svg.taste-property-icon{width:28px;height:28px;max-width:none;flex:none;overflow:visible;aspect-ratio:1}
+[data-theme=dark] .taste-modern .taste-legend-0{color:#e39aaa}[data-theme=dark] .taste-modern .taste-legend-1{color:#f3cd3e}[data-theme=dark] .taste-modern .taste-legend-2{color:#f17a7d}[data-theme=dark] .taste-modern .taste-legend-3{color:#d6b48b}

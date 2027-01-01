@@ -1,8 +1,7 @@
-Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler eller SQL-endringer.
+Erstatt de tre filene på samme plassering i prosjektet og kjør Redeploy. Ingen SQL- eller miljøvariabelendringer.
 
-Kjelleren vises etter serverbekreftet innlogging uten å vente på en ekstra Supabase-kontroll i nettleseren. Nettleserens økt installeres parallelt med visningen og datalastingen. Datakall venter på installasjonen. Feil ved installasjon låser appen igjen. Forsinkede svar etter utlogging kan ikke åpne appen igjen.
+Sidemenyen har større tekst og mer avstand mellom valgene. Supabase-status vises som en liten avrundet brikke, grønn ved synkronisert samling. Feil og pågående synkronisering har egne tilstander.
 
-PIN-kontroll, forsøkssperre, eierkontroll og RLS beholdes. Ingen tokens lagres varig i nettleseren.
+Smaksprofil: skala-tallene ved ringene er fjernet. Hvert fargefelt har sin verdi utenfor feltet i svart med lys kontur, også ved verdi 1. Hjørneknappene har ikon: vinglass, sitron, sukkertøy og vinranke. Fylde er mørk rubinrød, syre gul, sødme rød og tannin lysebrun. Klikkbare forklaringer og animasjon er beholdt.
 
-Tester: node tests/login-speed-smoke.cjs og node tests/pin-session-errors-smoke.cjs.
-Hastighet på publisert app er ikke målt; nettverk og serveroppstart påvirker fortsatt ventetiden.
+Produksjonsbygg, TypeScript og eksisterende funksjonstester bestått. Ikke visuelt testet på fysisk iPhone.
