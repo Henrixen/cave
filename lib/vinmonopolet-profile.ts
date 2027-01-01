@@ -17,6 +17,7 @@ export function mergeVinmonopoletProfile<T extends Partial<Wine>>(wine:T,detail:
   const applied=key==='profile'&&Array.isArray(value)?value.map((v,i)=>v||wine.profile?.[i]||0):value;
   (result as any)[key]=applied;fields[key]=applied;
  }
+ if(detail.retailPrice&&Number.isFinite(detail.retailPrice.amount)&&detail.retailPrice.amount>0&&detail.retailPrice.currency==='NOK'&&detail.retailPrice.id===detail.external.id)result.retailPrice=detail.retailPrice;
  result.vinmonopolet={id:detail.external.id,at:detail.external.at,vintage:sourceYear||undefined,scope,fields};
  result.sources=[...(wine.sources||[]).filter(s=>s.provider!=='vinmonopolet'||s.id!==detail.external.id),detail.external];
  // A source lookup never changes the saved identity, vintage, price or personal ratings.

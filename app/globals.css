@@ -876,3 +876,36 @@ html::-webkit-scrollbar-button,.app ::-webkit-scrollbar-button{display:none;widt
 .regional-vintage-caption{font-size:9px!important}.regional-vintage-note{font-size:9px!important;opacity:.8}
 @media(max-width:600px){.refined-search.scan-camera-dialog.scan-experience{width:calc(100vw - 20px);height:calc(100dvh - 20px);max-height:calc(100dvh - 20px);border-radius:22px}.scan-experience>.modal-header h2{font-size:28px}.scan-experience .scanner-content{padding-right:1px}.external-search .wine-hit{grid-template-columns:80px minmax(0,1fr);column-gap:13px;min-height:180px;padding:15px 0}.external-search .wine-hit .hit-photo{width:80px;height:158px;min-height:158px}.external-search .wine-hit .hit-info>b{font-size:14px}.external-search .wine-hit .hit-rating>b{font-size:15px}.intake-summary{grid-template-columns:96px minmax(0,1fr)}.intake-summary .hit-photo{width:96px;height:190px}.scan-progress-card{gap:16px}.scan-progress-visual.has-label{width:88px;height:162px}.scan-progress-copy>strong{font-size:15px}.scan-progress-copy>p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.sync-indicator.is-pending svg,.scan-progress-visual>i,.scan-progress-dots i,.scan-progress-track>i{animation:none}.scan-progress-visual>i{top:50%}.scan-progress-track>i{width:60%}}
+
+/* Stable viewport: the page content moves inside a clipped surface, never the app shell. */
+html,body{width:100%;max-width:100%;overflow-x:clip;scrollbar-gutter:auto}
+.app,.workspace,main,.page-transition,.wine-search-page{min-width:0;max-width:100%;box-sizing:border-box}
+.workspace{overflow-x:clip}main{overflow-x:clip;transform:none!important;transition:none!important}
+html,.app *{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
+html::-webkit-scrollbar,.app ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+main[data-page-motion=back]>.page-transition,main[data-page-motion=back]>.wine-search-page:not([hidden]){animation:cave-stable-back .22s cubic-bezier(.2,.8,.2,1)}
+main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.wine-search-page:not([hidden]){animation:cave-stable-forward .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes cave-stable-back{from{opacity:.8;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes cave-stable-forward{from{opacity:.8;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.vintage-vmp,.vintage-panel,.vintage-controls,.vintage-history-controls,.vintage-title,.matrix-view{min-width:0;max-width:100%;box-sizing:border-box}
+.vintage-vmp .vintage-controls>label{min-width:0;flex:1 1 240px}.vintage-vmp select{max-width:100%;min-width:0}.vintage-vmp .vintage-switch{background:var(--paper);border-color:var(--line)}.vintage-vmp .vintage-switch button.active{background:var(--card)}
+.vintage-scale-choice{font-size:11px;color:var(--muted);max-width:165px;display:flex;flex-direction:column;gap:5px}.vintage-scale-choice select{font-size:12px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.vmp-retail-price{display:flex;flex-direction:column;gap:5px;margin:14px 0}.vmp-retail-price strong{font-size:25px;color:var(--wine);font-weight:650}.vmp-retail-price>span,.vmp-retail-price small{font-size:11px;color:var(--muted)}.vmp-retail-price a{font-size:12px;margin:4px 0}
+/* Polar taste chart: five visible levels, clear colors and keyboard-accessible sectors. */
+.taste-explorer.taste-chart{display:grid;grid-template-columns:minmax(220px,1fr) minmax(135px,.6fr);gap:10px 20px;align-items:center;width:100%;max-width:650px;margin:18px auto 0;padding:0}
+.taste-explorer .taste-chart-visual{width:100%;min-width:0}.taste-explorer svg{width:100%;height:auto;max-width:380px;display:block;margin:auto;overflow:visible}
+.taste-explorer .taste-sector{opacity:.92;stroke:var(--card);stroke-width:2.5;cursor:pointer;transition:opacity .18s,filter .18s}
+.taste-explorer .taste-sector:hover,.taste-explorer .taste-sector.is-selected{opacity:1;filter:brightness(1.06)}
+.taste-explorer .taste-sector:focus-visible{outline:none;stroke:var(--ink);stroke-width:3}
+.taste-explorer .taste-sector-0{fill:#ee745c}.taste-explorer .taste-sector-1{fill:#1aa69a}.taste-explorer .taste-sector-2{fill:#e9b522}.taste-explorer .taste-sector-3{fill:#7960d4}
+.taste-explorer .taste-grid{stroke:color-mix(in srgb,var(--ink) 24%,transparent);stroke-width:1;stroke-dasharray:none;pointer-events:none}
+.taste-guide-ring text{font:9px sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3;pointer-events:none}
+.taste-explorer .taste-center{fill:var(--card);stroke:var(--line)}
+.taste-explorer .taste-chart-labels{display:flex;flex-direction:column;gap:8px}.taste-explorer .taste-chart-labels button{text-align:left;display:flex;gap:9px;align-items:center;padding:8px 4px;border-radius:8px;font-size:12px;background:transparent;border:1px solid transparent}
+.taste-explorer .taste-chart-labels button:before{content:'';width:9px;height:9px;flex:none;border-radius:50%;background:currentColor}.taste-explorer .taste-chart-labels button[aria-pressed=true]{border-color:var(--line);background:var(--paper)}.taste-explorer .taste-chart-labels b{display:block;font-size:12px;margin-top:4px;font-weight:600}
+.taste-explorer .taste-legend-0{color:#cc5844}.taste-explorer .taste-legend-1{color:#168e84}.taste-explorer .taste-legend-2{color:#ab7b05}.taste-explorer .taste-legend-3{color:#7955ce}
+.taste-scale-note{grid-column:1/-1;font-size:11px;color:var(--muted);text-align:center;margin:0 0 8px}
+.taste-explanation{grid-column:1/-1;padding:17px 18px;border:1px solid var(--line);border-radius:14px;background:var(--paper);animation:cave-results-in .2s ease-out}.taste-explanation>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.taste-explanation>div>button{font-size:22px}.taste-explanation p{font-size:13px;line-height:1.6}.taste-explanation a{font-size:11px}
+@media(max-width:600px){.taste-explorer.taste-chart{grid-template-columns:minmax(190px,1fr) 118px;gap:3px 5px}.taste-explorer .taste-chart-labels button{font-size:11px;gap:6px;padding:7px 2px}.taste-explorer .taste-chart-labels b{font-size:11px}.vintage-vmp .vintage-controls{display:flex;flex-direction:column;align-items:stretch}.vintage-vmp .vintage-controls>label{flex:none;width:100%}.vintage-vmp .vintage-switch{width:100%;flex:none;max-width:none}.vintage-vmp .vintage-title{gap:8px;flex-wrap:wrap}.vintage-vmp .vintage-history-controls{grid-template-columns:1fr!important}.vintage-vmp .selected-vintage{grid-template-columns:1fr}.vintage-vmp .matrix-label{min-width:145px;max-width:145px}.vintage-vmp .vintage-switch button{padding:9px 4px;font-size:11px}}
+@media(max-width:365px){.taste-explorer.taste-chart{grid-template-columns:1fr}.taste-explorer .taste-chart-labels{display:grid;grid-template-columns:1fr 1fr}.taste-explorer svg{max-width:290px}}
+@media(prefers-reduced-motion:reduce){main[data-page-motion]>[data-page-surface],.taste-explanation{animation:none!important}.taste-explorer .taste-sector{transition:none}}

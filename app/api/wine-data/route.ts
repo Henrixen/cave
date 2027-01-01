@@ -96,5 +96,6 @@ export async function GET(req:Request){
  }));
  const attempts=results.map(({provider,error,quota}:any)=>({provider,error,quota}));
  if(results.some(x=>!x.error))return reply({matches:matchingBottleImages(results.flatMap(x=>x.matches)),provider:selected,attempts,page,hasNext:results.some(x=>x.hasNext)});
- return reply({error:"Ingen database tilgjengelig. Kontroller API-nøkler eller kvote.",attempts},502);
+ const providerError=selected!=='auto'?attempts.find(a=>a.provider===selected)?.error:undefined;
+ return reply({error:providerError||(selected==='auto'?"Ingen database tilgjengelig. Kontroller API-nøkler eller kvote.":"Den valgte databasen svarte ikke."),attempts},502);
 }

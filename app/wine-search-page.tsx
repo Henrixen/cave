@@ -12,7 +12,7 @@ export default function WineSearchPage({searchSeed,active,wines,inventory,onOpen
  useEffect(()=>{if(!searchSeed)return;setTab("web");setQuery(searchSeed.query);setSubmitted(searchSeed.query);setProfile(false);setRequest(n=>n+1)},[searchSeed]);
  const year=searchVintage(query);
  const matches=wines.filter(w=>refineWine(w,facets)&&(!year||w.vintage===year)&&searchableWine({...w,external:w.external||{provider:"wineapi",id:w.id,at:""}},query));
- return <section className="wine-search-page refined-search" hidden={!active} inert={!active} aria-label="Søk etter vin">
+ return <section data-page-surface className="wine-search-page refined-search" hidden={!active} inert={!active} aria-label="Søk etter vin">
  <div hidden={profile} inert={profile}><div className="page-heading"><h1>Søk</h1></div>
  <div className="search-scope" role="tablist" aria-label="Hvor vil du søke?"><button id="cave-search-tab" role="tab" aria-selected={tab==="cave"} aria-controls="cave-search-results" onClick={()=>setTab("cave")}>Cave</button><button id="web-search-tab" role="tab" aria-selected={tab==="web"} aria-controls="web-search-results" onClick={()=>setTab("web")}>Web</button></div>
  <form className="unified-search" onSubmit={e=>{e.preventDefault();if(tab==="web"&&query.trim().length>=2){setSubmitted(query.trim());setRequest(n=>n+1)}}}><Search size={20}/><input aria-label={tab==="cave"?"Søk i Cave":"Søk på web"} value={query} placeholder="Vin, produsent og årgang" maxLength={120} onChange={e=>setQuery(e.target.value)}/>{tab==="web"&&<button className="button primary" disabled={query.trim().length<2}>Søk</button>}</form></div>

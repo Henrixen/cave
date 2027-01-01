@@ -1,0 +1,28 @@
+CAVE – STABIL SIDEVEKSLING, PRISER OG SMAKSPROFIL
+
+Pakk ut og erstatt tilsvarende filer i siste Cave-prosjekt. Behold mappestrukturen. Legg til de nye filene under app/ og lib/, inkludert app/api/vmp-product/route.ts. Last opp til GitHub og redeploy på Vercel. Tests-filene er valgfrie utviklingstester.
+Ingen nye miljøvariabler eller SQL-endringer er nødvendig.
+
+SIDEVEKSLING
+Bare sideinnholdet flyttes ved sveip; hovedrammen, toppmenyen og bunnmenyen transformeres ikke. Bevegelsen er kortere og oppdateres med skjermens animasjonsrammer. Horisontalt overheng klippes, og innfødte scrollbarer/scrollknapper skjules så de ikke endrer layoutbredden. Årgangsfiltre og matrise holdes innenfor skjermbredden. Dette retter identifiserte årsaker til hoppingen, men må bekreftes på fysisk iPhone.
+
+ÅRGANGSPOENG
+Standardvisningen er nå 100-poengsvisning. Dette er uttrykkelig MERKET OMREGNET: Vinmonopolets opprinnelige 1–10-verdi ganges med 10. 8 blir 80, og intervallet 8–9 blir 80–90. Det er ikke en ny kritikerrating eller en ny vurdering av flasken. Kildedata, sortering og manglende verdier er bevart. Årgangssiden har et valg for original 10-poengsskala. Andre leverandørers flaskeratinger endres ikke.
+
+VINMONOPOLET-PRIS
+Gjeldende butikkpris hentes fra strukturert produktinformasjon på Vinmonopolets bekreftede produktside, med varenummer, produsent, produktidentitet og flaskestørrelse kontrollert. Nettadressen er begrenset til Vinmonopolet; et vilkårlig nettsted kan ikke hentes gjennom endepunktet.
+Prisen lagres separat fra din egen innkjøpspris, med kilde, produktårgang og hentetidspunkt. Din registrerte årgang og beholdning endres ikke. Ved avvikende butikkårgang vises dette tydelig.
+Det finnes en verifisert kobling for vanlig 75 cl Il Poggione Brunello di Montalcino (varenummer 5936201). Riserva, Paganelli og andre størrelser kobles ikke automatisk til dette nummeret. Andre viner med kjent Vinmonopolet-varenummer kan bruke samme oppslag. Viner uten sikkert varenummer trenger et entydig API-treff; en pris gjettes aldri.
+Produktsiden fungerer som reserve ved utilgjengelig API. Åpne vinprofilen for å hente opplysningene, eller trykk «Oppdater vininfo». API-feil vises mer konkret enn den tidligere generelle databasemeldingen.
+
+SMAKSPROFIL
+Større, interaktivt polart diagram med klare farger, fem synlige nivålinjer og verdier for hver egenskap. Lengre radius betyr mer av egenskapen, på skala 1–5. Det er ikke andeler som skal summeres til 100 prosent.
+Trykk på et felt eller en forklaringsknapp for å lese hva fylde, syre, sødme og tannin betyr, og få generell druekontekst, blant annet om Sangiovese. Generelle druetendenser presenteres ikke som målte egenskaper ved akkurat flasken. Eksisterende smaksverdier og personlige notater beholdes.
+
+KILDER
+https://www.vinmonopolet.no/fag/arganger
+https://www.vinmonopolet.no/p/5936201
+https://www.vinmonopolet.no/fag/vinland/italia/toscana
+
+KONTROLL
+Produksjonsbygg, TypeScript og automatiske tester for bevegelser, poengkonvertering, prisidentitet og volum, sikker nettadressehåndtering, innlogging, kartfiltre og klikkbare smaksforklaringer. Prisen på Il Poggione-produktets offentlige produktside er kontrollert under arbeidet. Ingen tilgang til eller endring av produksjonsregisteret er utført. Endringene er ikke publisert eller visuelt testet på fysisk iPhone.
