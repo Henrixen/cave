@@ -1,0 +1,18 @@
+CAVE – SMAKSDIAGRAM, ÅRGANGSSKALA OG VINGLASSIKON
+
+Pakk ut og kopier app/ og public/ inn i siste Cave-prosjekt. Erstatt tilsvarende filer og behold mappestrukturen. Last opp og redeploy på Vercel. Tests-filen er valgfri for utvikling.
+Ingen nye miljøvariabler eller SQL er nødvendig.
+
+- Smaksdiagrammet har lagdelte fargesektorer, verdier inne i feltene og kompakte valg under. Registrerte egenskaper og klikkbare forklaringer beholdes.
+- Diagrammet får en kort, forskjøvet sprettanimasjon når profilen fylles. Animasjonen påvirker bare grafikken, ikke siderammens størrelse. Redusert bevegelse respekteres.
+- Hjelpeteksten «Lengre felt betyr mer av egenskapen …» er fjernet.
+- Årgangsvurderingen bruker én burgundertone, nivåmerker og fylt intervallstil inspirert av lagringspotensialet. Verdiene er fortsatt den merkede 100-visningen omregnet fra Vinmonopolets 1–10.
+- Vinmonopolet har bare én produktlenke: «Se produkt og pris». Suksessmeldingen er fjernet, mens oppdateringsknapp, lastestatus og reelle feilmeldinger beholdes.
+- Vinprofilen viser «1 flaske» og «2 flasker». Hjemmesidens tilsvarende totaltall bruker samme entall/flertall.
+- Én druesort vises som «Drue» og flere som «Druer». Druesortene øverst er innrammede knapper som åpner drueinformasjon.
+- Det angitte estimat-avsnittet under lagringspotensial er fjernet.
+- Appikonet gjenbruker nøyaktig det eksisterende vinglass-symbolet fra innloggingen, med burgunder, lys bakgrunn og gullring. SVG og PNG i 192, 512 og Apple 180 piksler følger med. Ikonlenkene er versjonert.
+
+Hvis iPhone beholder gammelt ikon, legg Cave-snarveien til på hjemskjermen på nytt fra Safari.
+
+Produksjonsbygg, TypeScript og automatiske tester for klikkbare sektorer, drueknapper, entall/flertall, én produktlenke, prisdata og eksisterende kamerafunksjoner er bestått. Det nye ikonets PNG er visuelt kontrollert. Diagrammets animasjon er ikke visuelt testet på fysisk iPhone. Endringene er ikke publisert.

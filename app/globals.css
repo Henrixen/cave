@@ -909,3 +909,32 @@ main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.
 @media(max-width:600px){.taste-explorer.taste-chart{grid-template-columns:minmax(190px,1fr) 118px;gap:3px 5px}.taste-explorer .taste-chart-labels button{font-size:11px;gap:6px;padding:7px 2px}.taste-explorer .taste-chart-labels b{font-size:11px}.vintage-vmp .vintage-controls{display:flex;flex-direction:column;align-items:stretch}.vintage-vmp .vintage-controls>label{flex:none;width:100%}.vintage-vmp .vintage-switch{width:100%;flex:none;max-width:none}.vintage-vmp .vintage-title{gap:8px;flex-wrap:wrap}.vintage-vmp .vintage-history-controls{grid-template-columns:1fr!important}.vintage-vmp .selected-vintage{grid-template-columns:1fr}.vintage-vmp .matrix-label{min-width:145px;max-width:145px}.vintage-vmp .vintage-switch button{padding:9px 4px;font-size:11px}}
 @media(max-width:365px){.taste-explorer.taste-chart{grid-template-columns:1fr}.taste-explorer .taste-chart-labels{display:grid;grid-template-columns:1fr 1fr}.taste-explorer svg{max-width:290px}}
 @media(prefers-reduced-motion:reduce){main[data-page-motion]>[data-page-surface],.taste-explanation{animation:none!important}.taste-explorer .taste-sector{transition:none}}
+
+/* Layered polar sectors, inspired by the supplied editorial chart references. */
+.taste-modern.taste-explorer.taste-chart{grid-template-columns:1fr;gap:6px;max-width:570px;margin-top:8px}
+.taste-modern .taste-chart-visual{width:100%;max-width:410px;margin:auto}.taste-modern svg{max-width:410px;width:100%;height:auto;aspect-ratio:1}
+.taste-modern .taste-sector{stroke:none;opacity:1}.taste-modern .taste-sector-0{fill:#ee634e}.taste-modern .taste-sector-1{fill:#3379db}.taste-modern .taste-sector-2{fill:#d9aa4c}.taste-modern .taste-sector-3{fill:#303b63}
+.taste-modern .taste-depth-band{fill:#101a35;opacity:.075;pointer-events:none;stroke:none}
+.taste-modern .taste-slice-value{fill:#fff;font:500 13px/1 sans-serif;pointer-events:none;opacity:.95;paint-order:stroke;stroke:#0000000d;stroke-width:1}
+.taste-modern .taste-sector.is-selected{filter:brightness(1.12);stroke:var(--gold);stroke-width:2}.taste-modern .taste-sector:focus-visible{stroke:var(--ink);stroke-width:2.5;outline:none}
+.taste-modern .taste-grid{stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:.7}.taste-modern .taste-guide-ring text{font-size:8px;opacity:.65}
+.taste-modern .taste-center{r:3;stroke:none;fill:var(--card)}
+.taste-modern .taste-chart-labels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;width:100%}
+.taste-modern .taste-chart-labels button{display:flex;align-items:flex-start;justify-content:center;gap:7px;text-align:left;padding:10px 5px;min-width:0;border-radius:12px;font-size:12px;transition:background .18s,border-color .18s}
+.taste-modern .taste-chart-labels button:before{width:7px;height:7px;margin-top:4px}.taste-modern .taste-chart-labels button b{font-size:11px;line-height:1.45}.taste-modern .taste-legend-0{color:#d15340}.taste-modern .taste-legend-1{color:#3379db}.taste-modern .taste-legend-2{color:#a37b28}.taste-modern .taste-legend-3{color:#68749c}
+.taste-slice{transform-origin:160px 160px;animation:cave-taste-pop .76s cubic-bezier(.2,.7,.25,1) both}.taste-slice-1{animation-delay:.07s}.taste-slice-2{animation-delay:.14s}.taste-slice-3{animation-delay:.21s}
+@keyframes cave-taste-pop{0%{opacity:0;transform:scale(.1)}55%{opacity:1;transform:scale(1.075)}78%{transform:scale(.98)}100%{opacity:1;transform:scale(1)}}
+/* A single burgundy scale, using the same visual vocabulary as the aging chart. */
+.regional-vintage-row{width:100%;max-width:420px;gap:15px;margin-top:12px;margin-bottom:10px}
+.regional-vintage-scale{position:relative;height:14px;min-width:100px;background:color-mix(in srgb,var(--wine) 9%,var(--card));border-radius:4px;margin-left:0;overflow:visible}
+.regional-vintage-scale:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 1px),color-mix(in srgb,var(--wine) 22%,transparent) calc(25% - 1px),color-mix(in srgb,var(--wine) 22%,transparent) 25%);border-radius:4px;pointer-events:none}
+.regional-vintage-scale:after{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:color-mix(in srgb,var(--wine) 40%,transparent);pointer-events:none}
+.regional-vintage-scale i{left:0!important;top:0;width:var(--vintage-progress);height:100%;transform:none;background:linear-gradient(90deg,color-mix(in srgb,var(--wine) 62%,#d9b8c1),var(--wine));border-radius:4px;box-shadow:none;z-index:1}
+.regional-vintage-row strong,.regional-vintage.vintage-grade-good strong,.regional-vintage.vintage-grade-average strong,.regional-vintage.vintage-grade-weak strong{color:var(--wine);font-size:19px}
+.hero-grape-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.hero-grape-buttons button{border:1px solid color-mix(in srgb,var(--wine) 30%,var(--line));border-radius:999px;padding:6px 12px;color:var(--wine);background:transparent;font-size:12px;line-height:1.35}.hero-grape-buttons button:hover{background:color-mix(in srgb,var(--wine) 6%,transparent)}
+.wine-hero-grapes{margin:10px 0 14px}.wine-hero-grapes>small{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.taste-modern .taste-chart-visual{max-width:340px}.taste-modern .taste-chart-labels{gap:3px}.taste-modern .taste-chart-labels button{gap:5px;font-size:11px;padding:8px 2px}.taste-modern .taste-chart-labels button b{font-size:10px}.regional-vintage-row{max-width:100%}.hero-grape-buttons button{font-size:11px;padding:5px 10px}}
+@media(max-width:365px){.taste-modern .taste-chart-labels{grid-template-columns:repeat(2,minmax(0,1fr))}.taste-modern .taste-chart-labels button{justify-content:flex-start;padding:8px}}
+@media(prefers-reduced-motion:reduce){.taste-slice{animation:none!important;transform:none;opacity:1}.taste-modern .taste-chart-labels button{transition:none}}
+.regional-vintage-scale .regional-scale-labels{position:absolute;left:0;right:0;top:19px;display:flex;justify-content:space-between;font-size:8px;line-height:1;color:var(--muted);pointer-events:none}
+.regional-vintage-row{margin-bottom:24px}
