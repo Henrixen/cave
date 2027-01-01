@@ -1,7 +1,7 @@
-Erstatt de tre filene på samme plassering i prosjektet og kjør Redeploy. Ingen SQL- eller miljøvariabelendringer.
+Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye SQL-endringer eller miljøvariabler.
 
-Sidemenyen har større tekst og mer avstand mellom valgene. Supabase-status vises som en liten avrundet brikke, grønn ved synkronisert samling. Feil og pågående synkronisering har egne tilstander.
+Smaksprofil: mindre graf på PC, ingen tall i selve grafen, mørkere brun tannin og rosa sødme. Tydeligere ikoner for tannin, syre og sødme. Klikk Juster for å endre de fire verdiene, og Lagre min profil. Originalprofilen lagres separat ved første manuelle endring. Original viser kildens lagrede vurdering; Gjenopprett fjerner egen overstyring. Endringene synkroniseres gjennom eksisterende kjellerlagring.
 
-Smaksprofil: skala-tallene ved ringene er fjernet. Hvert fargefelt har sin verdi utenfor feltet i svart med lys kontur, også ved verdi 1. Hjørneknappene har ikon: vinglass, sitron, sukkertøy og vinranke. Fylde er mørk rubinrød, syre gul, sødme rød og tannin lysebrun. Klikkbare forklaringer og animasjon er beholdt.
+Min vurdering med stjerner og kommentar ligger mellom årgangsrangeringen og Om vinen. Drue-etiketten er fjernet fra teksten ved flaskebildet; drueknappene beholdes. Årgang og vinfarge er venstrestilt. Fjern flasker er en farget knapp; eksisterende bekreftelse før fjerning beholdes.
 
-Produksjonsbygg, TypeScript og eksisterende funksjonstester bestått. Ikke visuelt testet på fysisk iPhone.
+Produksjonsbygg, TypeScript og funksjonstester bestått. Tester dekker lagring av egen profil uten å overskrive original, sammenligning og gjenoppretting. Ikke visuelt testet på fysisk iPhone.

@@ -1,7 +1,7 @@
 import {extraRegions,type AtlasRegion} from "./atlas-expansion";
 import {extraGrapes} from "./knowledge-data";
 export type Wine = {id:string;name:string;producer:string;vintage:number;type:string;country:string;region:string;appellation:string;grapes:string[];notes:string[];profile:number[];drinkFrom:number;drinkTo:number;description:string;barcode?:string;photo?:string;photoRole?:"label-reference";imageChoice?:{kind:"url"|"upload";at:string;source?:string;title?:string;vintage?:number};bottleImage?:string;classification?:string;reference?:{title:string;url:string};abv?:number;aroma?:string;taste?:string;colour?:string;production?:string;editedFields?:string[];vinmonopolet?:{id:string;at:string;vintage?:number;scope:"vintage"|"general"|"different";fields?:Record<string,unknown>};retailPrice?:{provider:"vinmonopolet";id:string;amount:number;currency:"NOK";vintage?:number;title:string;url:string;at:string};price?:number;food?:string[];sources?:import("./wine-data").ExternalSource[];external?:import("./wine-data").ExternalSource};
-export type Entry = {id:string;qty:number;location:string;rating:number;note:string;tastingProfile?:number[];tastingNotes?:string[];added:string};
+export type Entry = {id:string;qty:number;location:string;rating:number;note:string;tastingProfile?:number[];originalTastingProfile?:number[];tastingNotes?:string[];added:string};
 export type Activity = {id:string;wineId:string;name:string;vintage:number;delta:number;date:string;reason:string;rating?:number;note?:string;tastingProfile?:number[];tastingNotes?:string[]};
 export type State = {inventory:Entry[];custom:Wine[];history:Activity[];demo:boolean;wishlist:string[];scans?:import("../lib/scan-history").ScanRecord[]};
 export const regions:AtlasRegion[] = [

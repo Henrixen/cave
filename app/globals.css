@@ -981,3 +981,18 @@ main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.
 .taste-modern .taste-slice-value{fill:#171412;opacity:1;font:600 12px/1 sans-serif;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 .taste-modern svg.taste-property-icon{width:28px;height:28px;max-width:none;flex:none;overflow:visible;aspect-ratio:1}
 [data-theme=dark] .taste-modern .taste-legend-0{color:#e39aaa}[data-theme=dark] .taste-modern .taste-legend-1{color:#f3cd3e}[data-theme=dark] .taste-modern .taste-legend-2{color:#f17a7d}[data-theme=dark] .taste-modern .taste-legend-3{color:#d6b48b}
+
+/* Compact desktop taste chart and personal profile controls. */
+@media(min-width:681px){.taste-modern.taste-explorer.taste-chart{max-width:390px}.taste-modern .taste-chart-visual.taste-corner-layout{max-width:390px;gap:4px 10px}.taste-corner-layout>svg{max-width:265px}.taste-modern .taste-corner-button{min-height:57px;padding:9px 12px}.taste-corner-button strong{font-size:15px}.taste-corner-button b{font-size:11px;margin-top:3px}}
+.taste-modern .taste-sector-2{fill:#e482ad}.taste-modern .taste-sector-3{fill:#b08760}
+.taste-modern .taste-legend-2{color:#bb507f}.taste-modern .taste-legend-3{color:#926b46}
+[data-theme=dark] .taste-modern .taste-legend-2{color:#eca4c5}[data-theme=dark] .taste-modern .taste-legend-3{color:#c5a17e}
+.saved-wine-detail .wine-identity,.saved-wine-detail .wine-identity .detail-tags{text-align:left;justify-content:flex-start;align-items:flex-start}
+.saved-wine-detail .wine-identity .detail-tags{display:flex;gap:10px;margin-left:0;margin-right:0}
+.saved-wine-detail .wine-identity .hero-grape-buttons{justify-content:flex-start}
+.taste-profile-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0}
+.taste-profile-tools>span{font-size:12px;color:var(--muted)}.taste-profile-tools>div{display:flex;gap:6px;flex-wrap:wrap}.taste-profile-tools .button{font-size:11px;min-height:33px;padding:7px 9px}
+.taste-profile-tools button[aria-pressed=true]{border-color:var(--wine);color:var(--wine)}
+.taste-profile-editor{max-width:450px;margin:14px auto 0;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.taste-profile-editor>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}.taste-profile-editor label{display:block;font-size:12px}.taste-profile-editor label>span{display:flex;flex-direction:column;gap:4px}.taste-profile-editor label b{font-size:11px;color:var(--muted);font-weight:500}.taste-profile-editor input[type=range]{width:100%;accent-color:var(--wine);min-height:30px;margin:5px 0 0;padding:0;touch-action:pan-y}.taste-editor-actions{display:flex;gap:8px;margin-top:14px}
+.remove-cellar-wine{margin-top:10px;background:var(--wine);color:#fff;border:1px solid var(--wine);padding:12px 17px}.remove-cellar-wine:hover{background:var(--wine-dark)}
