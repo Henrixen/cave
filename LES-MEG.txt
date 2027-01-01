@@ -1,0 +1,4 @@
+Erstatt app/tasting-profile.tsx og app/globals.css i siste Cave-versjon. Behold mappestrukturen og redeploy på Vercel.
+
+Navnene vises utenfor hvert sitt hjørne: Fylde øverst til høyre, Syre nederst til høyre, Sødme nederst til venstre og Tannin øverst til venstre. Valgene under grafen har tydelig knappestil og åpner de eksisterende forklaringene. På mobil ligger knappene i to kolonner. Animasjon og verdier beholdes.
+Ingen nye miljøvariabler eller SQL-endringer.

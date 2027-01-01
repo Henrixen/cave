@@ -938,3 +938,13 @@ main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.
 @media(prefers-reduced-motion:reduce){.taste-slice{animation:none!important;transform:none;opacity:1}.taste-modern .taste-chart-labels button{transition:none}}
 .regional-vintage-scale .regional-scale-labels{position:absolute;left:0;right:0;top:19px;display:flex;justify-content:space-between;font-size:8px;line-height:1;color:var(--muted);pointer-events:none}
 .regional-vintage-row{margin-bottom:24px}
+
+/* Taste axes sit outside their quadrants; the legend is a set of clear buttons. */
+.taste-modern .taste-graph-axis-labels text{fill:var(--ink);font:500 12px/1 sans-serif;letter-spacing:.02em;pointer-events:none}
+.taste-modern .taste-chart-labels{gap:9px;margin-top:8px}
+.taste-modern .taste-chart-labels button{border:1px solid color-mix(in srgb,currentColor 35%,var(--line));background:var(--card);box-shadow:0 1px 3px #00000005;border-radius:12px;padding:12px 10px;min-height:62px;align-items:center;justify-content:flex-start;gap:8px}
+.taste-modern .taste-chart-labels button:before{margin-top:0}
+.taste-modern .taste-chart-labels button:hover{background:color-mix(in srgb,currentColor 5%,var(--card));border-color:currentColor}
+.taste-modern .taste-chart-labels button[aria-pressed=true]{background:color-mix(in srgb,currentColor 10%,var(--card));border-color:currentColor;box-shadow:inset 0 0 0 .5px currentColor}
+.taste-modern .taste-chart-labels button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:600px){.taste-modern .taste-chart-labels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.taste-modern .taste-chart-labels button{font-size:12px;padding:11px 13px;min-height:60px}.taste-modern .taste-chart-labels button b{font-size:11px}}
