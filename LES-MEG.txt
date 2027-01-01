@@ -1,4 +1,8 @@
-Erstatt app/tasting-profile.tsx og app/globals.css i siste Cave-versjon. Behold mappestrukturen og redeploy på Vercel.
+Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler eller SQL-endringer.
 
-Navnene vises utenfor hvert sitt hjørne: Fylde øverst til høyre, Syre nederst til høyre, Sødme nederst til venstre og Tannin øverst til venstre. Valgene under grafen har tydelig knappestil og åpner de eksisterende forklaringene. På mobil ligger knappene i to kolonner. Animasjon og verdier beholdes.
-Ingen nye miljøvariabler eller SQL-endringer.
+Kjelleren vises etter serverbekreftet innlogging uten å vente på en ekstra Supabase-kontroll i nettleseren. Nettleserens økt installeres parallelt med visningen og datalastingen. Datakall venter på installasjonen. Feil ved installasjon låser appen igjen. Forsinkede svar etter utlogging kan ikke åpne appen igjen.
+
+PIN-kontroll, forsøkssperre, eierkontroll og RLS beholdes. Ingen tokens lagres varig i nettleseren.
+
+Tester: node tests/login-speed-smoke.cjs og node tests/pin-session-errors-smoke.cjs.
+Hastighet på publisert app er ikke målt; nettverk og serveroppstart påvirker fortsatt ventetiden.

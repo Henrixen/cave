@@ -75,6 +75,6 @@ export async function POST(request:Request){
   if(!session?.access_token||!session.refresh_token||!session.user)return failed(step,null,"Supabase returnerte ingen fullstendig innloggingsøkt.","missing_session");
   if(session.user.id!==account.data)return failed(step,null,"Innloggingen ble stoppet fordi økten tilhører en annen konto.","owner_mismatch");
   after(async()=>{await admin.rpc("cave_reset_pin_attempts")});
-  return reply({access_token:session.access_token,refresh_token:session.refresh_token,user_id:session.user.id});
+  return reply({access_token:session.access_token,refresh_token:session.refresh_token,user_id:session.user.id,session});
  }catch(error){return failed(step,error,"Kunne ikke koble til innloggingen. Prøv igjen senere.","network_error")}
 }
