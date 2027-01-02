@@ -1016,7 +1016,7 @@ main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.
 @media(max-width:680px){.cellar-table{width:100%;max-width:100%;overflow:visible;min-width:0}.cellar-table table{width:100%;min-width:0!important;table-layout:fixed}.cellar-table th,.cellar-table td{white-space:normal;overflow-wrap:anywhere;padding:9px 5px;font-size:10px;min-width:0!important}.cellar-table th:first-child,.cellar-table td:first-child{width:44%}.cellar-table th:nth-child(2),.cellar-table td:nth-child(2){width:13%}.cellar-table th:nth-child(3),.cellar-table td:nth-child(3){width:26%}.cellar-table th:nth-child(4),.cellar-table td:nth-child(4){width:17%}.cellar-table :is(th,td):nth-child(n+5){display:none}.cellar-table .table-wine{width:100%;min-width:0;gap:6px;align-items:center}.cellar-table .table-wine>span{min-width:0}.cellar-table .table-wine .bottle-stage{display:none}.cellar-table .table-wine b{font-size:11px;line-height:1.3}.cellar-table .table-wine small{font-size:9px}.cellar-table .bottle-count-circle{width:25px;min-width:25px;height:25px}.collection-toolbar{flex-wrap:wrap}.collection-toolbar>.search{flex-basis:100%}.cellar-stats-link{font-size:12px;padding:8px 10px}.record-dialog .record-wine{padding:8px;gap:10px}.record-dialog .record-wine .bottle-stage{height:55px!important;width:35px!important}.record-dialog label{margin:8px 0 4px}.record-dialog .counter{margin:6px 0}.record-dialog textarea{min-height:55px;height:55px}.record-dialog .record-personal .stars{margin:3px 0}.record-dialog .full{margin-top:10px}}
 /* Concise statistics, equal-height country and region panels. */
 .cellar-statistics .page-heading h1{font-size:30px;margin-bottom:16px}
-.cellar-stat-totals{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cellar-stat-totals>div{min-width:0}.cellar-stat-totals>div:last-child strong{font-size:clamp(14px,2vw,24px)}
+.cellar-stat-totals{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cellar-stat-totals>div{min-width:0}
 .stats-reset{min-height:38px;padding:8px 13px;font-size:12px;border-radius:99px}.stats-view-controls [role=group] button{min-height:36px;padding:8px 13px;font-size:12px}
 .geography-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.geography-filters>label:last-child{grid-column:1/-1}
 .geography-overview{align-items:stretch;gap:12px}.geography-overview>section{height:206px!important;padding:14px!important}.geography-overview h2{font-size:23px!important;margin:0 0 8px}.geography-overview .cellar-bars{max-height:145px;overflow-y:auto;margin:0}.geography-overview .cellar-bar{min-height:44px;padding:5px 0;gap:4px}.geography-overview .cellar-bar>i{height:4px}.geography-overview .bottle-count-circle{width:25px;height:25px;min-width:25px;font-size:11px}
@@ -1030,10 +1030,27 @@ main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.
 html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}body{overscroll-behavior-y:none}.app,.workspace{max-width:100%;overflow-x:clip}.app{touch-action:pan-y}.overlay,.detail-panel{overscroll-behavior:contain}.collection-filter-panel input[type=range]{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.collection-filter-panel{transition:none}}
 
-.cellar-statistics .cellar-stat-totals{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cellar-statistics .cellar-stat-totals>div{min-width:0;flex-direction:column;align-items:center;gap:3px;padding:9px 7px}.cellar-statistics .cellar-stat-totals>div:last-child strong{font-size:clamp(13px,2vw,23px)}
+.cellar-statistics .cellar-stat-totals{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cellar-statistics .cellar-stat-totals>div{min-width:0;flex-direction:column;align-items:center;gap:3px;padding:9px 7px}
 .stats-view-controls{margin:0}.stats-view-controls>[role=group]{padding:2px}.stats-view-controls [role=group] button{height:32px;min-height:32px}.stats-reset{height:38px;min-height:38px}
 .geography-overview .cellar-bars{gap:3px}.geography-overview .cellar-bar{height:44px;min-height:44px;flex-shrink:0}.geography-overview .cellar-bar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.cellar-statistics .cellar-stat-totals strong{font-size:20px}.cellar-statistics .cellar-stat-totals span{font-size:9px}.geography-overview h2{font-size:21px!important}}
 
 .record-dialog .record-wine small{display:none}.record-dialog .record-wine p{margin-bottom:0}.record-dialog .record-personal{margin-top:8px}.record-dialog .record-personal textarea{resize:vertical}
 [data-theme=indigo] .auth-card,[data-theme=indigo] .detail-actions,[data-theme=indigo] .wine-info,[data-theme=indigo] .card-actions{background:var(--card);color:var(--ink)}
+
+/* One size and alignment for all four summary figures. */
+.cellar-statistics .cellar-stat-totals>div{display:grid;grid-template-rows:minmax(30px,1fr) auto;justify-items:center;align-items:center;text-align:center;gap:4px;padding:10px 8px}
+.cellar-statistics .cellar-stat-totals>div>strong{display:flex;align-items:center;justify-content:center;font:600 23px/1.2 Georgia,serif;min-width:0;width:100%;text-align:center;overflow-wrap:anywhere}
+.cellar-statistics .cellar-stat-totals>div>span{font-size:12px;line-height:1.3;text-align:center}
+/* Matching panels, headings and three-row scroll areas for every geography level. */
+.cellar-statistics .geography-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.cellar-statistics .geography-overview>.statistics-panel{margin:0;height:216px!important;min-width:0;padding:14px!important;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.cellar-statistics .statistics-panel>h2{font:500 23px/1.2 Georgia,"Times New Roman",serif!important;letter-spacing:-.04em;margin:0 0 12px!important}
+.cellar-statistics .statistics-panel>.cellar-bars{display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;height:148px;max-height:148px;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;margin:0;padding:0;scrollbar-width:none!important;-ms-overflow-style:none}
+.cellar-statistics .statistics-panel>.cellar-bars::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.cellar-statistics .statistics-panel .cellar-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:28px 4px;align-content:center;width:100%;min-width:0;height:46px;min-height:46px;max-height:46px;flex:0 0 46px;padding:4px 0;gap:4px 7px;font-size:12px}
+.cellar-statistics .statistics-panel.country-statistics .cellar-bar{grid-template-columns:20px minmax(0,1fr) auto}
+.cellar-statistics .statistics-panel .cellar-bar>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cellar-statistics .statistics-panel .cellar-bar>i{grid-column:1/-1;width:100%;height:4px;margin:0;border-radius:4px}
+.cellar-statistics .statistics-panel .bottle-count-circle{width:25px;height:25px;min-width:25px;font-size:11px}
+@media(max-width:680px){.cellar-statistics .cellar-stat-totals>div>strong{font-size:clamp(14px,3.5vw,23px)}.cellar-statistics .cellar-stat-totals>div>span{font-size:10px}.cellar-statistics .cellar-stat-totals>div{padding:9px 5px}.cellar-statistics .geography-overview{grid-template-columns:1fr}.cellar-statistics .statistics-panel>h2{font-size:23px!important}}
