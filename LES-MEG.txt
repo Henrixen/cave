@@ -1,25 +1,16 @@
-Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler, pakker eller SQL-endringer. Eksisterende NEXT_PUBLIC_MAPBOX_TOKEN brukes.
+Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler, pakker eller SQL-endringer.
 
-KART OG STATISTIKK
-Kart-fanen i sidemenyen er fjernet; kartet ligger under Statistikk. Snarveien til verdenskartet på hjemsiden åpner Statistikk.
-Utvalgets antall og Se vinene i kjelleren ligger i kartets verktøylinje sammen med Hele verden og Europa. Hjelpeteksten om å dra/klype kartet er fjernet. På smal mobilskjerm kan verktøylinjen brytes over to rader.
-Valgte land/regioner/appellasjoner har mer innvendig luft, avrundet flate og diskret kontur.
-Flasker teller flasker på lager. Viner teller ulike vinprofiler/årganger på lager: tre flasker av samme profil gir 3 flasker og 1 vin.
+OPPSETT
+Rullefeltene er transparente når du ikke scroller, og vises diskret i temafargen ved vertikal scrolling. En global regel som skjulte dem helt er rettet. Aktivitetsmarkeringen skjules etter 650 ms. Horisontale regionstriper utløser ikke markeringen. Skjerm/nettleser kan påvirke utseendet på native rullefelt.
+Kartet og boblediagrammet har mer høyde. Region-/områdenavn står over antallsboblene, og de gamle overlappende vinlagsnavnene skjules der det finnes tellinger.
+Nøkkeltallene heter Flasker, Vinprofiler, Land og Kjellerverdi. Valget Flasker/Viner heter nå Flasker/Vinprofiler. Boblediagram-knappen er sentrert i egen midtkolonne, uavhengig av bredden på kontrollene på hver side. På de minste skjermene får knappen en egen sentrert rad.
 
-KARTSTILER OG ANTALL
-Kartstil åpner Vanlig, Mørk og Terreng. Valget lagres lokalt. Vanlig bruker Mapbox Streets, Mørk bruker Mapbox Dark og Terreng bruker Mapbox Outdoors med terrengdetaljer/høydekurver. Dette er Mapbox-kart, ikke Google-kart.
-https://docs.mapbox.com/map-styles/reference/streets/
-https://docs.mapbox.com/map-styles/reference/dark/
-https://docs.mapbox.com/map-styles/reference/outdoors/
-Kartets antallsbobler følger Flasker/Viner og velger land, region eller kartlagt appellasjon ved klikk. Land teller hele landet; ved valg av land vises regionbobler. Ved valgt region brukes appellasjonsbobler der geografien er tilgjengelig. Ukjente/ikke kartlagte områder beholder tellingen i oversiktsfeltene, selv når ingen boble kan plasseres på kartet. Ved stilbytte gjenopprettes egne vinlag og antall.
-
-BOBLEDIAGRAM
-Ny knapp i Statistikk bytter mellom kart og Mine vurderinger og samling.
-Fordeling etter region, drue eller årgang. Boblestørrelse kan vise mine stjernepoeng, vurderte viner, flasker på lager, viner på lager eller kommentarer.
-Stjernepoeng summerer én personlig vurdering per vinprofil (registrert vurdering, ellers siste tilgjengelige vurdering fra historikken). Klikk viser også gjennomsnitt, antall vurderte viner, flasker og notater.
-Tidligere viner med vurdering eller kommentar er med i vurderingsoversikten. Lager-målene inkluderer bare beholdning over null. Identiske kommentarstrenger per vin telles én gang for å unngå dobbeltføring mellom registrering og historikk. Kommentarer tolkes ikke automatisk som positive eller negative.
-Ved druefordeling inngår en blanding i hver av de registrerte druene; tallene skal derfor ikke summeres til kjellerens totale antall.
-Boblenes areal følger valgt tallverdi. Klikk/tastaturvalg viser vinene og kommentarene i gruppen; vin-knappen åpner vinprofilen. De 24 største vises først, med Vis alle ved flere grupper. Egne kommentarer sendes ikke til andre tjenester av denne funksjonen.
+BOBLER
+Samlet visning Alle er standard, med bobler for Land, Region, Produsent, Drue, Årgang og Smaksnoter. Farger i samlet visning angir typen gruppe. De enkelte kategoriene kan også velges separat.
+Alle tilgjengelige grupper vises fra start, med mulighet til å begrense til de 24 største.
+Størrelse velges med knapper på høyre side: Stjernepoeng, Vurderte, Flasker, Vinprofiler eller Kommentarer. Nedtrekksmenyen er fjernet.
+Stjernepoeng bruker én tilgjengelig personlig vurdering per vinprofil. Smaksnotebobler viser registrerte smaksnoter i viner vurdert til 4–5 stjerner; kommentarprosa tolkes ikke automatisk som preferanser. En vin kan bidra i flere grupper, og en blanding kan bidra i flere druer. Gruppetallene i samlet visning skal derfor ikke summeres til kjellerens total.
+Klikk på en boble viser typen gruppe, vinene, stjerner og registrerte kommentarer. Smaksnoter markeres tydelig som knyttet til viner med 4–5 stjerner.
 
 KONTROLL
-Produksjonsbygg og TypeScript bestått. Tester for geografi, tilbakeknapp, faktisk antall, drue-/årgangsgruppering, personlige vurderinger, deduplisering av notater, boblestørrelsesforhold, klikk, kartstilbytte og gjenoppretting av kartlag bestått med lokale DOM/Mapbox-mocker. Ikke visuelt testet på fysisk iPhone eller med levende Mapbox-økt.
+Produksjonsbygg og TypeScript bestått. Lokale funksjonstester dekker samlet fordeling, unike gruppe-IDer, land/produsent, smaksnoter med 4–5 stjerner, størrelsesforhold, klikk, kartlag ved stilbytte, vertikal scrollaktivitet og tilbakeføring til statistikk. Ikke visuelt testet på fysisk iPhone.

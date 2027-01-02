@@ -881,8 +881,8 @@ html::-webkit-scrollbar-button,.app ::-webkit-scrollbar-button{display:none;widt
 html,body{width:100%;max-width:100%;overflow-x:clip;scrollbar-gutter:auto}
 .app,.workspace,main,.page-transition,.wine-search-page{min-width:0;max-width:100%;box-sizing:border-box}
 .workspace{overflow-x:clip}main{overflow-x:clip;transform:none!important;transition:none!important}
-html,.app *{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
-html::-webkit-scrollbar,.app ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html,.app *{scrollbar-width:thin;scrollbar-color:transparent transparent}
+html::-webkit-scrollbar,.app ::-webkit-scrollbar{display:block;width:4px;height:4px}
 main[data-page-motion=back]>.page-transition,main[data-page-motion=back]>.wine-search-page:not([hidden]){animation:cave-stable-back .22s cubic-bezier(.2,.8,.2,1)}
 main[data-page-motion=forward]>.page-transition,main[data-page-motion=forward]>.wine-search-page:not([hidden]){animation:cave-stable-forward .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes cave-stable-back{from{opacity:.8;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
@@ -1071,3 +1071,19 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}body{overscr
 @keyframes preference-pop{0%{opacity:0;transform:scale(.35)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
 @media(max-width:680px){.cellar-map-frame .map-toolbar{gap:8px;padding:10px}.cellar-map-frame .map-toolbar .geography-selection{order:3;flex-basis:100%;justify-content:space-between;font-size:10px}.cellar-map-frame .map-toolbar .geography-selection .button{font-size:10px}.preference-bubbles{padding:14px}.preference-bubbles>h2{font-size:23px}.preference-controls label{width:100%;justify-content:space-between}.preference-chart{min-height:240px}.preference-wines{grid-template-columns:1fr}.map-style-menu{width:245px}}
 @media(prefers-reduced-motion:reduce){.preference-bubble{animation:none}.preference-bubble circle,.cellar-statistics .statistics-panel .cellar-bar{transition:none}}
+
+/* Visible only while scrolling, without changing the reserved scrollbar width. */
+html.is-scrolling,.app .is-scrolling,.cellar-statistics .statistics-panel>.cellar-bars.is-scrolling{scrollbar-width:thin!important;scrollbar-color:color-mix(in srgb,var(--wine) 65%,var(--gold)) transparent!important}
+html.is-scrolling::-webkit-scrollbar,.app .is-scrolling::-webkit-scrollbar{display:block!important;width:4px!important;height:4px!important}
+html.is-scrolling::-webkit-scrollbar-thumb,.app .is-scrolling::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--wine) 65%,var(--gold))!important;border-radius:99px}
+.cellar-statistics .statistics-panel>.cellar-bars{scrollbar-width:thin!important;scrollbar-color:transparent transparent!important}
+.cellar-statistics .statistics-panel>.cellar-bars::-webkit-scrollbar{display:block!important;width:4px!important;height:4px!important}
+.cellar-statistics .interactive-cellar-map{height:clamp(480px,60vh,660px)}
+.stats-filter-bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.stats-filter-bar>.stats-view-controls{justify-self:start}.stats-filter-bar>.stats-bubble-toggle{grid-column:2;justify-self:center}.stats-filter-bar>.stats-reset{grid-column:3;justify-self:end}
+.preference-controls{align-items:flex-start;gap:16px}.preference-controls>[aria-label="Fordel etter"]{flex:1;max-width:54%}.preference-controls>.preference-size-buttons{margin-left:auto;justify-content:flex-end;max-width:44%;gap:5px}.preference-size-buttons button{font-size:11px;padding:8px 10px}
+.preference-chart{max-height:600px}.preference-detail small{color:var(--muted);font-size:11px}
+@media(max-width:680px){.cellar-statistics .interactive-cellar-map{height:480px}.stats-filter-bar{gap:7px;grid-template-columns:1fr auto 1fr}.stats-bubble-toggle{font-size:10px;padding:8px}.stats-view-controls button{font-size:10px!important;padding:7px 8px!important}.stats-reset{font-size:10px;padding:8px}.preference-controls>[aria-label="Fordel etter"],.preference-controls>.preference-size-buttons{max-width:100%;flex-basis:100%}.preference-controls>.preference-size-buttons{justify-content:flex-end}.preference-chart{min-height:300px}}
+@media(max-width:390px){.stats-filter-bar{grid-template-columns:1fr auto}.stats-filter-bar>.stats-view-controls{grid-column:1}.stats-filter-bar>.stats-reset{grid-column:2;grid-row:1}.stats-filter-bar>.stats-bubble-toggle{grid-column:1/-1;grid-row:2;justify-self:center}}
+
+.preference-controls button{display:inline-flex;align-items:center;gap:5px}.preference-dimension-dot{display:inline-block;width:7px;height:7px;flex:none;border-radius:50%}

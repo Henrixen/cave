@@ -9,7 +9,7 @@ function point(f:MapFeature):number[]|undefined{
  if(best)return best;const b=mapBounds(f);return b?[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2]:undefined;
 }
 export function mapCountBubbles(data:MapCollection,rows:CellarCount[],metric:'bottles'|'wines',kind:'country'|'region'|'subregion'):MapCollection{
- return {type:'FeatureCollection',features:rows.flatMap(row=>{const f=data.features.find(f=>kind==='subregion'?wineGeographyIDs({country:f.properties.country,region:f.properties.region,appellation:f.properties.name}).subregion===row.id:f.properties.id===row.id);const centre=f&&point(f),count=row[metric];return centre&&count>0?[{type:'Feature' as const,geometry:{type:'Point' as const,coordinates:centre},properties:{id:row.id,name:row.name,count,kind}}]:[]})};
+ return {type:'FeatureCollection',features:rows.flatMap(row=>{const f=data.features.find(f=>kind==='subregion'?wineGeographyIDs({country:f.properties.country,region:f.properties.region,appellation:f.properties.name}).subregion===row.id:f.properties.id===row.id);const centre=f&&point(f),count=row[metric];return centre&&count>0?[{type:'Feature' as const,geometry:{type:'Point' as const,coordinates:centre},properties:{id:row.id,name:kind==='region'?row.name.split(' · ')[0]:row.name,count,kind}}]:[]})};
 }
 export const cellarMapStyles={regular:'mapbox://styles/mapbox/streets-v12',dark:'mapbox://styles/mapbox/dark-v11',terrain:'mapbox://styles/mapbox/outdoors-v12'} as const;
 export type CellarMapStyle=keyof typeof cellarMapStyles;

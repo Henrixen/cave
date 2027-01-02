@@ -1,10 +1,13 @@
 import type {Wine,Entry,Activity} from '../app/data';
 import {wineGeography,geographyKey} from './wine-geography';
-export type PreferenceDimension='region'|'grape'|'vintage';
+export const preferenceDimensions=['country','region','producer','grape','vintage','flavour'] as const;
+export type PreferenceDimension='all'|typeof preferenceDimensions[number];
+export const preferenceDimensionLabels={country:'Land',region:'Region',producer:'Produsent',grape:'Drue',vintage:'Årgang',flavour:'Smaksnote'} as const;
 export type PreferenceMetric='bottles'|'wines'|'rated'|'notes'|'score';
 export type PreferenceWine={wine:Wine;bottles:number;rating?:number;comments:string[]};
-export type PreferenceGroup={id:string;name:string;bottles:number;wines:number;rated:number;notes:number;score:number;average?:number;members:PreferenceWine[]};
+export type PreferenceGroup={id:string;name:string;dimension:Exclude<PreferenceDimension,'all'>;bottles:number;wines:number;rated:number;notes:number;score:number;average?:number;members:PreferenceWine[]};
 export function cellarPreferences(wines:Wine[],inventory:Entry[],history:Activity[],dimension:PreferenceDimension):PreferenceGroup[]{
+ if(dimension==='all')return preferenceDimensions.flatMap(d=>cellarPreferences(wines,inventory,history,d).map(g=>({...g,id:d+'|'+g.id})));
  const catalogue=new Map(wines.map(w=>[w.id,w])),entries=new Map(inventory.map(e=>[e.id,e]));
  const ids=new Set([...inventory.map(e=>e.id),...history.map(h=>h.wineId)]),groups=new Map<string,PreferenceGroup>();
  for(const id of ids){
@@ -14,8 +17,10 @@ export function cellarPreferences(wines:Wine[],inventory:Entry[],history:Activit
   const comments=[...new Set([entry?.note,...events.map(h=>h.note)].filter((v):v is string=>typeof v==='string'&&!!v.trim()).map(v=>v.trim()))];
   const bottles=Math.max(0,entry?.qty||0);
   if(!bottles&&!rating&&!comments.length)continue;
-  const names=dimension==='region'?[wineGeography(wine).region||'Ukjent region']:dimension==='vintage'?[wine.vintage?String(wine.vintage):'Ukjent årgang']:[...new Set(wine.grapes.length?wine.grapes:['Ukjent drue'])];
-  for(const name of names){const key=dimension==='region'?geographyKey(wine.country)+'|'+geographyKey(name):geographyKey(name);const g=groups.get(key)||{id:key,name,bottles:0,wines:0,rated:0,notes:0,score:0,members:[]};g.bottles+=bottles;g.wines+=bottles>0?1:0;g.rated+=rating?1:0;g.score+=rating||0;g.notes+=comments.length;g.members.push({wine,bottles,rating,comments});groups.set(key,g)}
+  // These are notes associated with wines rated 4–5 stars, not sentiment inferred from prose.
+  const flavours=rating&&rating>=4?[...new Set([...(entry?.tastingNotes||[]),...events.flatMap(h=>h.tastingNotes||[]),...wine.notes].map(s=>s.trim()).filter(Boolean))]:[];
+  const names=dimension==='region'?[wineGeography(wine).region||'Ukjent region']:dimension==='country'?[wine.country||'Ukjent land']:dimension==='producer'?[wine.producer||'Ukjent produsent']:dimension==='vintage'?[wine.vintage?String(wine.vintage):'Ukjent årgang']:dimension==='flavour'?flavours:[...new Set(wine.grapes.length?wine.grapes:['Ukjent drue'])];
+  for(const name of names){const key=dimension==='region'?geographyKey(wine.country)+'|'+geographyKey(name):geographyKey(name);const g=groups.get(key)||{id:key,name,dimension,bottles:0,wines:0,rated:0,notes:0,score:0,members:[]};g.bottles+=bottles;g.wines+=bottles>0?1:0;g.rated+=rating?1:0;g.score+=rating||0;g.notes+=comments.length;g.members.push({wine,bottles,rating,comments});groups.set(key,g)}
  }
  return [...groups.values()].map(g=>{const rated=g.members.filter(m=>m.rating!==undefined);return {...g,average:rated.length?rated.reduce((sum,m)=>sum+m.rating!,0)/rated.length:undefined}}).sort((a,b)=>b.rated-a.rated||b.wines-a.wines||a.name.localeCompare(b.name));
 }
