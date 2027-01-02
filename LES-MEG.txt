@@ -1,21 +1,25 @@
-Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler, pakker eller SQL-endringer.
+Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler, pakker eller SQL-endringer. Eksisterende NEXT_PUBLIC_MAPBOX_TOKEN brukes.
 
-KJELLEREN
-Alle filterknapper ligger i ett animert panel bak Filter. Regionene ligger som kompakte knapper i to rader mellom søk og viner. Egen knapp åpner statistikk. Returpil vises når en tidligere side finnes, og statistikkens utvalg beholdes ved retur. Pilen på flaskekort er fjernet; teksten under bildet åpner vinprofilen.
-Mobilens tabell viser vin/produsent, årgang, region/flag og antall innenfor skjermbredden. Drikkevindu, plassering og handlinger er tilgjengelige i vinprofilen.
+KART OG STATISTIKK
+Kart-fanen i sidemenyen er fjernet; kartet ligger under Statistikk. Snarveien til verdenskartet på hjemsiden åpner Statistikk.
+Utvalgets antall og Se vinene i kjelleren ligger i kartets verktøylinje sammen med Hele verden og Europa. Hjelpeteksten om å dra/klype kartet er fjernet. På smal mobilskjerm kan verktøylinjen brytes over to rader.
+Valgte land/regioner/appellasjoner har mer innvendig luft, avrundet flate og diskret kontur.
+Flasker teller flasker på lager. Viner teller ulike vinprofiler/årganger på lager: tre flasker av samme profil gir 3 flasker og 1 vin.
 
-STATISTIKK
-Samlingen din er hovedtittel. Kjellerverdi står sammen med flasker, vinprofiler og land. Verdi beregnes fra innkjøpspris, eller tilgjengelig Vinmonopolet-pris for samme årgang. Flasker uten pris er ikke medregnet; dette er ikke en salgsverdivurdering.
-Land og Regioner er kompakte, like høye filterpaneler med plass til tre rader og intern rulling for flere. Appellasjoner vises alltid på én rad under. De dupliserte geografivalgene over panelene er fjernet. Nullstill har kort tekst og samme høyde som Flasker/Viner. Den lange forklaringen under kartet er fjernet, mens kartets innebygde kreditering beholdes.
+KARTSTILER OG ANTALL
+Kartstil åpner Vanlig, Mørk og Terreng. Valget lagres lokalt. Vanlig bruker Mapbox Streets, Mørk bruker Mapbox Dark og Terreng bruker Mapbox Outdoors med terrengdetaljer/høydekurver. Dette er Mapbox-kart, ikke Google-kart.
+https://docs.mapbox.com/map-styles/reference/streets/
+https://docs.mapbox.com/map-styles/reference/dark/
+https://docs.mapbox.com/map-styles/reference/outdoors/
+Kartets antallsbobler følger Flasker/Viner og velger land, region eller kartlagt appellasjon ved klikk. Land teller hele landet; ved valg av land vises regionbobler. Ved valgt region brukes appellasjonsbobler der geografien er tilgjengelig. Ukjente/ikke kartlagte områder beholder tellingen i oversiktsfeltene, selv når ingen boble kan plasseres på kartet. Ved stilbytte gjenopprettes egne vinlag og antall.
 
-ANNET
-Smaksprofilens venstre hjørneknapper har tekst til venstre og ikon til høyre; høyre knapper er speilvendte.
-Indigo, sand og kobber er et tredje tema i Innstillinger, og valget lagres på enheten.
-Supabase-status vises bare i sidemenyen, med grønn synkronisert og rød feilstatus.
-Registrer inn har stjerner og kommentar i stedet for strekkodefelt, med mer kompakt mobiloppsett. Rulling beholdes ved behov på svært små skjermer eller med tastatur åpent.
-Historikken har søk i navn, årgang, kommentar, årsak og dato.
-Siden følger ikke lenger fingeren under sveip; retur/navigasjon skjer ved fullført sveip. Horisontal overskrolling og sideveis utvidelse er begrenset.
-Drueandeler vises i drueknappene når kilden oppgir prosent. Ingen prosenter utledes fra druesort eller antall druer. Drikkevindu vises ved drueinformasjonen når faktiske år er tilgjengelige. Eksisterende viner kan trenge Oppdater vininfo for å hente nye kildefelt.
+BOBLEDIAGRAM
+Ny knapp i Statistikk bytter mellom kart og Mine vurderinger og samling.
+Fordeling etter region, drue eller årgang. Boblestørrelse kan vise mine stjernepoeng, vurderte viner, flasker på lager, viner på lager eller kommentarer.
+Stjernepoeng summerer én personlig vurdering per vinprofil (registrert vurdering, ellers siste tilgjengelige vurdering fra historikken). Klikk viser også gjennomsnitt, antall vurderte viner, flasker og notater.
+Tidligere viner med vurdering eller kommentar er med i vurderingsoversikten. Lager-målene inkluderer bare beholdning over null. Identiske kommentarstrenger per vin telles én gang for å unngå dobbeltføring mellom registrering og historikk. Kommentarer tolkes ikke automatisk som positive eller negative.
+Ved druefordeling inngår en blanding i hver av de registrerte druene; tallene skal derfor ikke summeres til kjellerens totale antall.
+Boblenes areal følger valgt tallverdi. Klikk/tastaturvalg viser vinene og kommentarene i gruppen; vin-knappen åpner vinprofilen. De 24 største vises først, med Vis alle ved flere grupper. Egne kommentarer sendes ikke til andre tjenester av denne funksjonen.
 
 KONTROLL
-Produksjonsbygg og TypeScript bestått. Funksjonstester for geografi/retur, tema, filterpanel, prosenttolking, årgangsvindu, Vinmonopolet-profiler, innregistrering, lagring, kamera og smaksprofil bestått. Mobiloppsettet er ikke visuelt testet på fysisk iPhone.
+Produksjonsbygg og TypeScript bestått. Tester for geografi, tilbakeknapp, faktisk antall, drue-/årgangsgruppering, personlige vurderinger, deduplisering av notater, boblestørrelsesforhold, klikk, kartstilbytte og gjenoppretting av kartlag bestått med lokale DOM/Mapbox-mocker. Ikke visuelt testet på fysisk iPhone eller med levende Mapbox-økt.

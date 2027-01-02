@@ -19,9 +19,9 @@ export function areaColour(name:string){const key=geographyKey(name);if(areaColo
 export function countryMapData(data:MapCollection,rows:CellarCount[],metric:'bottles'|'wines',country:string):MapCollection{
  const max=Math.max(1,...rows.map(r=>r[metric]));return {...data,features:data.features.map(f=>{const count=rows.find(r=>r.id===f.properties.id)?.[metric]||0;return {...f,properties:{...f.properties,count,selected:f.properties.id===country,colour:areaColour(countryLabels[f.properties.id]||f.properties.id),opacity:country?0:count?.25+.35*Math.sqrt(count/max):0}}})};
 }
-export function regionMapData(data:MapCollection,rows:CellarCount[],country:string,selected:string):MapCollection{
+export function regionMapData(data:MapCollection,rows:CellarCount[],country:string,selected:string,metric:'bottles'|'wines'='bottles'):MapCollection{
  const features=data.features.filter(f=>f.properties.country===country);for(const row of rows){if(row.id.split('|')[0]!==country||features.some(f=>mapName(f.properties.name)===row.id.split('|')[1]))continue;const point=mapRegionPoint(row.name.split(' · ')[0],countryLabels[country]||'',[]);if(point)features.push({type:'Feature',properties:{name:row.name.split(' · ')[0],country,basis:'Omtrentlig atlaspunkt · grense mangler',label:[point[1],point[0]]},geometry:{type:'Point',coordinates:[point[1],point[0]]}})}
- return {...data,features:features.map(f=>{const id=country+'|'+mapName(f.properties.name),row=rows.find(r=>r.id===id);return {...f,properties:{...f.properties,id,count:row?.bottles||0,selected:id===selected,colour:areaColour(f.properties.name)}}})};
+ return {...data,features:features.map(f=>{const id=country+'|'+mapName(f.properties.name),row=rows.find(r=>r.id===id);return {...f,properties:{...f.properties,id,count:row?.[metric]||0,selected:id===selected,colour:areaColour(f.properties.name)}}})};
 }
 const appName=(s:string)=>geographyKey(s).replace(/\b(aoc|aop|docg|doc|igt|ava)\b/g,'').replace(/\s+/g,' ').trim();
 const appAliases:Record<string,string>={'moulis en medoc':'moulis','sonoma county':'sonoma','st emilion':'saint emilion'};
