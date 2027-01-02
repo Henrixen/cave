@@ -8,12 +8,12 @@ export function mergeVinmonopoletProfile<T extends Partial<Wine>>(wine:T,detail:
  const sourceYear=detail.vintage||detail.external.vintage||0,year=wine.vintage||0,different=!!sourceYear&&sourceYear!==year;
  const scope=different?'different':sourceYear?'vintage':'general';
  const result={...wine},fields:Record<string,unknown>={...wine.vinmonopolet?.fields};
- const keys=different?['producer','country','region','appellation','classification','type'] as const:['producer','country','region','appellation','classification','type','grapes','description','notes','profile','food','barcode','abv','aroma','taste','colour','production'] as const;
+ const keys=different?['producer','country','region','appellation','classification','type'] as const:['producer','country','region','appellation','classification','type','grapes','grapeShares','drinkFrom','drinkTo','description','notes','profile','food','barcode','abv','aroma','taste','colour','production'] as const;
  for(const key of keys){
   const value=key==='abv'?detail.abv??detail.external.abv:detail[key];
   if(empty(value)||wine.editedFields?.includes(key))continue;
   const old=wine[key],previous=wine.vinmonopolet?.fields?.[key];
-  if(!empty(old)&&!(prefer&&!different)&&!(previous!==undefined&&same(old,previous)&&!different))continue;
+  if(!(empty(old)||((key==='drinkFrom'||key==='drinkTo')&&old===0))&&!(prefer&&!different)&&!(previous!==undefined&&same(old,previous)&&!different))continue;
   const applied=key==='profile'&&Array.isArray(value)?value.map((v,i)=>v||wine.profile?.[i]||0):value;
   (result as any)[key]=applied;fields[key]=applied;
  }

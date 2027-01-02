@@ -1,7 +1,21 @@
-Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye SQL-endringer eller miljøvariabler.
+Erstatt filene på samme plassering i prosjektet og kjør Redeploy. Ingen nye miljøvariabler, pakker eller SQL-endringer.
 
-Smaksprofil: mindre graf på PC, ingen tall i selve grafen, mørkere brun tannin og rosa sødme. Tydeligere ikoner for tannin, syre og sødme. Klikk Juster for å endre de fire verdiene, og Lagre min profil. Originalprofilen lagres separat ved første manuelle endring. Original viser kildens lagrede vurdering; Gjenopprett fjerner egen overstyring. Endringene synkroniseres gjennom eksisterende kjellerlagring.
+KJELLEREN
+Alle filterknapper ligger i ett animert panel bak Filter. Regionene ligger som kompakte knapper i to rader mellom søk og viner. Egen knapp åpner statistikk. Returpil vises når en tidligere side finnes, og statistikkens utvalg beholdes ved retur. Pilen på flaskekort er fjernet; teksten under bildet åpner vinprofilen.
+Mobilens tabell viser vin/produsent, årgang, region/flag og antall innenfor skjermbredden. Drikkevindu, plassering og handlinger er tilgjengelige i vinprofilen.
 
-Min vurdering med stjerner og kommentar ligger mellom årgangsrangeringen og Om vinen. Drue-etiketten er fjernet fra teksten ved flaskebildet; drueknappene beholdes. Årgang og vinfarge er venstrestilt. Fjern flasker er en farget knapp; eksisterende bekreftelse før fjerning beholdes.
+STATISTIKK
+Samlingen din er hovedtittel. Kjellerverdi står sammen med flasker, vinprofiler og land. Verdi beregnes fra innkjøpspris, eller tilgjengelig Vinmonopolet-pris for samme årgang. Flasker uten pris er ikke medregnet; dette er ikke en salgsverdivurdering.
+Land og Regioner er kompakte, like høye filterpaneler med plass til tre rader og intern rulling for flere. Appellasjoner vises alltid på én rad under. De dupliserte geografivalgene over panelene er fjernet. Nullstill har kort tekst og samme høyde som Flasker/Viner. Den lange forklaringen under kartet er fjernet, mens kartets innebygde kreditering beholdes.
 
-Produksjonsbygg, TypeScript og funksjonstester bestått. Tester dekker lagring av egen profil uten å overskrive original, sammenligning og gjenoppretting. Ikke visuelt testet på fysisk iPhone.
+ANNET
+Smaksprofilens venstre hjørneknapper har tekst til venstre og ikon til høyre; høyre knapper er speilvendte.
+Indigo, sand og kobber er et tredje tema i Innstillinger, og valget lagres på enheten.
+Supabase-status vises bare i sidemenyen, med grønn synkronisert og rød feilstatus.
+Registrer inn har stjerner og kommentar i stedet for strekkodefelt, med mer kompakt mobiloppsett. Rulling beholdes ved behov på svært små skjermer eller med tastatur åpent.
+Historikken har søk i navn, årgang, kommentar, årsak og dato.
+Siden følger ikke lenger fingeren under sveip; retur/navigasjon skjer ved fullført sveip. Horisontal overskrolling og sideveis utvidelse er begrenset.
+Drueandeler vises i drueknappene når kilden oppgir prosent. Ingen prosenter utledes fra druesort eller antall druer. Drikkevindu vises ved drueinformasjonen når faktiske år er tilgjengelige. Eksisterende viner kan trenge Oppdater vininfo for å hente nye kildefelt.
+
+KONTROLL
+Produksjonsbygg og TypeScript bestått. Funksjonstester for geografi/retur, tema, filterpanel, prosenttolking, årgangsvindu, Vinmonopolet-profiler, innregistrering, lagring, kamera og smaksprofil bestått. Mobiloppsettet er ikke visuelt testet på fysisk iPhone.
